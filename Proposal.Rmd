@@ -1,6 +1,6 @@
 ---
-title: "STAD57 Proposal"
-author: "Leo Yang"
+title: "Effects of climate change on the frequency of extreme events"
+author: "Leo Yang, Hanna Cosadier, Meiyu Chen, Hugo Doan"
 date: "2026-10-12"
 output: pdf_document
 ---
