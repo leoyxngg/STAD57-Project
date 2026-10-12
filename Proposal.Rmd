@@ -5,6 +5,11 @@ date: "2026-10-12"
 output: pdf_document
 ---
 
+## Research Questions
+What is the relation between temperatures and precipitation to extreme events?
+Can we forecast the frequency of extreme events with this data?
+What trends can we find within each series?
+
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 ```
