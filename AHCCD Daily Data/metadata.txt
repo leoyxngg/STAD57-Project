@@ -1,0 +1,90 @@
+# Global attributes
+# 
+# title:: Third Generation of Homogenized Daily Temperature for Canada Update to December 2023
+# history:: 2024-06-11 : Convert from original format to NetCDF
+# type:: station_obs
+# institute:: Environment and Climate Change Canada
+# institute_id:: ECCC
+# dataset_id:: AHCCD_gen3_day_temperature
+# frequency:: day
+# licence_type:: permissive
+# licence:: https:/open.canada.ca/en/open-government-licence-canada
+# citation:: Vincent, L.A., M.M. Hartwell and X.L. Wang, 2020: A Third Generation of Homogenized Temperature for Trend Analysis and Monitoring Changes in Canada’s Climate. Atmosphere-Ocean. https://doi.org/10.1080/07055900.2020.1765728 
+#
+# Coordinates
+#   time
+#   station
+#     long_name:: station identification number
+#   station_name
+#     long_name:: station name
+#
+# Data variables
+#   tas
+#     _FillValue:: nan
+#     units:: degC
+#     standard_name:: air_temperature
+#     long_name:: Near-Surface Daily Mean Air Temperature
+#     comment:: ECCC Third Generation of Homogenized Temperature Data
+#   tas_flag
+#     notes:: "M":Missing data; "E":Estimated; "a":value that has been adjusted due to homogeneity assessment
+#     long_name:: Near-Surface Daily Mean Air Temperature flag
+#   lon
+#     _FillValue:: nan
+#     units:: degrees_east
+#     long_name:: longitude
+#   lat
+#     _FillValue:: nan
+#     units:: degrees_north
+#     long_name:: latitude
+#   elev
+#     _FillValue:: nan
+#     units:: m
+#     long_name:: elevation
+#   prov
+#     long_name:: province
+#   tasmax
+#     _FillValue:: nan
+#     units:: degC
+#     standard_name:: air_temperature
+#     long_name:: Near-Surface Maximum Daily Air Temperature
+#     comment:: ECCC Third Generation of Homogenized Temperature Data
+#   tasmax_flag
+#     notes:: "M":Missing data; "E":Estimated; "a":value that has been adjusted due to homogeneity assessment
+#     long_name:: Near-Surface Maximum Daily Air Temperature flag
+#   tasmin
+#     _FillValue:: nan
+#     units:: degC
+#     standard_name:: air_temperature
+#     long_name:: Near-Surface Minimum Daily Air Temperature
+#     comment:: ECCC Third Generation of Homogenized Temperature Data
+#   tasmin_flag
+#     notes:: "M":Missing data; "E":Estimated; "a":value that has been adjusted due to homogeneity assessment
+#     long_name:: Near-Surface Minimum Daily Air Temperature flag
+#   pr
+#     _FillValue:: nan
+#     units:: mm day-1
+#     standard_name:: precipitation_flux
+#     long_name:: Daily Total Precipitation
+#     comment:: ECCC Second Generation of Homogenized Precipitation Data
+#   pr_flag
+#     notes:: "M":Missing data; "T":Trace event;"E":Estimated; "F":Accumulated and estimated; "A":Accumulated amount; "C";Precipitation occurred, amount uncertain;"L": Precipitation may or may not have occurred, amount uncertain; "X":Joined station, earlier record was adjusted to match the later record using standardized ratios based on annual values; "Y":Joined station, earlier record was adjusted to match the later record using standardized ratios based on long series; "Z":Joined station, earlier record was adjusted to match the later record using standardized ratios based on monthly values
+#     long_name:: Daily Total Precipitation flag
+#   prlp
+#     _FillValue:: nan
+#     units:: mm day-1
+#     standard_name:: rainfall_flux
+#     long_name:: Daily Rainfall
+#     comment:: ECCC Second Generation of Homogenized Precipitation Data
+#   prlp_flag
+#     notes:: "M":Missing data; "T":Trace event;"E":Estimated; "F":Accumulated and estimated; "A":Accumulated amount; "C";Precipitation occurred, amount uncertain;"L": Precipitation may or may not have occurred, amount uncertain; "X":Joined station, earlier record was adjusted to match the later record using standardized ratios based on annual values; "Y":Joined station, earlier record was adjusted to match the later record using standardized ratios based on long series; "Z":Joined station, earlier record was adjusted to match the later record using standardized ratios based on monthly values
+#     long_name:: Daily Rainfall flag
+#   prsn
+#     _FillValue:: nan
+#     units:: mm day-1
+#     standard_name:: snowfall_flux
+#     long_name:: Daily Snowfall
+#     comment:: ECCC Second Generation of Homogenized Precipitation Data
+#   prsn_flag
+#     notes:: "M":Missing data; "T":Trace event;"E":Estimated; "F":Accumulated and estimated; "A":Accumulated amount; "C";Precipitation occurred, amount uncertain;"L": Precipitation may or may not have occurred, amount uncertain; "X":Joined station, earlier record was adjusted to match the later record using standardized ratios based on annual values; "Y":Joined station, earlier record was adjusted to match the later record using standardized ratios based on long series; "Z":Joined station, earlier record was adjusted to match the later record using standardized ratios based on monthly values
+#     long_name:: Daily Snowfall flag
+#
