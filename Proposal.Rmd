@@ -4,6 +4,15 @@ author: "Leo Yang, Hanna Cosadier, Meiyu Chen, Hugo Doan"
 date: "2026-10-12"
 output: pdf_document
 ---
+## Motivation ("Explaining why our questions are interesting and providing context for our question choices")
+
+rough work, change anything you like
+
+Extreme weather events have been one of the most life-threatening natural occurrences throughout history. Such events have caused fatal injuries, structural damage, and the ability to make certain areas inhabitable. Due to the threats that these extreme events may impose, it is essential to understand what trends correlate to these events, and be able to forecast them.
+
+Our research will focus on three primary extreme weather events, heat waves, heavy rainfall, and heavy snowfall. We formally define these events with respect to our data
+
+Due to the disparity of precipitation and temperature of the large surface area of Canada, we pick three largely populated cities to obtain our weather data; Vancouver, Calgary, and Toronto.
 
 ## Research Questions
 What is the relation between temperatures and precipitation to extreme events?
@@ -14,6 +23,7 @@ What trends can we find within each series?
 
 ```{r, include=FALSE}
 #Libraries used
+#install.packages("tidyverse")
 library(tidyverse)
 ```
 
