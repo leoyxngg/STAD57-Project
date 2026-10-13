@@ -10,24 +10,39 @@ What is the relation between temperatures and precipitation to extreme events?
 Can we forecast the frequency of extreme events with this data?
 What trends can we find within each series?
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+
+
+```{r, include=FALSE}
+#Libraries used
+library(tidyverse)
 ```
 
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
 
-```{r cars}
-summary(cars)
-print("test")
-print("test 2")
+Loading the data sets
+```{r}
+#Loading the station observations (abbreviated as stn_d)
+stn_d1=read.csv("Station Observations/climate-daily(1-10000).csv")
+stn_d2=read.csv("Station Observations/climate-daily(10001-20000).csv")
+stn_d3=read.csv("Station Observations/climate-daily(20001-30000).csv")
+stn_d4=read.csv("Station Observations/climate-daily(30001-40000).csv")
+stn_d5=read.csv("Station Observations/climate-daily(40001-50000).csv")
+stn_d6=read.csv("Station Observations/climate-daily(50001-50375).csv")
+
+stn_d = rbind(stn_d1, stn_d2, stn_d3, stn_d4, stn_d5, stn_d6)
+
+glimpse(stn_d)
 ```
+Creating tables for the different cities:
+```{r}
+cal_dat = stn_d |>
+  filter(PROVINCE_CODE == "AB")
+glimpse(cal_dat)
 
-## Including Plots
+tor_dat = stn_d |>
+  filter(PROVINCE_CODE == "ON")
+glimpse(tor_dat)
 
-You can also embed plots, for example:
-
-```{r pressure, echo=FALSE}
-plot(pressure)
+van_dat = stn_d |>
+  filter(PROVINCE_CODE == "BC")
+glimpse(van_dat)
 ```
-
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
