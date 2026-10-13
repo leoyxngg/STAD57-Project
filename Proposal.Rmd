@@ -31,28 +31,21 @@ library(tidyverse)
 Loading the data sets
 ```{r}
 #Loading the station observations (abbreviated as stn_d)
-stn_d1=read.csv("Station Observations/climate-daily(1-10000).csv")
-stn_d2=read.csv("Station Observations/climate-daily(10001-20000).csv")
-stn_d3=read.csv("Station Observations/climate-daily(20001-30000).csv")
-stn_d4=read.csv("Station Observations/climate-daily(30001-40000).csv")
-stn_d5=read.csv("Station Observations/climate-daily(40001-50000).csv")
-stn_d6=read.csv("Station Observations/climate-daily(50001-50375).csv")
-
-stn_d = rbind(stn_d1, stn_d2, stn_d3, stn_d4, stn_d5, stn_d6)
-
-glimpse(stn_d)
-```
-Creating tables for the different cities:
-```{r}
-cal_dat = stn_d |>
-  filter(PROVINCE_CODE == "AB")
+cal_dat1=read.csv("Station Observations/climate-daily_CAL1_1-10000.csv")
+cal_dat2=read.csv("Station Observations/climate-daily_CAL1_10001-15532.csv")
+cal_dat3=read.csv("Station Observations/climate-daily_CAL2_1-4557.csv")
+cal_dat = rbind(cal_dat1, cal_dat2, cal_dat3)
 glimpse(cal_dat)
 
-tor_dat = stn_d |>
-  filter(PROVINCE_CODE == "ON")
+tor_dat1=read.csv("Station Observations/climate-daily_TOR1_1-10000.csv")
+tor_dat2=read.csv("Station Observations/climate-daily_TOR1_10001-12233.csv")
+tor_dat3=read.csv("Station Observations/climate-daily_TOR2_1-7857.csv")
+tor_dat = rbind(tor_dat1, tor_dat2, tor_dat3)
 glimpse(tor_dat)
 
-van_dat = stn_d |>
-  filter(PROVINCE_CODE == "BC")
+van_dat1=read.csv("Station Observations/climate-daily_VAN1_1-10000.csv")
+van_dat2=read.csv("Station Observations/climate-daily_VAN1_10001-15533.csv")
+van_dat3=read.csv("Station Observations/climate-daily_VAN2_1-4221.csv")
+van_dat = rbind(van_dat1, van_dat2, van_dat3)
 glimpse(van_dat)
 ```
