@@ -25,6 +25,7 @@ What trends can we find within each series?
 #Libraries used
 #install.packages("tidyverse")
 library(tidyverse)
+library(dplyr)
 ```
 
 
@@ -50,12 +51,34 @@ glimpse(ahccd_data_tor)
 ahccd_data_cut = ahccd_data_tor |>
   filter(time<"2013-06-14")
 
-View(ahccd_data_cut)
-
-heatwave_data = ahccd_data_cut |>
+heatwave_data = ahccd_data_tor |>
   filter(tasmin>=20, tasmax>= 31)
 
 View(heatwave_data)
+
+dates_num <- as.numeric(as.Date(heatwave_data$time))
+dates_num <- append(dates_num, dates_num[length(dates_num)]+2)
+heatwaves = c()
+for(i in 1:(length(dates_num)-1)){
+  if(dates_num[i]+1 == dates_num[i+1]){
+    j = j+1
+  }
+  else{
+    if(j>=2){
+      heatwaves <- append(heatwaves, dates_num[i])
+    }
+    j = 0
+  }
+}
+heatwave_dates <- as.Date(heatwaves)
+heatwave_dates
+
+heatwave_YM <- data.frame (
+  Year = heatwave_years <- format(heatwave_dates, "%Y"),
+  Month = heatwave_months <- format(heatwave_dates, "%m")
+)
+heatwave_YM
+heatwave_years <- heatwave_YM %>% count(Year) %>% rename("Number of Heatwaves" = "n")
 ```
 
 
