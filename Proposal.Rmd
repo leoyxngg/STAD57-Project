@@ -8,17 +8,42 @@ output: pdf_document
 
 rough work, change anything you like
 
-Extreme weather events have been one of the most life-threatening natural occurrences throughout history. Such events have caused fatal injuries, structural damage, and the ability to make certain areas inhabitable. Due to the threats that these extreme events may impose, it is essential to understand what trends correlate to these events, and be able to forecast them.
+Extreme weather events have been one of the most life-threatening natural occurrences throughout history. These events can cause fatalities, property damage, and economic losses. As climate change affects weather patterns, understanding what trends correlate to these events, and be able to forecast them has become increasingly important.
 
-Our research will focus on three primary extreme weather events, heat waves, heavy rainfall, and heavy snowfall. We formally define these events with respect to our data
+Our research focuses on Toronto, where extreme weather can affect its large population and infrastructure. According to the City of Toronto (2024), the July 2013 rainstorm and December 2013 ice storm cost the city \$65 million and \$101 million, respectively.
 
-Due to the disparity of precipitation and temperature of the large surface area of Canada, we pick three largely populated cities to obtain our weather data; Vancouver, Calgary, and Toronto.
+Specifically, our research focuses on three types of extreme weather events: heatwaves, heavy rainfall, and heavy snowfall. By analyzing historical weather data, we aim to investigate how the frequency of these events has changed over time. This will help us identify potential changes in Toronto's extreme weather patterns as the climate continues to change.
+
 
 ## Research Questions
-What is the relation between temperatures and precipitation to extreme events?
-Can we forecast the frequency of extreme events with this data?
-What trends can we find within each series?
+1. What trends can be identified within each time series of Toronto's weather data?
+2. What is the relationship between temperatures, precipitation, and extreme weather events in Toronto?
+3. Can we forecast the frequency of extreme weather events in Toronto using historical weather data?
 
+
+## Data Selection
+
+draft
+
+Our research uses historical weather data from the Adjusted and Homogenized Canadian Climate Data (AHCCD) in ClimateData.ca, supported by Environment and Climate Change Canada. We selected two weather stations in Toronto, covering the period from 1970 to 2013:
+
+1. Toronto INTL A (Station 6158731): Daily temperature data
+2. Toronto Lester B. Pearson (Station 6158733): Daily precipitation data
+
+Both stations are located in approximately the same geographic area near Toronto Pearson International Airport, allowing us to analyze temperature and precipitation data from a consistent location.
+
+
+
+
+## Background references for our motivation
+1. World Health Organization. (2023). *Climate change and health*.
+https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health
+
+2. Public Health Agency of Canada. (2022). *Mobilizing public health action on climate change in Canada*.
+https://www.canada.ca/en/public-health/corporate/publications/chief-public-health-officer-reports-state-public-health-canada/state-public-health-canada-2022/report.html#sec13
+
+3. City of Toronto. (2024). *About the climate crisis*
+https://www.toronto.ca/services-payments/water-environment/environmentally-friendly-city-initiatives/about-the-climate-crisis/
 
 
 ```{r, include=FALSE}
