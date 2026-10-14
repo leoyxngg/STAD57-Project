@@ -31,23 +31,27 @@ library(tidyverse)
 Loading the data sets
 ```{r}
 #Loading the station observations (abbreviated as stn_d)
-tor_dat1=read.csv("Station Observations/climate-daily_TOR1_1-10000.csv")
-tor_dat2=read.csv("Station Observations/climate-daily_TOR1_10001-12233.csv")
-tor_dat3=read.csv("Station Observations/climate-daily_TOR2_1-7857.csv")
+tor_dat1=read.csv("Station Observations/climate-daily_1-10000.csv")
+tor_dat2=read.csv("Station Observations/climate-daily_10001-20000.csv")
+tor_dat3=read.csv("Station Observations/climate-daily_20001-20090.csv")
 tor_dat = rbind(tor_dat1, tor_dat2, tor_dat3)
 glimpse(tor_dat)
 
-van_dat1=read.csv("Station Observations/climate-daily_VAN1_1-10000.csv")
-van_dat2=read.csv("Station Observations/climate-daily_VAN1_10001-15869.csv")
-van_dat3=read.csv("Station Observations/climate-daily_VAN2_1-4221.csv")
-van_dat = rbind(van_dat1, van_dat2, van_dat3)
-glimpse(van_dat)
+# van_dat1=read.csv("Station Observations/climate-daily_VAN1_1-10000.csv")
+# van_dat2=read.csv("Station Observations/climate-daily_VAN1_10001-15869.csv")
+# van_dat3=read.csv("Station Observations/climate-daily_VAN2_1-4221.csv")
+# van_dat = rbind(van_dat1, van_dat2, van_dat3)
+# glimpse(van_dat)
 ```
 
 ```{r}
-heatwave_data = tor_dat |>
+heatwave_data_tor = tor_dat |>
   filter(MIN_TEMPERATURE >= 20, MAX_TEMPERATURE>= 31)
-View(heatwave_data)
+View(heatwave_data_tor)
+
+# heatwave_data_van = van_dat |>
+#   filter(MIN_TEMPERATURE >= 16, MAX_TEMPERATURE>= 29)
+# View(heatwave_data_van)
 ```
 
 
