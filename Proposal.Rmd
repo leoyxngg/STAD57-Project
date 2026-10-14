@@ -51,6 +51,11 @@ ahccd_data_cut = ahccd_data_tor |>
   filter(time<"2013-06-14")
 
 View(ahccd_data_cut)
+
+heatwave_data = ahccd_data_cut |>
+  filter(tasmin>=20, tasmax>= 31)
+
+View(heatwave_data)
 ```
 
 
