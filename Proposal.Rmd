@@ -43,3 +43,11 @@ van_dat3=read.csv("Station Observations/climate-daily_VAN2_1-4221.csv")
 van_dat = rbind(van_dat1, van_dat2, van_dat3)
 glimpse(van_dat)
 ```
+
+```{r}
+heatwave_data = tor_dat |>
+  filter(MIN_TEMPERATURE >= 20, MAX_TEMPERATURE>= 31)
+View(heatwave_data)
+```
+
+
