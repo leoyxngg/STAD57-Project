@@ -65,6 +65,7 @@ glimpse(tor_dat)
 ahccd_data_tor = read.csv("AHCCD Daily Data/ahccd.csv")
 glimpse(ahccd_data_tor)
 
+
 # van_dat1=read.csv("Station Observations/climate-daily_VAN1_1-10000.csv")
 # van_dat2=read.csv("Station Observations/climate-daily_VAN1_10001-15869.csv")
 # van_dat3=read.csv("Station Observations/climate-daily_VAN2_1-4221.csv")
@@ -185,9 +186,11 @@ plot(
 Calculating the 90th percentile for rain and snow
 ```{r}
 # AHCCD data
-prlp_90_quan = quantile(ahccd_data_cut$prlp, probs = 0.9)
+
+prlp_90_quan = quantile(ahccd_data_cut$prlp[ahccd_data_cut$prlp > 0], probs = 0.9)
 prlp_90_quan
-prsn_90_quan = quantile(ahccd_data_cut$prsn, probs = 0.9)
+
+prsn_90_quan = quantile(ahccd_data_cut$prsn[ahccd_data_cut$prsn > 0], probs = 0.9)
 prsn_90_quan
 
 extreme_percip = ahccd_data_cut |>
@@ -225,9 +228,9 @@ plot(
   )
 
 #Station Data
-prlp_90_quan = quantile(tor_dat$TOTAL_RAIN, probs = 0.9, na.rm = TRUE)
+prlp_90_quan = quantile(tor_dat$TOTAL_RAIN[tor_dat$TOTAL_RAIN > 0], probs = 0.9, na.rm = TRUE)
 prlp_90_quan
-prsn_90_quan = quantile(tor_dat$TOTAL_SNOW, probs = 0.9, na.rm = TRUE)
+prsn_90_quan = quantile(tor_dat$TOTAL_SNOW[tor_dat$TOTAL_SNOW > 0], probs = 0.9, na.rm = TRUE)
 prsn_90_quan
 
 extreme_percip_stat = tor_dat |>
@@ -251,7 +254,7 @@ plot(
   rain_ts_stat, 
   type = "o", 
   pch = 20, 
-  x_lab = "Year", 
+  xlab = "Year", 
   ylab = "Heavy Rainfall Days",
   main = "Annual Heavy Rainfall Days (Station Data)"
   )
@@ -259,7 +262,7 @@ plot(
   snow_ts_stat, 
   type = "o", 
   pch = 20, 
-  x_lab = "Year", 
+  xlab = "Year", 
   ylab = "Heavy Snowfall Days",
   main = "Annual Heavy Snowfall Days (Station Data)"
   )
