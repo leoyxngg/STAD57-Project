@@ -148,7 +148,7 @@ for(i in 1:(length(dates_num_stn)-1)){
     j = 0
   }
 }
-heatwave_dates_stn = as.Date(heatwaves_stn, origin = "1970-01-01")
+heatwave_dates_stn = as.Date(heatwaves_stn)
 heatwave_dates_stn
 
 heatwave_YM_stn <- data.frame(
@@ -164,7 +164,7 @@ heatwave_years_stn
 heatwave_years_2_stn = heatwave_YM_stn |>
   count(Year, name = "Number of Heatwaves") |>
   complete(
-    Year = as.character(1970:2023),
+    Year = as.character(1970:2025),
     fill = list(`Number of Heatwaves` = 0)
   )
 heatwave_years_2_stn
