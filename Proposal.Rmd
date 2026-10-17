@@ -57,9 +57,9 @@ library(dplyr)
 Loading the data sets
 ```{r}
 #Loading the station observations (abbreviated as stn_d)
-tor_dat1=read.csv("Station Observations/climate-daily_1-10000.csv")
-tor_dat2=read.csv("Station Observations/climate-daily_10001-20000.csv")
-tor_dat3=read.csv("Station Observations/climate-daily_20001-20090.csv")
+tor_dat1=read.csv("Station Observations/climate-daily_1.csv")
+tor_dat2=read.csv("Station Observations/climate-daily_2.csv")
+tor_dat3=read.csv("Station Observations/climate-daily_3.csv")
 tor_dat = rbind(tor_dat1, tor_dat2, tor_dat3)
 glimpse(tor_dat)
 ahccd_data_tor = read.csv("AHCCD Daily Data/ahccd.csv")
@@ -75,7 +75,9 @@ glimpse(ahccd_data_tor)
 ```{r}
 ahccd_data_cut = ahccd_data_tor |>
   filter(time<"2013-06-14")
-
+glimpse((ahccd_data_cut))
+```
+```{r}
 heatwave_data = ahccd_data_tor |>
   filter(tasmin>=20, tasmax>= 31)
 
@@ -104,6 +106,61 @@ heatwave_YM <- data.frame (
 )
 heatwave_YM
 heatwave_years <- heatwave_YM %>% count(Year) %>% rename("Number of Heatwaves" = "n")
+```
+
+Calculating the 90th percentile for rain and snow
+```{r}
+# AHCCD data
+prlp_90_quan = quantile(ahccd_data_cut$prlp, probs = 0.9)
+prlp_90_quan
+prsn_90_quan = quantile(ahccd_data_cut$prsn, probs = 0.9)
+prsn_90_quan
+
+extreme_percip = ahccd_data_cut |>
+  mutate(
+    year = as.integer(format(as.Date(time), "%Y")),
+    heavy_rain = prlp > prlp_90_quan,
+    heavy_snow = prsn > prsn_90_quan
+  ) |>
+  group_by(year) |>
+  summarise(
+    rain_days = sum(heavy_rain),
+    snow_days = sum(heavy_snow),
+    .groups = "drop"
+  )
+extreme_percip
+
+rain_ts = ts(extreme_percip$rain_days, start = min(extreme_percip$year), frequency = 1)
+snow_ts = ts(extreme_percip$snow_days, start = min(extreme_percip$year), frequency = 1)
+
+plot(rain_ts, type = "o", pch = 20, ylab = "Heavy Rainfall Days")
+plot(snow_ts, type = "o", pch = 20, ylab = "Heavy Snowfall Days")
+
+#Station Data
+prlp_90_quan = quantile(tor_dat$TOTAL_RAIN, probs = 0.9, na.rm = TRUE)
+prlp_90_quan
+prsn_90_quan = quantile(tor_dat$TOTAL_SNOW, probs = 0.9, na.rm = TRUE)
+prsn_90_quan
+
+extreme_percip_stat = tor_dat |>
+  mutate(
+    year = as.integer(format(as.Date(LOCAL_DATE), "%Y")),
+    heavy_rain = TOTAL_RAIN > prlp_90_quan,
+    heavy_snow = TOTAL_SNOW > prsn_90_quan
+  ) |>
+  group_by(year) |>
+  summarise(
+    rain_days = sum(heavy_rain, na.rm = TRUE),
+    snow_days = sum(heavy_snow, na.rm = TRUE),
+    .groups = "drop"
+  )
+extreme_percip_stat
+
+rain_ts_stat = ts(extreme_percip_stat$rain_days, start = min(extreme_percip_stat$year), frequency = 1)
+snow_ts_stat = ts(extreme_percip_stat$snow_days, start = min(extreme_percip_stat$year), frequency = 1)
+
+plot(rain_ts_stat, type = "o", pch = 20, ylab = "Heavy Rainfall Days")
+plot(snow_ts_stat, type = "o", pch = 20, ylab = "Heavy Snowfall Days")
 ```
 
 
