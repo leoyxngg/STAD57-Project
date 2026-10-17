@@ -78,14 +78,16 @@ ahccd_data_cut = ahccd_data_tor |>
 glimpse((ahccd_data_cut))
 ```
 ```{r}
+# AHCCD data
 heatwave_data = ahccd_data_tor |>
   filter(tasmin>=20, tasmax>= 31)
 
-View(heatwave_data)
+# View(heatwave_data)
 
 dates_num <- as.numeric(as.Date(heatwave_data$time))
 dates_num <- append(dates_num, dates_num[length(dates_num)]+2)
 heatwaves = c()
+j=0
 for(i in 1:(length(dates_num)-1)){
   if(dates_num[i]+1 == dates_num[i+1]){
     j = j+1
@@ -104,8 +106,80 @@ heatwave_YM <- data.frame (
   Year = heatwave_years <- format(heatwave_dates, "%Y"),
   Month = heatwave_months <- format(heatwave_dates, "%m")
 )
-heatwave_YM
+# heatwave_YM
 heatwave_years <- heatwave_YM %>% count(Year) %>% rename("Number of Heatwaves" = "n")
+heatwave_years
+heatwave_years_2 = heatwave_YM |>
+  count(Year, name = "Number of Heatwaves") |>
+  complete(Year = as.character(1970:2023),
+           fill = list(`Number of Heatwaves` = 0))
+heatwave_years_2
+#Modifying heatwaves
+plot(
+  as.integer(heatwave_years_2$Year),
+  heatwave_years_2$`Number of Heatwaves`,
+  type = "o",
+  pch = 20,
+  xlim = c(1970, 2023),
+  xlab = "Year",
+  ylab = "Number of Heatwaves",
+  main = "Annual Heatwave Frequency (AHCCD)"
+)
+
+#Station Data
+# Station data
+heatwave_data_stn = tor_dat |>
+  filter(MIN_TEMPERATURE >= 20, MAX_TEMPERATURE >= 31)
+
+# View(heatwave_data_stn)
+
+dates_num_stn = as.numeric(as.Date(heatwave_data_stn$LOCAL_DATE))
+dates_num_stn = append(dates_num_stn, dates_num_stn[length(dates_num_stn)] + 2)
+heatwaves_stn = c()
+j = 0
+for(i in 1:(length(dates_num_stn)-1)){
+  if(dates_num_stn[i] + 1 == dates_num_stn[i+1]){
+    j = j + 1
+  }
+  else{
+    if(j >= 2){
+      heatwaves_stn = append(heatwaves_stn, dates_num_stn[i])
+    }
+    j = 0
+  }
+}
+heatwave_dates_stn = as.Date(heatwaves_stn, origin = "1970-01-01")
+heatwave_dates_stn
+
+heatwave_YM_stn <- data.frame(
+  Year = heatwave_years_stn <- format(heatwave_dates_stn, "%Y"),
+  Month = heatwave_months_stn <- format(heatwave_dates_stn, "%m")
+)
+
+# heatwave_YM_stn
+heatwave_years_stn = heatwave_YM_stn |>
+  count(Year, name = "Number of Heatwaves")
+heatwave_years_stn
+
+heatwave_years_2_stn = heatwave_YM_stn |>
+  count(Year, name = "Number of Heatwaves") |>
+  complete(
+    Year = as.character(1970:2023),
+    fill = list(`Number of Heatwaves` = 0)
+  )
+heatwave_years_2_stn
+
+# Plotting heatwaves
+plot(
+  as.integer(heatwave_years_2_stn$Year),
+  heatwave_years_2_stn$`Number of Heatwaves`,
+  type = "o",
+  pch = 20,
+  xlim = c(1970, 2025),
+  xlab = "Year",
+  ylab = "Number of Heatwaves",
+  main = "Annual Heatwave Frequency (Station Data)"
+)
 ```
 
 Calculating the 90th percentile for rain and snow
