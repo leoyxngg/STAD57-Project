@@ -106,7 +106,7 @@ heatwave_YM <- data.frame (
   Year = heatwave_years <- format(heatwave_dates, "%Y"),
   Month = heatwave_months <- format(heatwave_dates, "%m")
 )
-# heatwave_YM
+
 heatwave_years <- heatwave_YM %>% count(Year) %>% rename("Number of Heatwaves" = "n")
 heatwave_years
 heatwave_years_2 = heatwave_YM |>
@@ -114,7 +114,7 @@ heatwave_years_2 = heatwave_YM |>
   complete(Year = as.character(1970:2023),
            fill = list(`Number of Heatwaves` = 0))
 heatwave_years_2
-#Modifying heatwaves
+
 plot(
   as.integer(heatwave_years_2$Year),
   heatwave_years_2$`Number of Heatwaves`,
@@ -127,7 +127,7 @@ plot(
 )
 
 #Station Data
-# Station data
+
 heatwave_data_stn = tor_dat |>
   filter(MIN_TEMPERATURE >= 20, MAX_TEMPERATURE >= 31)
 
