@@ -65,7 +65,9 @@ glimpse(tor_dat)
 ahccd_data_tor = read.csv("AHCCD Daily Data/ahccd.csv")
 glimpse(ahccd_data_tor)
 
-
+tor_dat_ref1=read.csv("Station Observations/climate-daily_quant_ref.csv")
+tor_dat_ref2=read.csv("Station Observations/climate-daily_quant_ref_2.csv")
+tor_dat_ref = rbind(tor_dat_ref1, tor_dat_ref2)
 # van_dat1=read.csv("Station Observations/climate-daily_VAN1_1-10000.csv")
 # van_dat2=read.csv("Station Observations/climate-daily_VAN1_10001-15869.csv")
 # van_dat3=read.csv("Station Observations/climate-daily_VAN2_1-4221.csv")
@@ -224,14 +226,19 @@ plot(
   pch = 20, 
   xlab = "Year",
   ylab = "Heavy Snowfall Days",
-  main = "Annual Heavy Rainfall DAys (AHCCD)"
+  main = "Annual Heavy Snowfall DAys (AHCCD)"
   )
 
 #Station Data
-prlp_90_quan = quantile(tor_dat$TOTAL_RAIN[tor_dat$TOTAL_RAIN > 0], probs = 0.9, na.rm = TRUE)
+prlp_90_quan = quantile(tor_dat_ref$TOTAL_RAIN[tor_dat_ref$TOTAL_RAIN > 0], probs = 0.9, na.rm = TRUE)
 prlp_90_quan
-prsn_90_quan = quantile(tor_dat$TOTAL_SNOW[tor_dat$TOTAL_SNOW > 0], probs = 0.9, na.rm = TRUE)
+prsn_90_quan = quantile(tor_dat_ref$TOTAL_SNOW[tor_dat_ref$TOTAL_SNOW > 0], probs = 0.9, na.rm = TRUE)
 prsn_90_quan
+
+# prlp_90_quan = quantile(tor_dat$TOTAL_RAIN[tor_dat$TOTAL_RAIN > 0], probs = 0.9, na.rm = TRUE)
+# prlp_90_quan
+# prsn_90_quan = quantile(tor_dat$TOTAL_SNOW[tor_dat$TOTAL_SNOW > 0], probs = 0.9, na.rm = TRUE)
+# prsn_90_quan
 
 extreme_percip_stat = tor_dat |>
   mutate(
