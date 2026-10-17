@@ -123,7 +123,7 @@ plot(
   xlim = c(1970, 2023),
   xlab = "Year",
   ylab = "Number of Heatwaves",
-  main = "Annual Heatwave Frequency (AHCCD)"
+  main = "Annual Heatwave Count (AHCCD)"
 )
 
 #Station Data
@@ -178,7 +178,7 @@ plot(
   xlim = c(1970, 2025),
   xlab = "Year",
   ylab = "Number of Heatwaves",
-  main = "Annual Heatwave Frequency (Station Data)"
+  main = "Annual Heatwave Count (Station Data)"
 )
 ```
 
@@ -207,8 +207,22 @@ extreme_percip
 rain_ts = ts(extreme_percip$rain_days, start = min(extreme_percip$year), frequency = 1)
 snow_ts = ts(extreme_percip$snow_days, start = min(extreme_percip$year), frequency = 1)
 
-plot(rain_ts, type = "o", pch = 20, ylab = "Heavy Rainfall Days")
-plot(snow_ts, type = "o", pch = 20, ylab = "Heavy Snowfall Days")
+plot(
+  rain_ts, 
+  type = "o", 
+  pch = 20, 
+  xlab = "Year",
+  ylab = "Heavy Rainfall Days",
+  main = "Annual Heavy Rainfall Days (AHCCD)"
+  )
+plot(
+  snow_ts, 
+  type = "o", 
+  pch = 20, 
+  xlab = "Year",
+  ylab = "Heavy Snowfall Days",
+  main = "Annual Heavy Rainfall DAys (AHCCD)"
+  )
 
 #Station Data
 prlp_90_quan = quantile(tor_dat$TOTAL_RAIN, probs = 0.9, na.rm = TRUE)
@@ -233,8 +247,22 @@ extreme_percip_stat
 rain_ts_stat = ts(extreme_percip_stat$rain_days, start = min(extreme_percip_stat$year), frequency = 1)
 snow_ts_stat = ts(extreme_percip_stat$snow_days, start = min(extreme_percip_stat$year), frequency = 1)
 
-plot(rain_ts_stat, type = "o", pch = 20, ylab = "Heavy Rainfall Days")
-plot(snow_ts_stat, type = "o", pch = 20, ylab = "Heavy Snowfall Days")
+plot(
+  rain_ts_stat, 
+  type = "o", 
+  pch = 20, 
+  x_lab = "Year", 
+  ylab = "Heavy Rainfall Days",
+  main = "Annual Heavy Rainfall Days (Station Data)"
+  )
+plot(
+  snow_ts_stat, 
+  type = "o", 
+  pch = 20, 
+  x_lab = "Year", 
+  ylab = "Heavy Snowfall Days",
+  main = "Annual Heavy Snowfall Days (Station Data)"
+  )
 ```
 
 
