@@ -2,12 +2,40 @@
 title: "Effects of climate change on the frequency of extreme events"
 author: "Leo Yang, Hanna Cosadier, Meiyu Chen, Hugo Doan"
 date: "2026-10-12"
-output: pdf_document
+output: 
+  bookdown::pdf_document2:
+    toc: no
+    latex_engine: xelatex
+    keep_tex: true
+geometry: "left=2cm,right=2cm,top=1cm,bottom=1.8cm"
+header-includes:
+  - \usepackage{multicol}
+  - \usepackage{xcolor}
+  - \definecolor{azul}{rgb}{0.0, 0.53, 0.74}
+  - \newcommand{\celda}[1]{\begin{minipage}{2.5cm}\vspace{5mm}#1\vspace{5mm}\end{minipage}}
+  - \usepackage{lipsum}
+  - \usepackage{caption}
+  - \captionsetup[table]{font=footnotesize, skip=2pt}
+  - \usepackage{upgreek}
+  - \usepackage{titlesec}
+  - \titlespacing*{\subsection}{0pt}{0.5em}{0.3em}
+  - \usepackage{float}
+  - |
+    \makeatletter
+    \renewcommand\@cite[2]{{#1\if@tempswa, #2\fi}}
+    \makeatother
 ---
 ## Motivation ("Explaining why our questions are interesting and providing context for our question choices")
 
-rough work, change anything you like
+```{=latex}
+\begin{multicols}{2}
 
+\section{Introduction}
+Over the past year, extreme weather in Toronto has been difficult to ignore. From the extremely heavy snow during the winter (City of Toronto, 2026), to the extreme heat during July (CBC News, 2026a) and the extreme rainfall during early september (CBC News, 2026b)
+
+
+\end{multicols}
+```
 Extreme weather events have been one of the most life-threatening natural occurrences throughout history. These events can cause fatalities, property damage, and economic losses. As climate change affects weather patterns, understanding what trends correlate to these events, and be able to forecast them has become increasingly important.
 
 Our research focuses on Toronto, where extreme weather can affect its large population and infrastructure. According to the City of Toronto (2024), the July 2013 rainstorm and December 2013 ice storm cost the city \$65 million and \$101 million, respectively.
@@ -303,6 +331,16 @@ plot(
   ylab = "Heavy Snowfall Days",
   main = "Annual Heavy Snowfall Days (Station Data)"
   )
+```
+
+```{=latex}
+\newpage
+\section{References}
+City of Toronto. (2026, January 25). City of Toronto activates second major snow event response plan of the year, declaring major snowstorm condition and significant weather event. https://www.toronto.ca/news/city-of-toronto-activates-second-major-snow-event-response-plan-of-the-year-declaring-major-snowstorm-condition-and-significant-weather-event/
+
+CBC News. (2026a, July 14). Temperatures reach 36 C with Toronto Area under Yellow heat warning for 2nd day | CBC News. CBCnews. https://www.cbc.ca/news/canada/toronto/heat-warning-greater-toronto-area-9.7267600 
+
+CBC News. (2026b, September 3). “almost a month’s worth of Rain” in a day: Toronto’s thunderstorm aftermath includes rescues, outages | CBC News. CBCnews. https://www.cbc.ca/news/canada/toronto/gta-storm-cleanup-9.7330581 
 ```
 
 
