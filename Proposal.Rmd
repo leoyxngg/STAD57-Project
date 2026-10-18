@@ -50,46 +50,46 @@ Specifically, our research focuses on three types of extreme weather events: hea
 
 
 ## Data Selection
-Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada (ECCC). We selected two weather stations in Toronto, covering the period from 1970 to 2025:
+```{=latex}
+\section{Data Selection}
 
-1.  TORONTO LESTER B. PEARSON INT'L A (January 1, 1970 - June 13, 2013)
-2.  TORONTO INTL A (June 14, 2013 - December 31, 2025)
-
+Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected two weather stations in Toronto, covering the period from 1970 to 2025: \\
+\hspace*{0.5em} 1. TORONTO LESTER B. PEARSON INT'L A (January 1, 1970 -- June 13, 2013) \\
+\hspace*{0.5em} 2. TORONTO INTL A (June 14, 2013 -- December 31, 2025) \\
 Both stations are located in approximately the same geographic area near Toronto Pearson International Airport. Their records were combined to construct a continuous daily dataset covering 56 years.
 
-Table 1 summarizes the variables selected for this research
+Table~\ref{tab:variables} summarizes the variables selected for this research.
 
-```{r, echo=FALSE}
-library(knitr)
+\begin{center}
+\begingroup
+\setlength{\tabcolsep}{6pt}
 
-variables <- data.frame(
-  Variable = c(
-    "Minimum temperature", "Maximum temperature",
-    "Total rainfall", "Total snowfall",
-    "Number of heatwaves", "Heavy rainfall days",
-    "Heavy snowfall days"
-  ),
-  Frequency = c(rep("Daily", 4), rep("Annual", 3)),
-  Unit = c("°C", "°C", "mm", "cm",
-           "Events/year", "Days/year", "Days/year"),
-  `How obtained` = c(
-    rep("Downloaded CSV", 4),
-    rep("Derived using R", 3)
-  ),
-  check.names = FALSE
-)
+\begin{tabular}{llll}
+\noalign{\hrule height 1pt}
+\textbf{Variable} & \textbf{Frequency} & \textbf{Unit} & \textbf{How obtained} \\
+\hline
+Minimum temperature & Daily & $^\circ$C & Downloaded CSV \\
+Maximum temperature & Daily & $^\circ$C & Downloaded CSV \\
+Total rainfall & Daily & mm & Downloaded CSV \\
+Total snowfall & Daily & cm & Downloaded CSV \\
+Number of heatwaves & Annual & Events/year & Derived using R \\
+Heavy rainfall days & Annual & Days/year & Derived using R \\
+Heavy snowfall days & Annual & Days/year & Derived using R \\
+\noalign{\hrule height 1pt}
+\end{tabular}
 
-knitr::kable(
-  variables,
-  caption = "Summary of Variables"
-)
-```
+\captionof{table}{Summary of Variables}
+\label{tab:variables}
+
+\endgroup
+\end{center}
 
 Using R, three annual time series were derived to measure extreme weather frequency.
 
-Heatwaves were defined as periods of at least three consecutive days with minimum temperatures $\geq$ 20°C and maximum temperatures $\geq$ 31°C (1). Each qualifying period was counted as one event.
+Heatwaves were defined as periods of at least three consecutive days with minimum temperatures $\geq 20^\circ\mathrm{C}$ and maximum temperatures $\geq 31^\circ\mathrm{C}$ (Environment and Climate Change Canada, 2025). Each qualifying period was counted as one event.
 
-Heavy rainfall and snowfall days were defined as days exceeding their respective 90th-percentile thresholds (2), calculated using 1961–1990 Station Observations from TORONTO LESTER B. PEARSON INT'L A as the reference period (3). Following the Government of Canada's precipitation indices, only days with rainfall or snowfall $\geq$ 1 mm of water equivalent (2) were included in the 90th-percentile calculations. Since snowfall is recorded in cm, a 10:1 snow-to-water ratio was applied (1 cm snowfall $\approx$ 1 mm water equivalent) (4). The resulting thresholds were applied to the 1970–2025 observations to calculate annual counts of heavy rainfall and snowfall days.
+Heavy rainfall and snowfall days were defined as days exceeding their respective 90th-percentile thresholds (Environment and Climate Change Canada, 2019a), calculated using 1961--1990 Station Observations from TORONTO LESTER B. PEARSON INT'L A as the reference period (Environment and Climate Change Canada, 2019b). Following the Government of Canada's precipitation indices, only days with rainfall or snowfall $\geq 1$ mm of water equivalent (Environment and Climate Change Canada, 2019a) were included in the 90th-percentile calculations. Since snowfall is recorded in cm, a 10:1 snow-to-water ratio was applied ($1$ cm snowfall $\approx 1$ mm water equivalent) (Environment and Climate Change Canada, 2023). The resulting thresholds were applied to the 1970--2025 observations to calculate annual counts of heavy rainfall and snowfall days.
+```
 
 
 
@@ -341,7 +341,15 @@ City of Toronto. (2026, January 25). City of Toronto activates second major snow
 
 CBC News. (2026a, July 14). Temperatures reach 36 C with Toronto Area under Yellow heat warning for 2nd day | CBC News. CBCnews. https://www.cbc.ca/news/canada/toronto/heat-warning-greater-toronto-area-9.7267600 
 
-CBC News. (2026b, September 3). “almost a month’s worth of Rain” in a day: Toronto’s thunderstorm aftermath includes rescues, outages | CBC News. CBCnews. https://www.cbc.ca/news/canada/toronto/gta-storm-cleanup-9.7330581 
+CBC News. (2026b, September 3). “almost a month’s worth of Rain” in a day: Toronto’s thunderstorm aftermath includes rescues, outages | CBC News. CBCnews. https://www.cbc.ca/news/canada/toronto/gta-storm-cleanup-9.7330581
+
+Environment and Climate Change Canada. (2025, February 27). Extreme heat events. https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html
+
+Environment and Climate Change Canada. (2019a, March 1). Definitions of climate indices. https://climate-scenarios.canada.ca/?page=climate-indices-definition
+
+Environment and Climate Change Canada. (2019b, March 1). Historical climate indices based on adjusted and homogenized daily temperature and precipitation data. https://climate-scenarios.canada.ca/?page=climate-indices-notes
+
+Environment and Climate Change Canada. (2023, June 12). Weather tools: interesting facts. https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/frequently-asked-questions.html
 ```
 
 
