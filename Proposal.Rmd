@@ -75,6 +75,7 @@ tor_dat_ref = rbind(tor_dat_ref1, tor_dat_ref2)
 # glimpse(van_dat)
 ```
 
+
 ```{r}
 ahccd_data_cut = ahccd_data_tor |>
   filter(time<"2013-06-14")
@@ -276,3 +277,71 @@ plot(
 ```
 
 
+## Data Cleaning and Exploration
+```{r}
+tor_dat1 <- read.csv("Station Observations/climate-daily_1.csv")
+tor_dat2 <- read.csv("Station Observations/climate-daily_2.csv")
+tor_dat3 <- read.csv("Station Observations/climate-daily_3.csv")
+
+tor_dat <- rbind(tor_dat1, tor_dat2, tor_dat3)
+tor_dat <- tor_dat %>%
+  mutate(
+    DATE = as.Date(
+      paste(LOCAL_YEAR, LOCAL_MONTH, LOCAL_DAY, sep = "-")
+    )
+  ) %>%
+  select(
+    DATE,
+    MIN_TEMPERATURE,
+    MAX_TEMPERATURE,
+    TOTAL_RAIN,
+    TOTAL_SNOW
+  )
+head(tor_dat)
+```
+
+```{r}
+all_dates <- data.frame(
+  DATE = seq(
+    from = min(tor_dat$DATE),
+    to = max(tor_dat$DATE),
+    by = "day"
+  )
+)
+
+missing_dates <- all_dates %>%
+  anti_join(tor_dat, by = "DATE")
+
+# Check for missing dates, if any 
+missing_dates
+
+# Check for duplicated dates, if any
+sum(duplicated(tor_dat$DATE))
+
+# Check for missing values in each column
+colSums(is.na(tor_dat))
+```
+
+```{r}
+# Check the rows with missing values
+tor_dat %>%
+  filter(if_any(-DATE, is.na)) %>%
+  select(DATE, MIN_TEMPERATURE, MAX_TEMPERATURE,
+         TOTAL_RAIN, TOTAL_SNOW)
+
+# Fill in missing values with linear interpolation 
+library(zoo)
+
+tor_dat_interp <- tor_dat %>%
+  mutate(
+    across(
+      c(MIN_TEMPERATURE,
+        MAX_TEMPERATURE,
+        TOTAL_RAIN,
+        TOTAL_SNOW),
+      ~ na.approx(.x, maxgap = 7, na.rm = FALSE)
+    )
+  )
+
+colSums(is.na(tor_dat_interp))
+```
