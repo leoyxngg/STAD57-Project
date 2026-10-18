@@ -343,13 +343,13 @@ CBC News. (2026a, July 14). Temperatures reach 36 C with Toronto Area under Yell
 
 CBC News. (2026b, September 3). “almost a month’s worth of Rain” in a day: Toronto’s thunderstorm aftermath includes rescues, outages | CBC News. CBCnews. https://www.cbc.ca/news/canada/toronto/gta-storm-cleanup-9.7330581
 
-Environment and Climate Change Canada. (2025, February 27). Extreme heat events. https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html
+Environment and Climate Change Canada. (2025, February 27). Extreme heat events. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
 
-Environment and Climate Change Canada. (2019a, March 1). Definitions of climate indices. https://climate-scenarios.canada.ca/?page=climate-indices-definition
+Environment and Climate Change Canada. (2019a, March 1). Definitions of climate indices. \url{https://climate-scenarios.canada.ca/?page=climate-indices-definition}
 
-Environment and Climate Change Canada. (2019b, March 1). Historical climate indices based on adjusted and homogenized daily temperature and precipitation data. https://climate-scenarios.canada.ca/?page=climate-indices-notes
+Environment and Climate Change Canada. (2019b, March 1). Historical climate indices based on adjusted and homogenized daily temperature and precipitation data. \url{https://climate-scenarios.canada.ca/?page=climate-indices-notes}
 
-Environment and Climate Change Canada. (2023, June 12). Weather tools: interesting facts. https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/frequently-asked-questions.html
+Environment and Climate Change Canada. (2023, June 12). Weather tools: interesting facts. \url{https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/frequently-asked-questions.html}
 ```
 
 
