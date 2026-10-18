@@ -22,16 +22,46 @@ Specifically, our research focuses on three types of extreme weather events: hea
 
 
 ## Data Selection
+Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada (ECCC). We selected two weather stations in Toronto, covering the period from 1970 to 2025:
 
-draft
+1.  TORONTO LESTER B. PEARSON INT'L A (January 1, 1970 - June 13, 2013)
+2.  TORONTO INTL A (June 14, 2013 - December 31, 2025)
 
-Our research uses historical weather data from the Adjusted and Homogenized Canadian Climate Data (AHCCD) in ClimateData.ca, supported by Environment and Climate Change Canada. We selected two weather stations in Toronto, covering the period from 1970 to 2013:
+Both stations are located in approximately the same geographic area near Toronto Pearson International Airport. Their records were combined to construct a continuous daily dataset covering 56 years.
 
-1. Toronto INTL A (Station 6158731): Daily temperature data
-2. Toronto Lester B. Pearson (Station 6158733): Daily precipitation data
+Table 1 summarizes the variables selected for this research
 
-Both stations are located in approximately the same geographic area near Toronto Pearson International Airport, allowing us to analyze temperature and precipitation data from a consistent location.
+```{r, echo=FALSE}
+library(knitr)
 
+variables <- data.frame(
+  Variable = c(
+    "Minimum temperature", "Maximum temperature",
+    "Total rainfall", "Total snowfall",
+    "Number of heatwaves", "Heavy rainfall days",
+    "Heavy snowfall days"
+  ),
+  Frequency = c(rep("Daily", 4), rep("Annual", 3)),
+  Unit = c("°C", "°C", "mm", "cm",
+           "Events/year", "Days/year", "Days/year"),
+  `How obtained` = c(
+    rep("Downloaded CSV", 4),
+    rep("Derived using R", 3)
+  ),
+  check.names = FALSE
+)
+
+knitr::kable(
+  variables,
+  caption = "Summary of Variables"
+)
+```
+
+Using R, three annual time series were derived to measure extreme weather frequency.
+
+Heatwaves were defined as periods of at least three consecutive days with minimum temperatures $\geq$ 20°C and maximum temperatures $\geq$ 31°C (1). Each qualifying period was counted as one event.
+
+Heavy rainfall and snowfall days were defined as days exceeding their respective 90th-percentile thresholds (2), calculated using 1961–1990 Station Observations from TORONTO LESTER B. PEARSON INT'L A as the reference period (3). Following the Government of Canada's precipitation indices, only days with rainfall or snowfall $\geq$ 1 mm of water equivalent (2) were included in the 90th-percentile calculations. Since snowfall is recorded in cm, a 10:1 snow-to-water ratio was applied (1 cm snowfall $\approx$ 1 mm water equivalent) (4). The resulting thresholds were applied to the 1970–2025 observations to calculate annual counts of heavy rainfall and snowfall days.
 
 
 
