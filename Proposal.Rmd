@@ -219,7 +219,7 @@ Calculating the 90th percentile for rain and snow
 ```{r}
 # AHCCD data
 
-prlp_90_quan = quantile(ahccd_data_cut$prlp[ahccd_data_cut$prlp > 0], probs = 0.9)
+prlp_90_quan = quantile(ahccd_data_cut$prlp[ahccd_data_cut$prlp > 1], probs = 0.9)
 prlp_90_quan
 
 prsn_90_quan = quantile(ahccd_data_cut$prsn[ahccd_data_cut$prsn > 0], probs = 0.9)
@@ -260,9 +260,9 @@ plot(
   )
 
 #Station Data
-prlp_90_quan = quantile(tor_dat_ref$TOTAL_RAIN[tor_dat_ref$TOTAL_RAIN > 0], probs = 0.9, na.rm = TRUE)
+prlp_90_quan = quantile(tor_dat_ref$TOTAL_RAIN[tor_dat_ref$TOTAL_RAIN > 1], probs = 0.9, na.rm = TRUE)
 prlp_90_quan
-prsn_90_quan = quantile(tor_dat_ref$TOTAL_SNOW[tor_dat_ref$TOTAL_SNOW > 0], probs = 0.9, na.rm = TRUE)
+prsn_90_quan = quantile(tor_dat_ref$TOTAL_SNOW[tor_dat_ref$TOTAL_SNOW > 1], probs = 0.9, na.rm = TRUE)
 prsn_90_quan
 
 # prlp_90_quan = quantile(tor_dat$TOTAL_RAIN[tor_dat$TOTAL_RAIN > 0], probs = 0.9, na.rm = TRUE)
