@@ -551,14 +551,6 @@ snow_ts_monthly <- ts(
 
 ## Data Exploration
 ```{r}
-length(heatwave_ts_yearly)
-length(rain_ts_yearly)
-length(snow_ts_yearly)
-
-length(heatwave_ts_monthly)
-length(rain_ts_monthly)
-length(snow_ts_monthly)
-
 summary_yearly <- data.frame(
   Series = c("Heatwaves", "Heavy Rain", "Heavy Snow"),
   Mean = c(
@@ -756,12 +748,21 @@ plot(snow_decomp)
 ```
 
 ```{r}
-rain_trend_model <- lm(
-  as.numeric(rain_ts_monthly) ~ time(rain_ts_monthly)
+# Fit linear trends to yearly series
+par(mfrow = c(1, 3))
+
+# Heatwaves
+plot(
+  heatwave_ts_yearly,
+  type = "o",
+  pch = 20,
+  xlab = "Year",
+  ylab = "Number of Heatwaves",
+  main = "Annual Heatwave Frequency"
 )
 
-summary(rain_trend_model)
 
+# Heavy rainfall
 plot(
   rain_ts_yearly,
   type = "o",
@@ -771,30 +772,64 @@ plot(
   main = "Annual Heavy Rainfall Days"
 )
 
-abline(rain_trend_model, lwd = 2)
+
+
+# Heavy snowfall
+plot(
+  snow_ts_yearly,
+  type = "o",
+  pch = 20,
+  xlab = "Year",
+  ylab = "Heavy Snowfall Days",
+  main = "Annual Heavy Snowfall Days"
+)
+
+library(forecast)
+heatwave_pos <- heatwave_ts_yearly + 1
+lambda_heat <- BoxCox.lambda(heatwave_pos)
+heatwave_bc <- BoxCox(
+  heatwave_pos,
+  lambda_heat
+)
+plot(heatwave_bc)
+
+# Reset plotting layout
+par(mfrow = c(1, 1))
 ```
 
 
 ## Trend Plots
 ```{r}
-ts.plot(
+par(mfrow = c(1, 3))
+
+plot(
   heatwave_decomp$trend,
-  rain_decomp$trend,
-  snow_decomp$trend,
-  lty = 1:3,
+  type = "l",
   lwd = 2,
   xlab = "Year",
-  ylab = "Trend in Monthly Event Frequency",
-  main = "Long-Term Trends in Monthly Extreme Events"
+  ylab = "Trend",
+  main = "Heatwave Trend"
 )
 
-legend(
-  "topleft",
-  legend = c("Heatwaves", "Heavy Rain", "Heavy Snow"),
-  lty = 1:3,
+plot(
+  rain_decomp$trend,
+  type = "l",
   lwd = 2,
-  bty = "n"
+  xlab = "Year",
+  ylab = "Trend",
+  main = "Heavy Rain Trend"
 )
+
+plot(
+  snow_decomp$trend,
+  type = "l",
+  lwd = 2,
+  xlab = "Year",
+  ylab = "Trend",
+  main = "Heavy Snow Trend"
+)
+
+par(mfrow = c(1, 1))
 ```
 
 ## Seasonality Plots
@@ -844,25 +879,13 @@ axis(1, at = 1:12, labels = month.abb)
 ```
 
 
+## Cross-series relationships
 ```{r}
-yearly_combined <- cbind(
-  Heatwave = heatwave_ts_yearly,
-  Rain = rain_ts_yearly,
-  Snow = snow_ts_yearly
+data_combined <- cbind(
+  Heatwave = heatwave_ts_monthly,
+  Rain = rain_ts_monthly,
+  Snow = snow_ts_monthly
 )
 
-cor(yearly_combined)
-
-heatwave_rem <- heatwave_decomp$random
-rain_rem <- rain_decomp$random
-snow_rem <- snow_decomp$random
-remainder_data <- cbind(
-  Heatwave = heatwave_rem,
-  Rain = rain_rem,
-  Snow = snow_rem
-)
-cor(
-  remainder_data,
-  use = "complete.obs"
-)
+cor(data_combined)
 ```
