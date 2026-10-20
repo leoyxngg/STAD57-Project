@@ -100,6 +100,8 @@ https://www.canada.ca/en/public-health/corporate/publications/chief-public-healt
 3. City of Toronto. (2024). *About the climate crisis*
 https://www.toronto.ca/services-payments/water-environment/environmentally-friendly-city-initiatives/about-the-climate-crisis/
 
+## Key characteristics of our selected series
+The three extreme-weather series differ substantially in their frequency and variability. Heavy rainfall is the most frequent event, with an average of approximately 8.61 heavy-rainfall days per year, followed by heavy snowfall at 2.61 days per year and heatwaves at 0.52 events per year. Heatwaves are particularly sparse, with a median annual count of zero, indicating that many years contain no detected heatwave events. The monthly series are also highly seasonal: heatwaves are concentrated in the summer months, while heavy snowfall is concentrated in winter, with heavy rainfall exhibiting a weaker but still noticeable seasonal pattern. All three series show considerable short-term and year-to-year variability. The ACF and PACF plots indicate temporal and seasonal dependence.
 
 ```{r, include=FALSE}
 #Libraries used
@@ -108,8 +110,6 @@ library(tidyverse)
 library(dplyr)
 ```
 
-
-Loading the data sets
 ```{r, include=FALSE}
 #Loading the station observations (abbreviated as stn_d)
 tor_dat1=read.csv("Station Observations/climate-daily_1.csv")
@@ -123,222 +123,10 @@ glimpse(ahccd_data_tor)
 tor_dat_ref1=read.csv("Station Observations/climate-daily_quant_ref.csv")
 tor_dat_ref2=read.csv("Station Observations/climate-daily_quant_ref_2.csv")
 tor_dat_ref = rbind(tor_dat_ref1, tor_dat_ref2)
-# van_dat1=read.csv("Station Observations/climate-daily_VAN1_1-10000.csv")
-# van_dat2=read.csv("Station Observations/climate-daily_VAN1_10001-15869.csv")
-# van_dat3=read.csv("Station Observations/climate-daily_VAN2_1-4221.csv")
-# van_dat = rbind(van_dat1, van_dat2, van_dat3)
-# glimpse(van_dat)
 ```
 
-
-```{r}
-ahccd_data_cut = ahccd_data_tor |>
-  filter(time<"2013-06-14")
-glimpse((ahccd_data_cut))
-```
-```{r}
-# AHCCD data
-heatwave_data = ahccd_data_tor |>
-  filter(tasmin>=20, tasmax>= 31)
-
-# View(heatwave_data)
-
-dates_num <- as.numeric(as.Date(heatwave_data$time))
-dates_num <- append(dates_num, dates_num[length(dates_num)]+2)
-heatwaves = c()
-j=0
-for(i in 1:(length(dates_num)-1)){
-  if(dates_num[i]+1 == dates_num[i+1]){
-    j = j+1
-  }
-  else{
-    if(j>=2){
-      heatwaves <- append(heatwaves, dates_num[i])
-    }
-    j = 0
-  }
-}
-heatwave_dates <- as.Date(heatwaves)
-heatwave_dates
-
-heatwave_YM <- data.frame (
-  Year = heatwave_years <- format(heatwave_dates, "%Y"),
-  Month = heatwave_months <- format(heatwave_dates, "%m")
-)
-
-heatwave_years <- heatwave_YM %>% count(Year) %>% rename("Number of Heatwaves" = "n")
-heatwave_years
-heatwave_years_2 = heatwave_YM |>
-  count(Year, name = "Number of Heatwaves") |>
-  complete(Year = as.character(1970:2023),
-           fill = list(`Number of Heatwaves` = 0))
-heatwave_years_2
-
-plot(
-  as.integer(heatwave_years_2$Year),
-  heatwave_years_2$`Number of Heatwaves`,
-  type = "o",
-  pch = 20,
-  xlim = c(1970, 2023),
-  xlab = "Year",
-  ylab = "Number of Heatwaves",
-  main = "Annual Heatwave Count (AHCCD)"
-)
-
-#Station Data
-
-heatwave_data_stn = tor_dat |>
-  filter(MIN_TEMPERATURE >= 20, MAX_TEMPERATURE >= 31)
-
-# View(heatwave_data_stn)
-
-dates_num_stn = as.numeric(as.Date(heatwave_data_stn$LOCAL_DATE))
-dates_num_stn = append(dates_num_stn, dates_num_stn[length(dates_num_stn)] + 2)
-heatwaves_stn = c()
-j = 0
-for(i in 1:(length(dates_num_stn)-1)){
-  if(dates_num_stn[i] + 1 == dates_num_stn[i+1]){
-    j = j + 1
-  }
-  else{
-    if(j >= 2){
-      heatwaves_stn = append(heatwaves_stn, dates_num_stn[i])
-    }
-    j = 0
-  }
-}
-heatwave_dates_stn = as.Date(heatwaves_stn)
-heatwave_dates_stn
-
-heatwave_YM_stn <- data.frame(
-  Year = heatwave_years_stn <- format(heatwave_dates_stn, "%Y"),
-  Month = heatwave_months_stn <- format(heatwave_dates_stn, "%m")
-)
-
-# heatwave_YM_stn
-heatwave_years_stn = heatwave_YM_stn |>
-  count(Year, name = "Number of Heatwaves")
-heatwave_years_stn
-
-heatwave_years_2_stn = heatwave_YM_stn |>
-  count(Year, name = "Number of Heatwaves") |>
-  complete(
-    Year = as.character(1970:2025),
-    fill = list(`Number of Heatwaves` = 0)
-  )
-heatwave_years_2_stn
-
-# Plotting heatwaves
-plot(
-  as.integer(heatwave_years_2_stn$Year),
-  heatwave_years_2_stn$`Number of Heatwaves`,
-  type = "o",
-  pch = 20,
-  xlim = c(1970, 2025),
-  xlab = "Year",
-  ylab = "Number of Heatwaves",
-  main = "Annual Heatwave Count (Station Data)"
-)
-```
-
-Calculating the 90th percentile for rain and snow
-```{r}
-# AHCCD data
-
-prlp_90_quan = quantile(ahccd_data_cut$prlp[ahccd_data_cut$prlp > 1], probs = 0.9)
-prlp_90_quan
-
-prsn_90_quan = quantile(ahccd_data_cut$prsn[ahccd_data_cut$prsn > 0], probs = 0.9)
-prsn_90_quan
-
-extreme_percip = ahccd_data_cut |>
-  mutate(
-    year = as.integer(format(as.Date(time), "%Y")),
-    heavy_rain = prlp > prlp_90_quan,
-    heavy_snow = prsn > prsn_90_quan
-  ) |>
-  group_by(year) |>
-  summarise(
-    rain_days = sum(heavy_rain),
-    snow_days = sum(heavy_snow),
-    .groups = "drop"
-  )
-extreme_percip
-
-rain_ts = ts(extreme_percip$rain_days, start = min(extreme_percip$year), frequency = 1)
-snow_ts = ts(extreme_percip$snow_days, start = min(extreme_percip$year), frequency = 1)
-
-plot(
-  rain_ts, 
-  type = "o", 
-  pch = 20, 
-  xlab = "Year",
-  ylab = "Heavy Rainfall Days",
-  main = "Annual Heavy Rainfall Days (AHCCD)"
-  )
-plot(
-  snow_ts, 
-  type = "o", 
-  pch = 20, 
-  xlab = "Year",
-  ylab = "Heavy Snowfall Days",
-  main = "Annual Heavy Snowfall DAys (AHCCD)"
-  )
-
-#Station Data
-prlp_90_quan = quantile(tor_dat_ref$TOTAL_RAIN[tor_dat_ref$TOTAL_RAIN > 1], probs = 0.9, na.rm = TRUE)
-prlp_90_quan
-prsn_90_quan = quantile(tor_dat_ref$TOTAL_SNOW[tor_dat_ref$TOTAL_SNOW > 1], probs = 0.9, na.rm = TRUE)
-prsn_90_quan
-
-# prlp_90_quan = quantile(tor_dat$TOTAL_RAIN[tor_dat$TOTAL_RAIN > 0], probs = 0.9, na.rm = TRUE)
-# prlp_90_quan
-# prsn_90_quan = quantile(tor_dat$TOTAL_SNOW[tor_dat$TOTAL_SNOW > 0], probs = 0.9, na.rm = TRUE)
-# prsn_90_quan
-
-extreme_percip_stat = tor_dat |>
-  mutate(
-    year = as.integer(format(as.Date(LOCAL_DATE), "%Y")),
-    heavy_rain = TOTAL_RAIN > prlp_90_quan,
-    heavy_snow = TOTAL_SNOW > prsn_90_quan
-  ) |>
-  group_by(year) |>
-  summarise(
-    rain_days = sum(heavy_rain, na.rm = TRUE),
-    snow_days = sum(heavy_snow, na.rm = TRUE),
-    .groups = "drop"
-  )
-extreme_percip_stat
-
-rain_ts_stat = ts(extreme_percip_stat$rain_days, start = min(extreme_percip_stat$year), frequency = 1)
-snow_ts_stat = ts(extreme_percip_stat$snow_days, start = min(extreme_percip_stat$year), frequency = 1)
-
-plot(
-  rain_ts_stat, 
-  type = "o", 
-  pch = 20, 
-  xlab = "Year", 
-  ylab = "Heavy Rainfall Days",
-  main = "Annual Heavy Rainfall Days (Station Data)"
-  )
-plot(
-  snow_ts_stat, 
-  type = "o", 
-  pch = 20, 
-  xlab = "Year", 
-  ylab = "Heavy Snowfall Days",
-  main = "Annual Heavy Snowfall Days (Station Data)"
-  )
-```
-
-
-## Data Cleaning and Feature Engineering
-```{r}
-tor_dat1 <- read.csv("Station Observations/climate-daily_1.csv")
-tor_dat2 <- read.csv("Station Observations/climate-daily_2.csv")
-tor_dat3 <- read.csv("Station Observations/climate-daily_3.csv")
-
-tor_dat <- rbind(tor_dat1, tor_dat2, tor_dat3)
+```{r, include=FALSE}
+# Data cleaning
 tor_dat <- tor_dat %>%
   mutate(
     DATE = as.Date(
@@ -355,7 +143,7 @@ tor_dat <- tor_dat %>%
 head(tor_dat)
 ```
 
-```{r}
+```{r, include=FALSE}
 all_dates <- data.frame(
   DATE = seq(
     from = min(tor_dat$DATE),
@@ -377,7 +165,7 @@ sum(duplicated(tor_dat$DATE))
 colSums(is.na(tor_dat))
 ```
 
-```{r}
+```{r, include=FALSE}
 # Check the rows with missing values
 tor_dat %>%
   filter(if_any(-DATE, is.na)) %>%
@@ -401,7 +189,7 @@ tor_dat_interp <- tor_dat %>%
 colSums(is.na(tor_dat_interp))
 ```
 
-```{r}
+```{r, include=FALSE}
 # Identify days that satisfy the heatwave temperature thresholds
 heatwave_data_stn <- tor_dat_interp |>
   filter(
@@ -449,7 +237,7 @@ heatwave_dates_stn <- as.Date(
 )
 
 heatwave_yearly <- data.frame(
-  year = as.integer(format(heatwave_dates, "%Y"))
+  year = as.integer(format(heatwave_dates_stn, "%Y"))
 ) |>
   count(
     year,
@@ -531,7 +319,7 @@ snow_ts_yearly <- ts(
 )
 
 heatwave_monthly <- data.frame(
-  DATE = heatwave_dates
+  DATE = heatwave_dates_stn
 ) |>
   mutate(
     year = as.integer(format(DATE, "%Y")),
@@ -604,36 +392,10 @@ snow_ts_monthly <- ts(
 )
 ```
 
+## Summary statistics
+```{r, echo=FALSE}
 ## Data Exploration
-```{r}
-summary_yearly <- data.frame(
-  Series = c("Heatwaves", "Heavy Rain", "Heavy Snow"),
-  Mean = c(
-    mean(heatwave_ts_yearly),
-    mean(rain_ts_yearly),
-    mean(snow_ts_yearly)
-  ),
-  Median = c(
-    median(heatwave_ts_yearly),
-    median(rain_ts_yearly),
-    median(snow_ts_yearly)
-  ),
-  SD = c(
-    sd(heatwave_ts_yearly),
-    sd(rain_ts_yearly),
-    sd(snow_ts_yearly)
-  ),
-  Min = c(
-    min(heatwave_ts_yearly),
-    min(rain_ts_yearly),
-    min(snow_ts_yearly)
-  ),
-  Max = c(
-    max(heatwave_ts_yearly),
-    max(rain_ts_yearly),
-    max(snow_ts_yearly)
-  )
-)
+
 
 summary_monthly <- data.frame(
   Series = c("Heatwaves", "Heavy Rain", "Heavy Snow"),
@@ -671,10 +433,22 @@ summary_monthly <- data.frame(
 
 summary_monthly
 
-summary_yearly
 ```
 
-```{r}
+## Cross-series relationships
+Correlation matrix for the 3 series
+```{r, echo=FALSE}
+data_combined <- cbind(
+  Heatwave = heatwave_ts_monthly,
+  Rain = rain_ts_monthly,
+  Snow = snow_ts_monthly
+)
+
+cor(data_combined)
+```
+
+## TS plots
+```{r monthly-ts, echo=FALSE, fig.width=6, fig.height=5, fig.align='center', fig.pos='H', fig.cap="Monthly frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
 par(mfrow = c(3, 1))
 
 plot(
@@ -704,7 +478,7 @@ plot(
 par(mfrow = c(1, 1))
 ```
 
-```{r}
+```{r yearly-acf-pacf, include=FALSE, fig.width=6, fig.height=4, fig.align='center', fig.cap="ACF and PACF of the annual extreme-weather frequency series. These plots show the dependence of each series on its previous observations at different lags."}
 par(mfrow = c(2, 3))
 
 acf(
@@ -741,69 +515,73 @@ pacf(
 par(mfrow = c(1, 1))
 ```
 
-```{r}
+```{r monthly-acf-pacf, echo=FALSE, fig.width=6, fig.height=4, fig.align='center', fig.pos='H', fig.cap="ACF and PACF of the monthly extreme-weather frequency series up to 48 months of lag. Seasonal dependence may appear at lags corresponding to multiples of 12 months."}
 par(mfrow = c(2, 3))
 acf(
   heatwave_ts_monthly,
   lag.max = 48,
-  main = "ACF of Monthly Heatwave Frequency"
+  main = "ACF: Heatwaves"
 )
 
 acf(
   rain_ts_monthly,
   lag.max = 48,
-  main = "ACF of Monthly Heavy Rainfall Days"
+  main = "ACF: Heavy Rain"
 )
 
 acf(
   snow_ts_monthly,
   lag.max = 48,
-  main = "ACF of Monthly Heavy Snowfall Days"
+  main = "ACF: Heavy Snow"
 )
 
 pacf(
   heatwave_ts_monthly,
   lag.max = 48,
-  main = "PACF of Monthly Heatwave Frequency"
+  main = "PACF: Heatwaves"
 )
 
 pacf(
   rain_ts_monthly,
   lag.max = 48,
-  main = "PACF of Monthly Heavy Rainfall Days"
+  main = "PACF: Heavy Rain"
 )
 
 pacf(
   snow_ts_monthly,
   lag.max = 48,
-  main = "PACF of Monthly Heavy Snowfall Days"
+  main = "PACF: Heavy Snow"
 )
 par(mfrow = c(1, 1))
 ```
 
-```{r}
+```{r heatwave-decomposition, include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heatwave frequency into observed, trend, seasonal, and random components."}
 heatwave_decomp <- decompose(
   heatwave_ts_monthly,
   type = "additive"
 )
 
+plot(heatwave_decomp)
+```
+
+```{r include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heavy rainfall frequency into observed, trend, seasonal, and random components."}
 rain_decomp <- decompose(
   rain_ts_monthly,
   type = "additive"
 )
 
+plot(rain_decomp)
+```
+
+```{r include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heavy snowfall frequency into observed, trend, seasonal, and random components."}
 snow_decomp <- decompose(
   snow_ts_monthly,
   type = "additive"
 )
-
-plot(heatwave_decomp)
-plot(rain_decomp)
 plot(snow_decomp)
 ```
 
-```{r}
-# Fit linear trends to yearly series
+```{r yearly-ts, include=FALSE, fig.width=5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Annual frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
 par(mfrow = c(1, 3))
 
 # Heatwaves
@@ -839,22 +617,13 @@ plot(
   main = "Annual Heavy Snowfall Days"
 )
 
-library(forecast)
-heatwave_pos <- heatwave_ts_yearly + 1
-lambda_heat <- BoxCox.lambda(heatwave_pos)
-heatwave_bc <- BoxCox(
-  heatwave_pos,
-  lambda_heat
-)
-plot(heatwave_bc)
-
 # Reset plotting layout
 par(mfrow = c(1, 1))
 ```
 
 
 ## Trend Plots
-```{r}
+```{r trend-plots, echo=FALSE, fig.width=5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Trend components from the additive decomposition of monthly heatwave, heavy rainfall, and heavy snowfall frequencies in Toronto from 1970--2025."}
 par(mfrow = c(1, 3))
 
 plot(
@@ -888,10 +657,16 @@ par(mfrow = c(1, 1))
 ```
 
 ## Seasonality Plots
-```{r}
+```{r seasonality-plots, echo=FALSE, fig.width=5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Seasonal effects for monthly heavy rainfall, heatwaves, and heavy snowfall. Positive values indicate months with frequencies above the underlying trend, while negative values indicate frequencies below the trend."}
+      
 rain_seasonality <- rain_decomp$seasonal[1:12]
 heatwave_seasonality <- heatwave_decomp$seasonal[1:12]
 snow_seasonality <- snow_decomp$seasonal[1:12]
+
+par(
+  mfrow = c(1, 3),
+  mar = c(5, 4, 3, 1)
+)
 
 # Seasonal effect is how much a particular month tends to be above or below the underlying trend
 plot(
@@ -901,7 +676,7 @@ plot(
   xaxt = "n",
   xlab = "Month",
   ylab = "Seasonal Effect",
-  main = "Seasonality of Heavy Rainfall"
+  main = "Heavy Rain"
 )
 
 axis(
@@ -917,7 +692,7 @@ plot(
   xaxt = "n",
   xlab = "Month",
   ylab = "Seasonal Effect",
-  main = "Seasonality of Heatwaves"
+  main = "Heatwaves Frequency"
 )
 axis(1, at = 1:12, labels = month.abb)
 
@@ -928,21 +703,10 @@ plot(
   xaxt = "n",
   xlab = "Month",
   ylab = "Seasonal Effect",
-  main = "Seasonality of Heavy Snowfall"
+  main = "Heavy Snowfall"
 )
 axis(1, at = 1:12, labels = month.abb)
-```
-
-
-## Cross-series relationships
-```{r}
-data_combined <- cbind(
-  Heatwave = heatwave_ts_monthly,
-  Rain = rain_ts_monthly,
-  Snow = snow_ts_monthly
-)
-
-cor(data_combined)
+par(mfrow = c(1, 1))
 ```
 
 ```{=latex}
