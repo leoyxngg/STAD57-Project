@@ -1,7 +1,4 @@
 ---
-title: "Effects of climate change on the frequency of extreme events"
-author: "Leo Yang, Hanna Cosadier, Meiyu Chen, Hugo Doan"
-date: "2026-10-12"
 output: 
   bookdown::pdf_document2:
     toc: no
@@ -469,37 +466,6 @@ data_combined <- cbind(
 cor(data_combined)
 ```
 
-## TS plots
-```{r monthly-ts, echo=FALSE, fig.width=6, fig.height=5, fig.align='center', fig.pos='H', fig.cap="Monthly frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
-par(mfrow = c(3, 1))
-
-plot(
-  heatwave_ts_monthly,
-  type = "l",
-  main = "Monthly Heatwave Frequency",
-  xlab = "Year",
-  ylab = "Heatwaves"
-)
-
-plot(
-  rain_ts_monthly,
-  type = "l",
-  main = "Monthly Heavy Rainfall Days",
-  xlab = "Year",
-  ylab = "Days"
-)
-
-plot(
-  snow_ts_monthly,
-  type = "l",
-  main = "Monthly Heavy Snowfall Days",
-  xlab = "Year",
-  ylab = "Days"
-)
-
-par(mfrow = c(1, 1))
-```
-
 ```{r yearly-acf-pacf, include=FALSE, fig.width=6, fig.height=4, fig.align='center', fig.cap="ACF and PACF of the annual extreme-weather frequency series. These plots show the dependence of each series on its previous observations at different lags."}
 par(mfrow = c(2, 3))
 
@@ -576,6 +542,39 @@ pacf(
 )
 par(mfrow = c(1, 1))
 ```
+
+## TS plots
+```{r monthly-ts, echo=FALSE, fig.width=5, fig.height=4, fig.align='center', fig.pos='H', fig.cap="Monthly frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
+par(mfrow = c(3, 1))
+
+plot(
+  heatwave_ts_monthly,
+  type = "l",
+  main = "Monthly Heatwave Frequency",
+  xlab = "Year",
+  ylab = "Heatwaves"
+)
+
+plot(
+  rain_ts_monthly,
+  type = "l",
+  main = "Monthly Heavy Rainfall Days",
+  xlab = "Year",
+  ylab = "Days"
+)
+
+plot(
+  snow_ts_monthly,
+  type = "l",
+  main = "Monthly Heavy Snowfall Days",
+  xlab = "Year",
+  ylab = "Days"
+)
+
+par(mfrow = c(1, 1))
+```
+
+
 
 ```{r heatwave-decomposition, include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heatwave frequency into observed, trend, seasonal, and random components."}
 heatwave_decomp <- decompose(
