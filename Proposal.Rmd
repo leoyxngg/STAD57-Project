@@ -395,7 +395,34 @@ snow_ts_monthly <- ts(
 ## Summary statistics
 ```{r, echo=FALSE}
 ## Data Exploration
-
+# summary_yearly <- data.frame(
+#   Series = c("Heatwaves", "Heavy Rain", "Heavy Snow"),
+#   Mean = c(
+#     mean(heatwave_ts_yearly),
+#     mean(rain_ts_yearly),
+#     mean(snow_ts_yearly)
+#   ),
+#   Median = c(
+#     median(heatwave_ts_yearly),
+#     median(rain_ts_yearly),
+#     median(snow_ts_yearly)
+#   ),
+#   SD = c(
+#     sd(heatwave_ts_yearly),
+#     sd(rain_ts_yearly),
+#     sd(snow_ts_yearly)
+#   ),
+#   Min = c(
+#     min(heatwave_ts_yearly),
+#     min(rain_ts_yearly),
+#     min(snow_ts_yearly)
+#   ),
+#   Max = c(
+#     max(heatwave_ts_yearly),
+#     max(rain_ts_yearly),
+#     max(snow_ts_yearly)
+#   )
+# )
 
 summary_monthly <- data.frame(
   Series = c("Heatwaves", "Heavy Rain", "Heavy Snow"),
