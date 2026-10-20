@@ -92,6 +92,20 @@ Heavy snowfall days & Annual and Monthly & Days & Derived using R \\
 \end{center}
 ```
 
+```{=latex}
+\section{Scope and Feasibility}
+\begin{multicols}{2}
+
+The plots shown in Figure 2 and Figure 3 demonstrate that our data shows signs of monthly seasonality and a slight yearly trend. Evidently, our criteria for a particular extreme event will be either be affected or will only be possible within a particular sequence of months. Heavy rain and heatwaves only occur within months closer to the summer versus heavy snow only occurring during the winter. To combat this, we apply seasonal differencing with a period of 12 months. 
+
+For our annual data, the frequency of extreme events slowly increases by some trend, which is likely caused by the change in climate (see Figure 2 for trend plots). A more accurate description of this trend requires further investigation. For now, we plan to preprocess our annual data by applying an MA smoother to suppress any variation, then apply detrending to get our time series to get as close to stationary as possible.
+
+At a first glance, our ACF and PACF plots shown in Figure 1 do not suggest the use of any particular model that we currently have knowledge of. Further investigation of our data led us to discover that our data deals with a particularly challenging problem. Our selected topic deals relates to a field known as extreme value theory. We plan to address this by either exploring advanced models that combat our issue, or to change our topic such that it does not deal with extreme values.
+
+We plan to allocate 1-2 days to apply preprocessing to our data. We estimate that our model selection will be our most complicated task time-wise, given our anticipated challenges. Our plan is to research different topics and/or explore time series models that are well-suited for our data within a 1 week period. Analysis of the accuracy of our model forecasts and a conclusion on our research questions is also expected to take us 1 week, which allows the completion of our research within a manageable time period.
+\end{multicols}
+```
+
 
 ## Key characteristics of our selected series
 The three extreme-weather series differ substantially in their frequency and variability. Heavy rainfall is the most frequent event, with an average of approximately 8.61 heavy-rainfall days per year, followed by heavy snowfall at 2.61 days per year and heatwaves at 0.52 events per year. Heatwaves are particularly sparse, with a median annual count of zero, indicating that many years contain no detected heatwave events. The monthly series are also highly seasonal: heatwaves are concentrated in the summer months, while heavy snowfall is concentrated in winter, with heavy rainfall exhibiting a weaker but still noticeable seasonal pattern. All three series show considerable short-term and year-to-year variability. The ACF and PACF plots indicate temporal and seasonal dependence.
