@@ -1,7 +1,4 @@
 ---
-title: "Effects of climate change on the frequency of extreme events"
-author: "Leo Yang, Hanna Cosadier, Meiyu Chen, Hugo Doan"
-date: "2026-10-12"
 output: 
   bookdown::pdf_document2:
     toc: no
@@ -88,17 +85,6 @@ Heatwaves were defined as periods of at least three consecutive days with minimu
 Heavy rainfall and snowfall days were defined as days exceeding their respective 90th-percentile thresholds (Environment and Climate Change Canada, 2019a), calculated using 1961--1990 Station Observations from TORONTO LESTER B. PEARSON INT'L A as the reference period (Environment and Climate Change Canada, 2019b). Following the Government of Canada's precipitation indices, only days with rainfall or snowfall $\geq 1$ mm of water equivalent (Environment and Climate Change Canada, 2019a) were included in the 90th-percentile calculations. Since snowfall is recorded in cm, a 10:1 snow-to-water ratio was applied ($1$ cm snowfall $\approx 1$ mm water equivalent) (Environment and Climate Change Canada, 2023). The resulting thresholds were applied to the 1970--2025 observations to calculate annual counts of heavy rainfall and snowfall days.
 ```
 
-
-
-## Background references for our motivation
-1. World Health Organization. (2023). *Climate change and health*.
-https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health
-
-2. Public Health Agency of Canada. (2022). *Mobilizing public health action on climate change in Canada*.
-https://www.canada.ca/en/public-health/corporate/publications/chief-public-health-officer-reports-state-public-health-canada/state-public-health-canada-2022/report.html#sec13
-
-3. City of Toronto. (2024). *About the climate crisis*
-https://www.toronto.ca/services-payments/water-environment/environmentally-friendly-city-initiatives/about-the-climate-crisis/
 
 ## Key characteristics of our selected series
 The three extreme-weather series differ substantially in their frequency and variability. Heavy rainfall is the most frequent event, with an average of approximately 8.61 heavy-rainfall days per year, followed by heavy snowfall at 2.61 days per year and heatwaves at 0.52 events per year. Heatwaves are particularly sparse, with a median annual count of zero, indicating that many years contain no detected heatwave events. The monthly series are also highly seasonal: heatwaves are concentrated in the summer months, while heavy snowfall is concentrated in winter, with heavy rainfall exhibiting a weaker but still noticeable seasonal pattern. All three series show considerable short-term and year-to-year variability. The ACF and PACF plots indicate temporal and seasonal dependence.
@@ -474,37 +460,6 @@ data_combined <- cbind(
 cor(data_combined)
 ```
 
-## TS plots
-```{r monthly-ts, echo=FALSE, fig.width=6, fig.height=5, fig.align='center', fig.pos='H', fig.cap="Monthly frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
-par(mfrow = c(3, 1))
-
-plot(
-  heatwave_ts_monthly,
-  type = "l",
-  main = "Monthly Heatwave Frequency",
-  xlab = "Year",
-  ylab = "Heatwaves"
-)
-
-plot(
-  rain_ts_monthly,
-  type = "l",
-  main = "Monthly Heavy Rainfall Days",
-  xlab = "Year",
-  ylab = "Days"
-)
-
-plot(
-  snow_ts_monthly,
-  type = "l",
-  main = "Monthly Heavy Snowfall Days",
-  xlab = "Year",
-  ylab = "Days"
-)
-
-par(mfrow = c(1, 1))
-```
-
 ```{r yearly-acf-pacf, include=FALSE, fig.width=6, fig.height=4, fig.align='center', fig.cap="ACF and PACF of the annual extreme-weather frequency series. These plots show the dependence of each series on its previous observations at different lags."}
 par(mfrow = c(2, 3))
 
@@ -581,6 +536,39 @@ pacf(
 )
 par(mfrow = c(1, 1))
 ```
+
+## TS plots
+```{r monthly-ts, echo=FALSE, fig.width=5, fig.height=4, fig.align='center', fig.pos='H', fig.cap="Monthly frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
+par(mfrow = c(3, 1))
+
+plot(
+  heatwave_ts_monthly,
+  type = "l",
+  main = "Monthly Heatwave Frequency",
+  xlab = "Year",
+  ylab = "Heatwaves"
+)
+
+plot(
+  rain_ts_monthly,
+  type = "l",
+  main = "Monthly Heavy Rainfall Days",
+  xlab = "Year",
+  ylab = "Days"
+)
+
+plot(
+  snow_ts_monthly,
+  type = "l",
+  main = "Monthly Heavy Snowfall Days",
+  xlab = "Year",
+  ylab = "Days"
+)
+
+par(mfrow = c(1, 1))
+```
+
+
 
 ```{r heatwave-decomposition, include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heatwave frequency into observed, trend, seasonal, and random components."}
 heatwave_decomp <- decompose(
