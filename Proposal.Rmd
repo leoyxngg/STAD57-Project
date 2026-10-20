@@ -1,4 +1,7 @@
 ---
+documentclass: extarticle
+fontsize: 8pt
+
 output: 
   bookdown::pdf_document2:
     toc: no
@@ -22,8 +25,6 @@ header-includes:
     \renewcommand\@cite[2]{{#1\if@tempswa, #2\fi}}
     \makeatother
 ---
-## Motivation ("Explaining why our questions are interesting and providing context for our question choices")
-
 ```{=latex}
 \begin{multicols}{2}
 
@@ -503,6 +504,7 @@ pacf(
 par(mfrow = c(1, 1))
 ```
 
+## ACF and PACF plots
 ```{r monthly-acf-pacf, echo=FALSE, fig.width=6, fig.height=4, fig.align='center', fig.pos='H', fig.cap="ACF and PACF of the monthly extreme-weather frequency series up to 48 months of lag. Seasonal dependence may appear at lags corresponding to multiples of 12 months."}
 par(mfrow = c(2, 3))
 acf(
@@ -543,6 +545,66 @@ pacf(
 par(mfrow = c(1, 1))
 ```
 
+```{r heatwave-decomposition, include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heatwave frequency into observed, trend, seasonal, and random components."}
+heatwave_decomp <- decompose(
+  heatwave_ts_monthly,
+  type = "additive"
+)
+
+plot(heatwave_decomp)
+```
+
+```{r include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heavy rainfall frequency into observed, trend, seasonal, and random components."}
+rain_decomp <- decompose(
+  rain_ts_monthly,
+  type = "additive"
+)
+
+plot(rain_decomp)
+```
+
+```{r include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heavy snowfall frequency into observed, trend, seasonal, and random components."}
+snow_decomp <- decompose(
+  snow_ts_monthly,
+  type = "additive"
+)
+plot(snow_decomp)
+```
+
+## Trend Plots
+```{r trend-plots, echo=FALSE, fig.width=5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Trend components from the additive decomposition of monthly heatwave, heavy rainfall, and heavy snowfall frequencies in Toronto from 1970--2025."}
+par(mfrow = c(1, 3))
+
+plot(
+  heatwave_decomp$trend,
+  type = "l",
+  lwd = 2,
+  xlab = "Year",
+  ylab = "Trend",
+  main = "Heatwave Trend"
+)
+
+plot(
+  rain_decomp$trend,
+  type = "l",
+  lwd = 2,
+  xlab = "Year",
+  ylab = "Trend",
+  main = "Heavy Rain Trend"
+)
+
+plot(
+  snow_decomp$trend,
+  type = "l",
+  lwd = 2,
+  xlab = "Year",
+  ylab = "Trend",
+  main = "Heavy Snow Trend"
+)
+
+par(mfrow = c(1, 1))
+```
+
 ## TS plots
 ```{r monthly-ts, echo=FALSE, fig.width=5, fig.height=4, fig.align='center', fig.pos='H', fig.cap="Monthly frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
 par(mfrow = c(3, 1))
@@ -572,34 +634,6 @@ plot(
 )
 
 par(mfrow = c(1, 1))
-```
-
-
-
-```{r heatwave-decomposition, include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heatwave frequency into observed, trend, seasonal, and random components."}
-heatwave_decomp <- decompose(
-  heatwave_ts_monthly,
-  type = "additive"
-)
-
-plot(heatwave_decomp)
-```
-
-```{r include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heavy rainfall frequency into observed, trend, seasonal, and random components."}
-rain_decomp <- decompose(
-  rain_ts_monthly,
-  type = "additive"
-)
-
-plot(rain_decomp)
-```
-
-```{r include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heavy snowfall frequency into observed, trend, seasonal, and random components."}
-snow_decomp <- decompose(
-  snow_ts_monthly,
-  type = "additive"
-)
-plot(snow_decomp)
 ```
 
 ```{r yearly-ts, include=FALSE, fig.width=5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Annual frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
@@ -639,41 +673,6 @@ plot(
 )
 
 # Reset plotting layout
-par(mfrow = c(1, 1))
-```
-
-
-## Trend Plots
-```{r trend-plots, echo=FALSE, fig.width=5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Trend components from the additive decomposition of monthly heatwave, heavy rainfall, and heavy snowfall frequencies in Toronto from 1970--2025."}
-par(mfrow = c(1, 3))
-
-plot(
-  heatwave_decomp$trend,
-  type = "l",
-  lwd = 2,
-  xlab = "Year",
-  ylab = "Trend",
-  main = "Heatwave Trend"
-)
-
-plot(
-  rain_decomp$trend,
-  type = "l",
-  lwd = 2,
-  xlab = "Year",
-  ylab = "Trend",
-  main = "Heavy Rain Trend"
-)
-
-plot(
-  snow_decomp$trend,
-  type = "l",
-  lwd = 2,
-  xlab = "Year",
-  ylab = "Trend",
-  main = "Heavy Snow Trend"
-)
-
 par(mfrow = c(1, 1))
 ```
 
