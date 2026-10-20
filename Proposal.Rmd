@@ -48,14 +48,26 @@ The goal of this project is to investigate trend in the frequency of heatwaves, 
 
 
 ```{=latex}
+\begin{multicols}{2}
+
 \section{Data Selection}
 
 Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected two weather stations in Toronto, covering the period from 1970 to 2025: \\
-\hspace*{0.5em} 1. TORONTO LESTER B. PEARSON INT'L A (January 1, 1970 -- June 13, 2013) \\
-\hspace*{0.5em} 2. TORONTO INTL A (June 14, 2013 -- December 31, 2025) \\
+1. TORONTO LESTER B. PEARSON INT'L A \\
+\hspace*{0.8em} (January 1, 1970 -- June 13, 2013) \\
+2. TORONTO INTL A \\
+\hspace*{0.8em} (June 14, 2013 -- December 31, 2025) \\
 Both stations are located in approximately the same geographic area near Toronto Pearson International Airport. Their records were combined to construct a continuous daily dataset covering 56 years.
 
+Using R, three extreme weather variables were derived to measure annual and monthly extreme weather frequency.
+
+Heatwaves were defined as periods of at least three consecutive days with minimum temperatures $\geq 20^\circ\mathrm{C}$ and maximum temperatures $\geq 31^\circ\mathrm{C}$ (Environment and Climate Change Canada, 2025). Each qualifying period was counted as one event.
+
+Heavy rainfall and snowfall days were defined as days exceeding their respective 90th-percentile thresholds (Environment and Climate Change Canada, 2019a), calculated using 1961--1990 Station Observations from TORONTO LESTER B. PEARSON INT'L A as the reference period (Environment and Climate Change Canada, 2019b). Following the Government of Canada's precipitation indices, only days with rainfall or snowfall $\geq 1$ mm of water equivalent (Environment and Climate Change Canada, 2019a) were included in the 90th-percentile calculations. Since snowfall is recorded in cm, a 10:1 snow-to-water ratio was applied ($1$ cm snowfall $\approx 1$ mm water equivalent) (Environment and Climate Change Canada, 2023). The resulting thresholds were applied to the 1970--2025 observations to calculate annual and monthly counts of heavy rainfall and snowfall days.
+
 Table~\ref{tab:variables} summarizes the variables selected for this research.
+
+\end{multicols}
 
 \begin{center}
 \begingroup
@@ -69,9 +81,9 @@ Minimum temperature & Daily & $^\circ$C & Downloaded CSV \\
 Maximum temperature & Daily & $^\circ$C & Downloaded CSV \\
 Total rainfall & Daily & mm & Downloaded CSV \\
 Total snowfall & Daily & cm & Downloaded CSV \\
-Number of heatwaves & Annual & Events/year & Derived using R \\
-Heavy rainfall days & Annual & Days/year & Derived using R \\
-Heavy snowfall days & Annual & Days/year & Derived using R \\
+Number of heatwaves & Annual and Monthly & Events & Derived using R \\
+Heavy rainfall days & Annual and Monthly & Days & Derived using R \\
+Heavy snowfall days & Annual and Monthly & Days & Derived using R \\
 \noalign{\hrule height 1pt}
 \end{tabular}
 
@@ -80,25 +92,8 @@ Heavy snowfall days & Annual & Days/year & Derived using R \\
 
 \endgroup
 \end{center}
-
-Using R, three annual time series were derived to measure extreme weather frequency.
-
-Heatwaves were defined as periods of at least three consecutive days with minimum temperatures $\geq 20^\circ\mathrm{C}$ and maximum temperatures $\geq 31^\circ\mathrm{C}$ (Environment and Climate Change Canada, 2025). Each qualifying period was counted as one event.
-
-Heavy rainfall and snowfall days were defined as days exceeding their respective 90th-percentile thresholds (Environment and Climate Change Canada, 2019a), calculated using 1961--1990 Station Observations from TORONTO LESTER B. PEARSON INT'L A as the reference period (Environment and Climate Change Canada, 2019b). Following the Government of Canada's precipitation indices, only days with rainfall or snowfall $\geq 1$ mm of water equivalent (Environment and Climate Change Canada, 2019a) were included in the 90th-percentile calculations. Since snowfall is recorded in cm, a 10:1 snow-to-water ratio was applied ($1$ cm snowfall $\approx 1$ mm water equivalent) (Environment and Climate Change Canada, 2023). The resulting thresholds were applied to the 1970--2025 observations to calculate annual counts of heavy rainfall and snowfall days.
 ```
 
-
-
-## Background references for our motivation
-1. World Health Organization. (2023). *Climate change and health*.
-https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health
-
-2. Public Health Agency of Canada. (2022). *Mobilizing public health action on climate change in Canada*.
-https://www.canada.ca/en/public-health/corporate/publications/chief-public-health-officer-reports-state-public-health-canada/state-public-health-canada-2022/report.html#sec13
-
-3. City of Toronto. (2024). *About the climate crisis*
-https://www.toronto.ca/services-payments/water-environment/environmentally-friendly-city-initiatives/about-the-climate-crisis/
 
 ## Key characteristics of our selected series
 The three extreme-weather series differ substantially in their frequency and variability. Heavy rainfall is the most frequent event, with an average of approximately 8.61 heavy-rainfall days per year, followed by heavy snowfall at 2.61 days per year and heatwaves at 0.52 events per year. Heatwaves are particularly sparse, with a median annual count of zero, indicating that many years contain no detected heatwave events. The monthly series are also highly seasonal: heatwaves are concentrated in the summer months, while heavy snowfall is concentrated in winter, with heavy rainfall exhibiting a weaker but still noticeable seasonal pattern. All three series show considerable short-term and year-to-year variability. The ACF and PACF plots indicate temporal and seasonal dependence.
