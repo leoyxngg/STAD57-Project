@@ -42,7 +42,7 @@ STAD57 Project Proposal
 {\fontsize{16}{20}\selectfont
 Leo Yang\\[0.6cm]
 Hanna Cosandier (1010133847)\\[0.6cm]
-Meiyu Chen\\[0.6cm]
+Meiyu Chen (1010304751)\\[0.6cm]
 Hugo Doan
 \par}
 
