@@ -49,13 +49,13 @@ Hugo Doan
 \end{titlepage}
 
 \begin{multicols}{2}
-
 \section{Introduction}
+
 Over the past year, extreme weather in Toronto has been difficult to ignore. From the extremely heavy snow during the winter (City of Toronto, 2026), to the extreme heat during July (CBC News, 2026a) and the extreme rainfall during early september (CBC News, 2026b). These events were our main motivation for investigating changes in the frequency of extreme weather events. Are these events becoming more frequent, or have their frequencies remained relatively stable over time?
 
 Extreme weather can have detrimental effects on society. Heatwaves, for example, can result in serious health complications and even death. Following the severe heatwave in western Canada in 2021, 619 people passed away for heat related reasons (British Columbia Coroners Service, 2022). These impacts are not limited to extreme heat. The World Health Organization (2023) identifies heatwaves, floods, storms, and other extreme weather events as significant threats to human health, contributing to deaths, illness, and disruptions to health services.
 
-This is why we also want to look at heavy rain-/ and snowfall. Heavy rainfall can cause flooding, damage infrastructure, and disrupt transportation (Environment and Climate Change Canada, 2026b), while heavy snowfall can impair visibility, create dangerous road conditions, and cause trees and power lines to fall (Environment and Climate Change Canada, 2019). [talk about outcome of chapter 8 which talks about frequency increases/decreaes due to climate change]
+This is why we also want to look at heavy rain-/ and snowfall. Heavy rainfall can cause flooding, damage infrastructure, and disrupt transportation (Environment and Climate Change Canada, 2026), while heavy snowfall can impair visibility, create dangerous road conditions, and cause trees and power lines to fall (Environment and Climate Change Canada, 2019a). [talk about outcome of chapter 8 which talks about frequency increases/decreaes due to climate change]
 
 Investigating heavy rainfall in Toronto is therefore important for understanding whether the city is experiencing changes in the frequency of events that can contribute to flooding.
 
@@ -64,12 +64,8 @@ The goal of this project is to investigate trend in the frequency of heatwaves, 
 \end{multicols}
 ```
 
-
-
-
 ```{=latex}
 \begin{multicols}{2}
-
 \section{Data Selection}
 
 Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected two weather stations in Toronto, covering the period from 1970 to 2025: \\
@@ -81,9 +77,9 @@ Both stations are located in approximately the same geographic area near Toronto
 
 Using R, three extreme weather variables were derived to measure annual and monthly extreme weather frequency.
 
-Heatwaves were defined as periods of at least three consecutive days with minimum temperatures $\geq 20^\circ\mathrm{C}$ and maximum temperatures $\geq 31^\circ\mathrm{C}$ (Environment and Climate Change Canada, 2025). Each qualifying period was counted as one event.
+Heatwaves were defined as periods of at least three consecutive days with minimum temperatures $\geq 20^\circ\mathrm{C}$ and maximum temperatures $\geq 31^\circ\mathrm{C}$ (Environment and Climate Change Canada, 2025a). Each qualifying period was counted as one event.
 
-Heavy rainfall and snowfall days were defined as days exceeding their respective 90th-percentile thresholds (Environment and Climate Change Canada, 2019a), calculated using 1961--1990 Station Observations from TORONTO LESTER B. PEARSON INT'L A as the reference period (Environment and Climate Change Canada, 2019b). Following the Government of Canada's precipitation indices, only days with rainfall or snowfall $\geq 1$ mm of water equivalent (Environment and Climate Change Canada, 2019a) were included in the 90th-percentile calculations. Since snowfall is recorded in cm, a 10:1 snow-to-water ratio was applied ($1$ cm snowfall $\approx 1$ mm water equivalent) (Environment and Climate Change Canada, 2023). The resulting thresholds were applied to the 1970--2025 observations to calculate annual and monthly counts of heavy rainfall and snowfall days.
+Heavy rainfall and snowfall days were defined as days exceeding their respective 90th-percentile thresholds (Environment and Climate Change Canada, 2019b), calculated using 1961--1990 Station Observations from TORONTO LESTER B. PEARSON INT'L A as the reference period (Environment and Climate Change Canada, 2025b). Following the Government of Canada's precipitation indices, only days with rainfall or snowfall $\geq 1$ mm of water equivalent (Environment and Climate Change Canada, 2019b) were included in the 90th-percentile calculations. Since snowfall is recorded in cm, a 10:1 snow-to-water ratio was applied ($1$ cm snowfall $\approx 1$ mm water equivalent) (Environment and Climate Change Canada, 2023). The resulting thresholds were applied to the 1970--2025 observations to calculate annual and monthly counts of heavy rainfall and snowfall days.
 
 Table~\ref{tab:variables} summarizes the variables selected for this research.
 
@@ -115,8 +111,8 @@ Heavy snowfall days & Annual and Monthly & Days & Derived using R \\
 ```
 
 ```{=latex}
-\section{Scope and Feasibility}
 \begin{multicols}{2}
+\section{Scope and Feasibility}
 
 The plots shown in Figure 2 and Figure 3 demonstrate that our data shows signs of monthly seasonality and a slight yearly trend. Evidently, our criteria for a particular extreme event will be either be affected or will only be possible within a particular sequence of months. Heavy rain and heatwaves only occur within months closer to the summer versus heavy snow only occurring during the winter. To combat this, we apply seasonal differencing with a period of 12 months. 
 
@@ -786,28 +782,27 @@ par(mfrow = c(1, 1))
 ```{=latex}
 \newpage
 \section{References}
-City of Toronto. (2026, January 25). City of Toronto activates second major snow event response plan of the year, declaring major snowstorm condition and significant weather event. \url{https://www.toronto.ca/news/city-of-toronto-activates-second-major-snow-event-response-plan-of-the-year-declaring-major-snowstorm-condition-and-significant-weather-event/}
+British Columbia Coroners Service. (2022). Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021. Government of British Columbia. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel.pdf}
 
 CBC News. (2026a, July 14). Temperatures reach 36 C with Toronto Area under Yellow heat warning for 2nd day | CBC News. CBCnews. \url{https://www.cbc.ca/news/canada/toronto/heat-warning-greater-toronto-area-9.7267600}
 
 CBC News. (2026b, September 3). “almost a month’s worth of Rain” in a day: Toronto’s thunderstorm aftermath includes rescues, outages | CBC News. CBCnews. \url{https://www.cbc.ca/news/canada/toronto/gta-storm-cleanup-9.7330581}
 
-Environment and Climate Change Canada. (2025, February 27). Extreme heat events. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
+City of Toronto. (2026, January 25). City of Toronto activates second major snow event response plan of the year, declaring major snowstorm condition and significant weather event. \url{https://www.toronto.ca/news/city-of-toronto-activates-second-major-snow-event-response-plan-of-the-year-declaring-major-snowstorm-condition-and-significant-weather-event/}
 
-Environment and Climate Change Canada. (2019a, March 1). Definitions of climate indices. \url{https://climate-scenarios.canada.ca/?page=climate-indices-definition}
+Environment and Climate Change Canada. (2019a, May 21). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/environment-climate-change/services/seasonal-weather-hazards/cold-season-weather-hazards.html}
 
-Environment and Climate Change Canada. (2019b, March 1). Historical climate indices based on adjusted and homogenized daily temperature and precipitation data. \url{https://climate-scenarios.canada.ca/?page=climate-indices-notes}
+Environment and Climate Change Canada. (2019b, December 19). Definitions of climate indices. \url{https://climate-scenarios.canada.ca/?page=climate-indices-definition}
 
 Environment and Climate Change Canada. (2023, June 12). Weather tools: interesting facts. \url{https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/frequently-asked-questions.html}
 
-British Columbia Coroners Service. (2022). Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021. Government of British Columbia. 
-\url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel.pdf}
+Environment and Climate Change Canada. (2025a, February 27). Extreme heat events. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
+
+Environment and Climate Change Canada. (2025b, June 20). Historical climate indices based on adjusted and homogenized daily temperature and precipitation data. \url{https://climate-scenarios.canada.ca/?page=climate-indices-notes}
+
+Environment and Climate Change Canada. (2026, July 7). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/environment-climate-change/services/seasonal-weather-hazards/warm-season-weather-hazards.html}
 
 Health Canada. (2025, December 4). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/health-canada/services/publications/healthy-living/heat-related-morbidity-mortality.html}
 
 World Health Organization. (2023, October 12). Climate change. \url{https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health}
-
-Environment and Climate Change Canada. (2026b, July 7). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/environment-climate-change/services/seasonal-weather-hazards/warm-season-weather-hazards.html}
-
-Environment and Climate Change Canada. (2019, May 21). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/environment-climate-change/services/seasonal-weather-hazards/cold-season-weather-hazards.html}
 ```
