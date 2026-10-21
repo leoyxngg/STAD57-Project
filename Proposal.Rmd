@@ -43,7 +43,7 @@ STAD57 Project Proposal
 Leo Yang (1008819049)\\[0.6cm]
 Hanna Cosandier (1010133847)\\[0.6cm]
 Meiyu Chen (1010304751)\\[0.6cm]
-Hugo Doan
+Hugo Doan (1010459451)
 \par}
 
 \vspace*{\fill}
