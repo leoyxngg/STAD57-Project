@@ -26,6 +26,28 @@ header-includes:
     \makeatother
 ---
 ```{=latex}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+\vspace*{\fill}
+
+{\fontsize{28}{34}\selectfont\bfseries
+STAD57 Project Proposal
+\par}
+
+\vspace{2cm}
+
+{\fontsize{16}{20}\selectfont
+Leo Yang\\[0.6cm]
+Hanna Cosandier\\[0.6cm]
+Meiyu Chen\\[0.6cm]
+Hugo Doan
+\par}
+
+\vspace*{\fill}
+\end{titlepage}
+
 \begin{multicols}{2}
 
 \section{Introduction}
@@ -108,7 +130,7 @@ We plan to allocate 1-2 days to apply preprocessing to our data. We estimate tha
 
 
 ## Key characteristics of our selected series
-The three extreme-weather series differ substantially in their frequency and variability. Heavy rainfall is the most frequent event, with an average of approximately 8.61 heavy-rainfall days per year, followed by heavy snowfall at 2.61 days per year and heatwaves at 0.52 events per year. Heatwaves are particularly sparse, with a median annual count of zero, indicating that many years contain no detected heatwave events. The monthly series are also highly seasonal: heatwaves are concentrated in the summer months, while heavy snowfall is concentrated in winter, with heavy rainfall exhibiting a weaker but still noticeable seasonal pattern. All three series show considerable short-term and year-to-year variability. The ACF and PACF plots indicate temporal and seasonal dependence.
+The three extreme-weather series differ substantially in their frequency and variability. Heavy rainfall is the most frequent event, with an average of approximately 0.717 heavy-rainfall days per month, followed by heavy snowfall at 0.217 days per month and heatwaves at 0.043 events per month. Heatwaves are particularly sparse, with a median annual count of zero, indicating that many years contain no detected heatwave events. The monthly series are also highly seasonal: heatwaves are concentrated in the summer months, while heavy snowfall is concentrated in winter, with heavy rainfall exhibiting a weaker but still noticeable seasonal pattern. All three series show considerable short-term and year-to-year variability. The ACF and PACF plots indicate temporal and seasonal dependence.
 
 ```{r, include=FALSE}
 #Libraries used
@@ -399,38 +421,9 @@ snow_ts_monthly <- ts(
 )
 ```
 
-## Summary statistics
-```{r, echo=FALSE}
-## Data Exploration
-# summary_yearly <- data.frame(
-#   Series = c("Heatwaves", "Heavy Rain", "Heavy Snow"),
-#   Mean = c(
-#     mean(heatwave_ts_yearly),
-#     mean(rain_ts_yearly),
-#     mean(snow_ts_yearly)
-#   ),
-#   Median = c(
-#     median(heatwave_ts_yearly),
-#     median(rain_ts_yearly),
-#     median(snow_ts_yearly)
-#   ),
-#   SD = c(
-#     sd(heatwave_ts_yearly),
-#     sd(rain_ts_yearly),
-#     sd(snow_ts_yearly)
-#   ),
-#   Min = c(
-#     min(heatwave_ts_yearly),
-#     min(rain_ts_yearly),
-#     min(snow_ts_yearly)
-#   ),
-#   Max = c(
-#     max(heatwave_ts_yearly),
-#     max(rain_ts_yearly),
-#     max(snow_ts_yearly)
-#   )
-# )
-
+## Summary statistics and cross-series relationships
+```{r, echo=FALSE, results='asis'}
+# Summary statistics
 summary_monthly <- data.frame(
   Series = c("Heatwaves", "Heavy Rain", "Heavy Snow"),
 
@@ -465,20 +458,67 @@ summary_monthly <- data.frame(
   )
 )
 
-summary_monthly
 
-```
 
-## Cross-series relationships
-Correlation matrix for the 3 series
-```{r, echo=FALSE}
+# Correlation matrix
 data_combined <- cbind(
   Heatwave = heatwave_ts_monthly,
   Rain = rain_ts_monthly,
   Snow = snow_ts_monthly
 )
 
-cor(data_combined)
+corr <- round(cor(data_combined), 3)
+
+corr_df <- data.frame(
+  Series = rownames(corr),
+  corr,
+  row.names = NULL
+)
+
+
+# Create the two tables
+table1 <- knitr::kable(
+  summary_monthly,
+  format = "latex",
+  booktabs = TRUE,
+  digits = 3
+) |>
+  kableExtra::add_header_above(
+    c("Summary statistics" = 6),
+    bold = TRUE
+  )
+
+
+table2 <- knitr::kable(
+  corr_df,
+  format = "latex",
+  booktabs = TRUE,
+  digits = 3
+) |>
+  kableExtra::add_header_above(
+    c("Cross-series correlations" = 4),
+    bold = TRUE
+  )
+
+
+# Display side by side
+cat("\\begin{table}[!ht]\n")
+cat("\\centering\n")
+cat("\\caption{Summary statistics and cross-series correlations.}\n")
+
+cat("\\begin{minipage}[t]{0.44\\textwidth}\n")
+cat("\\centering\n")
+cat(table1)
+cat("\n\\end{minipage}\n")
+
+cat("\\hspace{0.06\\textwidth}\n")
+
+cat("\\begin{minipage}[t]{0.44\\textwidth}\n")
+cat("\\centering\n")
+cat(table2)
+cat("\n\\end{minipage}\n")
+
+cat("\\end{table}\n")
 ```
 
 ```{r yearly-acf-pacf, include=FALSE, fig.width=6, fig.height=4, fig.align='center', fig.cap="ACF and PACF of the annual extreme-weather frequency series. These plots show the dependence of each series on its previous observations at different lags."}
@@ -586,7 +626,7 @@ plot(snow_decomp)
 ```
 
 ## Trend Plots
-```{r trend-plots, echo=FALSE, fig.width=5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Trend components from the additive decomposition of monthly heatwave, heavy rainfall, and heavy snowfall frequencies in Toronto from 1970--2025."}
+```{r trend-plots, echo=FALSE, fig.width=7, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Trend components from the additive decomposition of monthly heatwave, heavy rainfall, and heavy snowfall frequencies in Toronto from 1970--2025."}
 par(mfrow = c(1, 3))
 
 plot(
@@ -620,7 +660,7 @@ par(mfrow = c(1, 1))
 ```
 
 ## TS plots
-```{r monthly-ts, echo=FALSE, fig.width=5, fig.height=4, fig.align='center', fig.pos='H', fig.cap="Monthly frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
+```{r monthly-ts, echo=FALSE, fig.width=6, fig.height=5, fig.align='center', fig.pos='H', fig.cap="Monthly frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
 par(mfrow = c(3, 1))
 
 plot(
