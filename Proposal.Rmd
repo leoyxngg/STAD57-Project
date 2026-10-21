@@ -121,7 +121,7 @@ At a first glance, our ACF and PACF plots shown in Figure 1 do not suggest the u
 
 We also acknowledge that we are only looking at one city in Canada, which could make our conclusions less accurate. To combat this, we could also look at other cities in Canada, if our timeline allows this. We will not attempt this if it does not seem feasible given our schedules.
 
-We plan to allocate 1-2 days to apply preprocessing to our data. We estimate that our model selection will be our most complicated task time-wise, given our anticipated challenges. Our plan is to research different topics and/or explore time series models that are well-suited for our data within a 1 week period.If we conclude that our topic is too complicated, we will most likely pivot to temperature and another supplementary dataset for comparison. Analysis of the accuracy of our model forecasts and a conclusion on our research questions is also expected to take us 1 week, which allows the completion of our research within a manageable time period.
+We plan to allocate 1-2 days to apply preprocessing to our data. We estimate that our model selection will be our most complicated task time-wise, given our anticipated challenges. Our plan is to research different topics and/or explore time series models that are well-suited for our data within a 1 week period. If we conclude that our topic is too complicated, we will most likely pivot to temperature and another supplementary dataset for comparison. Analysis of the accuracy of our model forecasts and a conclusion on our research questions is also expected to take us 1 week, which allows the completion of our research within a manageable time period.
 \end{multicols}
 ```
 
