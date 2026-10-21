@@ -58,7 +58,7 @@ Extreme weather can have detrimental effects on society. Heatwaves, for example,
 
 This is why we also want to look at heavy rain-/ and snowfall. Heavy rainfall can cause flooding, damage infrastructure, and disrupt transportation (Environment and Climate Change Canada, 2026), while heavy snowfall can impair visibility, create dangerous road conditions, and cause trees and power lines to fall (Environment and Climate Change Canada, 2019a). 
 
-This is why the goal of this project is to investigate trends in the frequency of heatwaves, heavy rainfall, and heavy snowfall in Toronto. Specifically, we examine what trends can be identified in these events over time and whether historical data can be used to forecast the frequency of extreme weather events in Toronto in the future.
+Therefore, the goal of this project is to investigate trends in the frequency of heatwaves, heavy rainfall, and heavy snowfall in Toronto. Specifically, we examine what trends can be identified in these events over time and whether historical data can be used to forecast the frequency of extreme weather events in Toronto in the future.
 
 \end{multicols}
 ```
