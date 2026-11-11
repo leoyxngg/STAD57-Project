@@ -162,6 +162,13 @@ reg_dat2=read.csv("Station Observations/regina_climate-data_2.csv")
 reg_dat3=read.csv("Station Observations/regina_climate-data_3.csv")
 reg_dat = rbind(reg_dat1, reg_dat2, reg_dat3)
 glimpse(reg_dat)
+
+#Loading the Vancouver station observations
+van_dat1=read.csv("Station Observations/vancouver_climate-daily_1.csv")
+van_dat2=read.csv("Station Observations/vancouver_climate-daily_2.csv")
+van_dat3=read.csv("Station Observations/vancouver_climate-daily_3.csv")
+van_dat = rbind(van_dat1, van_dat2, van_dat3)
+glimpse(van_dat)
 ```
 
 ```{r, include=FALSE}
