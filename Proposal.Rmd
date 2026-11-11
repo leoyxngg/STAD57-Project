@@ -143,7 +143,7 @@ library(zoo)
 ```
 
 ```{r, include=FALSE}
-#Loading the station observations (abbreviated as stn_d)
+#Loading the Toronto station observations (abbreviated as stn_d)
 tor_dat1=read.csv("Station Observations/climate-daily_1.csv")
 tor_dat2=read.csv("Station Observations/climate-daily_2.csv")
 tor_dat3=read.csv("Station Observations/climate-daily_3.csv")
@@ -155,6 +155,13 @@ glimpse(ahccd_data_tor)
 tor_dat_ref1=read.csv("Station Observations/climate-daily_quant_ref.csv")
 tor_dat_ref2=read.csv("Station Observations/climate-daily_quant_ref_2.csv")
 tor_dat_ref = rbind(tor_dat_ref1, tor_dat_ref2)
+
+#Loading the Regina station observations
+reg_dat1=read.csv("Station Observations/regina_climate-data_1.csv")
+reg_dat2=read.csv("Station Observations/regina_climate-data_2.csv")
+reg_dat3=read.csv("Station Observations/regina_climate-data_3.csv")
+reg_dat = rbind(reg_dat1, reg_dat2, reg_dat3)
+glimpse(reg_dat)
 ```
 
 ```{r, include=FALSE}
