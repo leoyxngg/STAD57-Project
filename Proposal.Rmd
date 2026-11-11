@@ -157,11 +157,12 @@ tor_dat_ref2=read.csv("Station Observations/climate-daily_quant_ref_2.csv")
 tor_dat_ref = rbind(tor_dat_ref1, tor_dat_ref2)
 
 #Loading the Regina station observations
-reg_dat1=read.csv("Station Observations/regina_climate-data_1.csv")
-reg_dat2=read.csv("Station Observations/regina_climate-data_2.csv")
-reg_dat3=read.csv("Station Observations/regina_climate-data_3.csv")
+reg_dat1=read.csv("Station Observations/regina_climate-daily_1.csv")
+reg_dat2=read.csv("Station Observations/regina_climate-daily_2.csv")
+reg_dat3=read.csv("Station Observations/regina_climate-daily_3.csv")
 reg_dat = rbind(reg_dat1, reg_dat2, reg_dat3)
 glimpse(reg_dat)
+head(reg_dat)
 
 #Loading the Vancouver station observations
 van_dat1=read.csv("Station Observations/vancouver_climate-daily_1.csv")
