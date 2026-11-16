@@ -58,6 +58,53 @@ library(dplyr)
 library(zoo)
 ```
 
+```{=latex}
+Introduction
+
+Research questions
+1. Are heatwaves becoming more frequent over time?
+2. Can heatwaves be forecasted using time series model? (Forecast daily temperatures and identify heatwave events)
+3. How heatwave patterns differ among Toronto, Vancouver, and Regina?
+
+Motivation
+* Heatwaves are becoming a more significant climate concern in Canada
+* Extreme heat can have serious consequences for human health
+* Different heatwave patterns across Canadian regions
+* Forecasting can help with preparing for heatwave events
+
+Heat and health
+“Heatwaves can acutely impact large populations for short periods of time, often trigger public health emergencies, and result in excess mortality and cascading socioeconomic impacts (for example, lost work capacity and labour productivity). They can also cause loss of health service delivery capacity, when power shortages accompany heatwaves and disrupt health facilities, transport and water infrastructure.”
+
+“Deaths and hospitalizations triggered by extreme hot weather occur rapidly (same day and following days), which means interventions also need to be rapid when a heat alert is issued.”
+
+“Heat can also disrupt and compromise essential health services, such as the loss of power supply and transport. Heat will reduce working productivity and increases the risk of accidents. It is difficult to complete work or learning in very hot weather and heatwaves may lead schools and other institutions to close. Heatwaves can also be associated with hazardous air pollution events.”
+(  https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health  )
+
+Toronto heat warning
+“A Heat Warning is issued for southern Ontario (including Toronto) when there is a forecast of two or more consecutive days with daytime maximum temperatures of 31°C or warmer, together with nighttime minimum temperatures of 20°C or warmer or when there is a forecast of two or more consecutive days with humidex values expected to reach 40 or higher.”
+(  https://www.toronto.ca/community-people/health-wellness-care/health-programs-advice/hot-weather/about-torontos-heat-relief-strategy/  )
+
+2025 heat warnings June 21-25; July 4-6, 11-17, 23-30; August: 8-13
+(  https://www.toronto.ca/community-people/health-wellness-care/health-programs-advice/hot-weather/additional-heat-and-health-resources/  )
+
+Vancouver, BC historic heat dome
+2021 June 25-July 1
+“During the week of the extreme heat event, the BC Coroners Service (BCCS) responded to a sudden and significant increase in deaths. More than 800 deaths were investigated by BCCS during the week of the heat dome compared to an average of approximately 200 deaths during the same week in previous years. At the time of this report, 619 deaths have been identified as being caused by extreme heat.”
+
+“By Health Service Delivery Area (HSDA), the highest rates of death were in Fraser North, Fraser East, and Vancouver”
+(  https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf  )
+
+Regina record-breaking temperature
+“In Saskatchewan, three cities broke all-time high temperature records—Regina set an August record with a high of 41.3 °C on August 11, with records dating back to 1883.”
+(  https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2018.html  )
+
+Extreme heat temperature thresholds
+(  https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html#annex-b  )
+Toronto (Southern ON): max ≥ 31; min ≥ 20
+Vancouver (Southwestern BC): max ≥ 29; min ≥ 16
+Regina (Southern Prairies): max ≥ 32; min ≥ 16
+```
+
 ```{r}
 #Loading the Toronto station observations (abbreviated as stn_d)
 tor_dat1=read.csv("Station Observations/climate-daily_1.csv")
