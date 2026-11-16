@@ -603,7 +603,7 @@ summary_yearly <- data.frame(
 summary_yearly
 ```
 
-Unedited old code below:
+Code below hasnt been updated for new cities/ removal of snow and rain:
 ```{r}
 # Correlation matrix
 data_combined <- cbind(
