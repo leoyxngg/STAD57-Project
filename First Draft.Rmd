@@ -107,6 +107,19 @@ Vancouver (Southwestern BC): max ≥ 29; min ≥ 16
 Regina (Southern Prairies): max ≥ 32; min ≥ 16
 ```
 
+```{=latex}
+Background
+
+The warming of climate is making extreme heat events in Canada more common and widespread. In recent years, Toronto has issued approximately 5 heat warnings every year for possible heatwave events (City of Toronto, 2026), while Regina broke its historical high temperature record of 41.3°C on August 11, 2018 (Environment and Climate Change Canada, 2019). Not to memtion, the British Columbia heat dome occurred between June 25 and July 1, 2021. During this period, 619 people died due to the extreme heat, and Vancouver was one of Health Service Delivery Areas with the highest heat-related death rates (British Columbia Coroners Service, 2022).
+
+Heatwaves can have serious consequences for human health and society. According to the World Health Organization, heatwaves can lead to heat exhaustion and heatstroke, which can cause long-term heath problems. In addition, heatwaves can distrupt essential services, such as electricity and transportation, and reduce work productivity, increasing the risk of accidents and causing further socioeconomic impacts (World Health Organization, 2026).
+
+
+
+
+
+```
+
 ```{r}
 #Loading the Toronto station observations (abbreviated as stn_d)
 tor_dat1=read.csv("Station Observations/climate-daily_1.csv")
