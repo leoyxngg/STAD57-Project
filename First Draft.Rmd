@@ -58,6 +58,9 @@ library(dplyr)
 library(zoo)
 library(vars)
 library(forecast)
+library(MASS)
+library(mvtnorm)
+library(tsDyn)
 ```
 
 ```{r}
@@ -716,27 +719,61 @@ plot(reg_min_decomp)
 plot(van_min_decomp)
 ```
 ```{r}
+X = forecast::fourier(tor_max_ts, K = 10)
+Y = forecast::fourier(reg_max_ts, K = 10)
+Z = forecast::fourier(van_max_ts, K = 10)
+
 tor_temp = cbind(
   min = as.numeric(tor_min_ts),
   max = as.numeric(tor_max_ts)
 )
 
-X <- forecast::fourier(tor_max_ts, K = 10)
+reg_temp = cbind(
+  min = as.numeric(reg_min_ts),
+  max = as.numeric(reg_max_ts)
+)
 
-# tor_select <- vars::VARselect(
-#   tor_temp,
-#   lag.max = 90,
-#   type = "both",
-#   exogen = X
-# )
-# tor_select$selection
+van_temp = cbind(
+  min = as.numeric(van_min_ts),
+  max = as.numeric(van_max_ts)
+)
 
+tor_select <- vars::VARselect(
+  tor_temp,
+  lag.max = 90,
+  type = "both",
+  exogen = X
+)
+tor_select$selection
+
+reg_select <- vars::VARselect(
+  reg_temp,
+  lag.max = 90,
+  type = "both",
+  exogen = Y
+)
+reg_select$selection
+
+van_select <- vars::VARselect(
+  van_temp,
+  lag.max = 90,
+  type = "both",
+  exogen = Z
+)
+van_select$selection
+
+```
+
+
+```{r}
+# Toronto
 tor_fit <- vars::VAR(
   tor_temp,
   p = 13,
   type = "both",
   exogen = X
 )
+
 
 # Extract fitted values
 fit_values <- fitted(tor_fit)
@@ -778,30 +815,419 @@ lines(
 roots(tor_fit)
 all(roots(tor_fit) < 1)
 
+acf(resid(tor_fit), lag.max = 90, ylim = c(-0.05, 0.05))
+res <- resid(tor_fit)
+
+
+serial.test(tor_fit, lags.pt = 30,
+            type = "PT.asymptotic")
+
+res <- as.matrix(resid(tor_fit))
+
+# Examine the joint relationship
+plot(
+  res[, "min"], res[, "max"],
+  pch = 16, cex = 0.3,
+  xlab = "Minimum temperature residual",
+  ylab = "Maximum temperature residual",
+  main = "Joint VAR Residuals"
+)
+
+# Estimated covariance and correlation matrices
+cov(res)
+cor(res)
+
+vars::normality.test(tor_fit)
+
+```
+
+```{r}
+# Comparing residual distributions
+
+mu_gauss <- colMeans(res)
+
+# Maximum likelihood covariance estimate
+centered_res <- sweep(res, 2, mu_gauss, "-")
+
+Sigma_gauss <- crossprod(centered_res) / nrow(res)
+
+mu_gauss
+Sigma_gauss
+
+
+tor_mvt_fit <- fitHeavyTail::fit_mvt(res,
+  nu = "iterative",
+  nu_iterative_method = "ECME",
+  max_iter = 1000)
+
+tor_mvt_fit$mu
+tor_mvt_fit$scatter
+tor_mvt_fit$cov
+tor_mvt_fit$nu
+
+# Multivariate Gaussian log-likelihood
+ll_gauss <- sum(mvtnorm::dmvnorm(
+  res,
+  mean = mu_gauss,
+  sigma = Sigma_gauss,
+  log = TRUE
+))
+
+# Multivariate Student-t log-likelihood
+ll_t <- sum(mvtnorm::dmvt(
+  res,
+  delta = tor_mvt_fit$mu,
+  sigma = tor_mvt_fit$scatter,
+  df = tor_mvt_fit$nu,
+  log = TRUE
+))
+
+# Gaussian: 2 means + 3 covariance parameters
+# Student-t: the same 5 + 1 degrees-of-freedom parameter
+
+AIC_results <- c(
+  Gaussian = -2 * ll_gauss + 2 * 5,
+  Student_t = -2 * ll_t + 2 * 6
+)
+
+AIC_results
+
+d2 <- mahalanobis(
+  res,
+  center = mu_gauss,
+  cov = Sigma_gauss
+)
+
+theoretical <- qchisq(
+  ppoints(nrow(res)),
+  df = 2
+)
+
+qqplot(
+  theoretical,
+  sort(d2),
+  xlab = "Theoretical Chi-square Quantiles",
+  ylab = "Observed Squared Mahalanobis Distances",
+  main = "Multivariate Normal QQ Plot"
+)
+
+abline(0, 1, col = "red", lwd = 2)
+
+d2_t <- mahalanobis(
+  res,
+  center = tor_mvt_fit$mu,
+  cov = tor_mvt_fit$scatter
+)
+
+theoretical_t <- 2 * qf(
+  ppoints(nrow(res)),
+  df1 = 2,
+  df2 = tor_mvt_fit$nu
+)
+
+qqplot(
+  theoretical_t,
+  sort(d2_t),
+  xlab = "Theoretical Student-t Distance Quantiles",
+  ylab = "Observed Squared Mahalanobis Distances",
+  main = "Multivariate Student-t QQ Plot"
+)
+
+abline(0, 1, col = "red", lwd = 2)
+```
+```{r}
+set.seed(42)
+
+# Number of simulation data points
+H <- 730
+
+# Multivariate Student-t
+eps_t <- mvtnorm::rmvt(
+  n = H,
+  delta = c(0, 0),
+  sigma = tor_mvt_fit$scatter,
+  df = tor_mvt_fit$nu
+)
+
+colnames(eps_gauss) <- colnames(res)
+colnames(eps_t) <- colnames(res)
+
+X_future <- forecast::fourier(
+  tor_max_ts,
+  K = 10,
+  h = H
+)
+```
+
+```{r}
+p <- tor_fit$p
+K <- tor_fit$K
+
+# 2. Get the last 13 observed temperature pairs
+Y <- as.matrix(tor_fit$y)
+Ystart <- tail(Y, p)
+
+# 3. Extract estimated VAR coefficients
+B <- vars::Bcoef(tor_fit)
+
+# 4. Reorder coefficients for tsDyn:
+#    intercept, trend, VAR lags, exogenous terms
+lag_cols <- seq_len(K * p)
+det_cols <- K * p + seq_len(2)
+exo_cols <- seq.int(K * p + 3, ncol(B))
+
+B_tsdyn <- B[, c(det_cols, lag_cols, exo_cols),
+             drop = FALSE]
+
+# 5. Simulate future temperatures
+sim_t <- tsDyn::VAR.sim(
+  B = B_tsdyn,
+  n = H,
+  lag = p,
+  include = "both",
+  starting = Ystart,
+  innov = eps_t,
+  exogen = as.matrix(X_future),
+  trendStart = nrow(Y) + 1
+)
+
+colnames(sim_t) <- colnames(Y)
+
+matplot(
+  sim_t,
+  type = "l",
+  lty = 1,
+  col = c("blue", "red"),
+  xlab = "Simulated day",
+  ylab = "Temperature (°C)",
+  main = "Simulated Toronto Temperatures"
+)
+
+legend(
+  "topright",
+  legend = c("Min", "Max"),
+  col = c("blue", "red"),
+  lty = 1
+)
+```
+
+```{r}
+# Frequency of original daily temperature series
+freq <- frequency(tor_max_ts)
+
+# First simulated time point
+sim_start <- tail(as.numeric(time(tor_max_ts)), 1) + 1 / freq
+
+# Convert simulated maximum temperatures to ts
+sim_max_ts <- ts(
+  sim_t[, "max"],
+  start = sim_start,
+  frequency = freq
+)
+
+# Show the last 365 observed days and the simulation
+n_show <- 365
+
+obs_time <- tail(as.numeric(time(tor_max_ts)), n_show)
+obs_temp <- tail(as.numeric(tor_max_ts), n_show)
+
+sim_time <- as.numeric(time(sim_max_ts))
+sim_temp <- as.numeric(sim_max_ts)
+
+# Plot observed temperatures
+plot(
+  obs_time, obs_temp,
+  type = "l",
+  col = "black",
+  xlim = range(c(obs_time, sim_time)),
+  ylim = range(c(obs_temp, sim_temp), na.rm = TRUE),
+  xlab = "Year",
+  ylab = "Temperature (°C)",
+  main = "Toronto Maximum Temperature"
+)
+
+# Add simulated temperatures and connect at the boundary
+lines(
+  c(tail(obs_time, 1), sim_time),
+  c(tail(obs_temp, 1), sim_temp),
+  col = "red",
+  lwd = 1.5
+)
+
+# Mark where simulation begins
+abline(v = sim_start, lty = 2, col = "gray40")
+
+legend(
+  "bottomright",
+  legend = c("Observed", "Simulated"),
+  col = c("black", "red"),
+  lty = 1,
+  bty = "n"
+)
+```
+
+
+```{r}
+# Regina
+
+reg_fit <- vars::VAR(
+  reg_temp,
+  p = 10,
+  type = "both",
+  exogen = Y
+)
+
+# Extract fitted values
+reg_fit_values <- fitted(reg_fit)
+
+# Create time indices
+t <- time(reg_max_ts)
+
+# Plot original maximum temperatures
+plot(reg_max_ts,
+     type = "l",
+     xlim = c(1970, 1975),
+     main = "Regina Maximum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted maximum temperatures
+lines(
+  t[11:length(t)],
+  reg_fit_values[, "max"],
+  col = "red",
+  lwd = 2
+)
+
+# Plot original minimum temperatures
+plot(reg_min_ts,
+     type = "l",
+     xlim = c(1970, 1972),
+     main = "Reg Minimum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted minimum temperatures
+lines(
+  t[11:length(t)],
+  reg_fit_values[, "min"],
+  col = "red",
+  lwd = 2
+)
+
+
+roots(reg_fit)
+all(roots(reg_fit) < 1)
+
 par(mfrow = c(1, 2))
 
-acf(resid(tor_fit)[, "min"], lag.max = 90, ylim = c(-0.05, 0.05),)
-acf(resid(tor_fit)[, "max"], lag.max = 90, ylim = c(-0.05, 0.05),)
+acf(resid(reg_fit)[, "min"], lag.max = 90, ylim = c(-0.05, 0.05),)
+acf(resid(reg_fit)[, "max"], lag.max = 90, ylim = c(-0.05, 0.05),)
 
 par(mfrow = c(1, 1))
 
-res <- resid(tor_fit)
+reg_res <- resid(reg_fit)
 
 ccf(
-  res[, "min"],
-  res[, "max"],
+  reg_res[, "min"],
+  reg_res[, "max"],
   lag.max = 90,
   ylim = c(-0.05, 0.05),
   main = "Cross-correlation of VAR residuals"
 )
 
-serial.test(tor_fit, lags.pt = 30,
+serial.test(reg_fit, lags.pt = 30,
             type = "PT.asymptotic")
 
-qqnorm(resid(tor_fit)[, "max"])
-qqline(resid(tor_fit)[, "max"])
-vars::normality.test(tor_fit)
+plot(density(reg_res), col = "blue", lwd = 2)
+
+curve(dnorm(x, mean = mean(reg_res), sd = sd(reg_res)),
+      add = TRUE, col = "red", lwd = 2)
+
+qqnorm(resid(reg_fit)[, "max"])
+qqline(resid(reg_fit)[, "max"])
+vars::normality.test(reg_fit)
 ```
+```{r}
+# Vancouver
+
+van_fit <- vars::VAR(
+  van_temp,
+  p = 14,
+  type = "both",
+  exogen = Z
+)
+
+# Extract fitted values
+van_fit_values <- fitted(van_fit)
+
+# Create time indices
+t <- time(van_max_ts)
+
+# Plot original maximum temperatures
+plot(van_max_ts,
+     type = "l",
+     xlim = c(1970, 1972),
+     main = "Vancouver Maximum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted maximum temperatures
+lines(
+  t[15:length(t)],
+  van_fit_values[, "max"],
+  col = "red",
+  lwd = 2
+)
+
+# Plot original minimum temperatures
+plot(van_min_ts,
+     type = "l",
+     xlim = c(1970, 1972),
+     main = "Vancouver Minimum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted minimum temperatures
+lines(
+  t[15:length(t)],
+  van_fit_values[, "min"],
+  col = "red",
+  lwd = 2
+)
+
+
+roots(van_fit)
+all(roots(van_fit) < 1)
+
+par(mfrow = c(1, 2))
+
+acf(resid(van_fit)[, "min"], lag.max = 1000, ylim = c(-0.05, 0.05),)
+acf(resid(van_fit)[, "max"], lag.max = 1000, ylim = c(-0.05, 0.05),)
+
+par(mfrow = c(1, 1))
+
+van_res <- resid(van_fit)
+
+ccf(
+  van_res[, "min"],
+  van_res[, "max"],
+  lag.max = 90,
+  ylim = c(-0.05, 0.05),
+  main = "Cross-correlation of VAR residuals"
+)
+
+serial.test(van_fit, lags.pt = 30,
+            type = "PT.asymptotic")
+
+plot(density(van_res), col = "blue", lwd = 2)
+
+curve(dnorm(x, mean = mean(van_res), sd = sd(van_res)),
+      add = TRUE, col = "red", lwd = 2)
+
+qqnorm(resid(van_fit)[, "max"])
+qqline(resid(van_fit)[, "max"])
+vars::normality.test(van_fit)
+```
+
+
+
 
 ```{r, fig.width=8, fig.height=4}
 par(mfrow=c(1,3))
