@@ -49,6 +49,15 @@ Hugo Doan (1010459451)
 \vspace*{\fill}
 \end{titlepage}
 ```
+```{=latex}
+- heat waves in Toronto very extreme this year. 
+- want to explore if they haev been becomming more common
+- want to compare this to other cities in canada to see if there is a trend thats emerging
+- research questions:
+1. Are heatwaves becoming more frequent over time?
+2. Can heatwaves be predicted using time series model? (Predict daily temperatures and identify heatwave events)
+3. How heatwave patterns differ among Toronto, Vancouver, and Regina?
+```
 
 ```{r, include=FALSE}
 #Libraries used
