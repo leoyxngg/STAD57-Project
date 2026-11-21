@@ -120,6 +120,65 @@ Heatwaves can have serious consequences for human health and society. According 
 
 ```
 
+```{=latex}
+Data Preparation
+
+Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected six weather stations for three Canadian cities, Toronto, Regina, and Vancouver: \\
+Stations covering period January 1, 1970 -- June 13, 2013 \\
+1. TORONTO LESTER B. PEARSON INT'L A \\
+2. REGINA INT'L A \\
+3. VANCOUVER INT'L A \\
+Stations covering period June 14, 2013 -- December 31, 2025 \\
+4. TORONTO INTL A \\
+5. REGINA RCS \\
+6. VANCOUVER INTL A \\
+For each city, the two stations are located in approximately the same geographic area shown on the map from ClimateData.ca. Their records were combined to construct a continuous daily dataset covering 56 years.
+
+Using R, heatwave events were identified based on the regional extreme heat temperature thresholds established by Environment and Climate Change Canada (2025). A heatwave was defined as a period of at least three consecutive days during which both the maximum and minimum temperatures met or exceeded their respective regional thresholds (See Table~\ref{tab:thresholds}). Each qualifying period was counted as one heatwave event.
+
+\begin{center}
+\begingroup
+\setlength{\tabcolsep}{6pt}
+
+\captionof{table}{Extreme Heat Temperature Thresholds}
+\label{tab:thresholds}
+
+\begin{tabular}{lll}
+\noalign{\hrule height 1pt}
+\textbf{City} & \textbf{Maximum temperature} & \textbf{Minimum temperature} \\
+\hline
+Toronto & $\geq 31^\circ$C & $\geq 20^\circ$C \\
+Vancouver & $\geq 29^\circ$C & $\geq 16^\circ$C \\
+Regina & $\geq 32^\circ$C & $\geq 16^\circ$C \\
+\noalign{\hrule height 1pt}
+\end{tabular}
+
+\endgroup
+\end{center}
+
+Table~\ref{tab:variables} summarizes the variables selected for this research.
+
+\begin{center}
+\begingroup
+\setlength{\tabcolsep}{6pt}
+
+\captionof{table}{Summary of Variables}
+\label{tab:variables}
+
+\begin{tabular}{llll}
+\noalign{\hrule height 1pt}
+\textbf{Variable} & \textbf{Frequency} & \textbf{Unit} & \textbf{How obtained} \\
+\hline
+Maximum temperature & Daily & $^\circ$C & Downloaded CSV \\
+Minimum temperature & Daily & $^\circ$C & Downloaded CSV \\
+Number of heatwaves & Monthly and annual & Events & Derived using R \\
+\noalign{\hrule height 1pt}
+\end{tabular}
+
+\endgroup
+\end{center}
+```
+
 ```{r}
 #Loading the Toronto station observations (abbreviated as stn_d)
 tor_dat1=read.csv("Station Observations/climate-daily_1.csv")
