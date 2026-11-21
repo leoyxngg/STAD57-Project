@@ -58,6 +58,9 @@ library(dplyr)
 library(zoo)
 library(vars)
 library(forecast)
+library(MASS)
+library(mvtnorm)
+library(tsDyn)
 ```
 
 ```{=latex}
@@ -834,93 +837,643 @@ plot(tor_min_decomp)
 plot(reg_min_decomp)
 plot(van_min_decomp)
 ```
+
 ```{r}
+# Training: 1970–1999
+tor_train_min <- window(tor_min_ts, end = c(1999, 365))
+tor_train_max <- window(tor_max_ts, end = c(1999, 365))
+reg_train_min <- window(reg_min_ts, end = c(1999, 365))
+reg_train_max <- window(reg_max_ts, end = c(1999, 365))
+van_train_min <- window(van_min_ts, end = c(1999, 365))
+van_train_max <- window(van_max_ts, end = c(1999, 365))
+
+# Validation: 2000–2025
+tor_val_min <- window(tor_min_ts, start = c(2000, 1))
+tor_val_max <- window(tor_max_ts, start = c(2000, 1))
+reg_val_min <- window(reg_min_ts, start = c(2000, 1))
+reg_val_max <- window(reg_max_ts, start = c(2000, 1))
+van_val_min <- window(van_min_ts, start = c(2000, 1))
+van_val_max <- window(van_max_ts, start = c(2000, 1))
+
+# Fourier series seasonality
+X = forecast::fourier(tor_train_max, K = 10)
+Y = forecast::fourier(reg_train_max, K = 10)
+Z = forecast::fourier(van_train_max, K = 10)
+
 tor_temp = cbind(
-  min = as.numeric(tor_min_ts),
-  max = as.numeric(tor_max_ts)
+  min = as.numeric(tor_train_min),
+  max = as.numeric(tor_train_max)
 )
 
-X <- forecast::fourier(tor_max_ts, K = 10)
+reg_temp = cbind(
+  min = as.numeric(reg_train_min),
+  max = as.numeric(reg_train_max)
+)
 
-# tor_select <- vars::VARselect(
-#   tor_temp,
-#   lag.max = 90,
-#   type = "both",
-#   exogen = X
-# )
-# tor_select$selection
+van_temp = cbind(
+  min = as.numeric(van_train_min),
+  max = as.numeric(van_train_max)
+)
 
-tor_fit <- vars::VAR(
+tor_select <- vars::VARselect(
   tor_temp,
-  p = 13,
+  lag.max = 90,
   type = "both",
   exogen = X
 )
+tor_select$selection
 
-# Extract fitted values
-fit_values <- fitted(tor_fit)
-
-# Create time indices
-t <- time(tor_max_ts)
-
-# Plot original maximum temperatures
-plot(tor_max_ts,
-     type = "l",
-     xlim = c(1970, 1972),
-     main = "Toronto Maximum Temperature",
-     ylab = "Temperature (°C)")
-
-# Overlay fitted maximum temperatures
-lines(
-  t[14:length(t)],
-  fit_values[, "max"],
-  col = "red",
-  lwd = 2
-)
-
-# Plot original minimum temperatures
-plot(tor_min_ts,
-     type = "l",
-     xlim = c(1970, 1972),
-     main = "Toronto Minimum Temperature",
-     ylab = "Temperature (°C)")
-
-# Overlay fitted minimum temperatures
-lines(
-  t[14:length(t)],
-  fit_values[, "min"],
-  col = "red",
-  lwd = 2
-)
-
-
-roots(tor_fit)
-all(roots(tor_fit) < 1)
-
-par(mfrow = c(1, 2))
-
-acf(resid(tor_fit)[, "min"], lag.max = 90, ylim = c(-0.05, 0.05),)
-acf(resid(tor_fit)[, "max"], lag.max = 90, ylim = c(-0.05, 0.05),)
-
-par(mfrow = c(1, 1))
-
-res <- resid(tor_fit)
-
-ccf(
-  res[, "min"],
-  res[, "max"],
+reg_select <- vars::VARselect(
+  reg_temp,
   lag.max = 90,
-  ylim = c(-0.05, 0.05),
-  main = "Cross-correlation of VAR residuals"
+  type = "both",
+  exogen = Y
+)
+reg_select$selection
+
+van_select <- vars::VARselect(
+  van_temp,
+  lag.max = 90,
+  type = "both",
+  exogen = Z
+)
+van_select$selection
+
+```
+
+```{r}
+# Model fitting and selection function
+fit_city_var <- function(min_ts, max_ts, p, K = 10) {
+  # Combine minimum and maximum temperatures
+  temp <- cbind(
+    min = as.numeric(min_ts),
+    max = as.numeric(max_ts)
+  )
+
+  stopifnot(
+    length(min_ts) == length(max_ts),
+    all(is.finite(temp)),
+    p >= 1
+  )
+
+  # Fourier seasonality
+  X <- forecast::fourier(max_ts, K = K)
+
+  # Fit bivariate VAR
+  fit <- vars::VAR(
+    temp,
+    p = p,
+    type = "both",
+    exogen = X
+  )
+
+  # Bivariate residuals
+  res <- as.matrix(resid(fit))
+
+  # Multivariate Gaussian
+  mu_gauss <- colMeans(res)
+  centered <- sweep(res, 2, mu_gauss, "-")
+  Sigma_gauss <- crossprod(centered) / nrow(res)
+  ll_gauss <- sum(mvtnorm::dmvnorm(
+    res,
+    mean = mu_gauss,
+    sigma = Sigma_gauss,
+    log = TRUE
+  ))
+
+  # Multivariate Student-t
+  t_fit <- fitHeavyTail::fit_mvt(
+    res,
+    nu = "iterative",
+    nu_iterative_method = "ECME",
+    max_iter = 1000
+  )
+
+  if (!isTRUE(t_fit$converged)) {
+    warning("Student-t fitting did not converge.")
+  }
+
+  ll_t <- sum(mvtnorm::dmvt(
+    res,
+    delta = t_fit$mu,
+    sigma = t_fit$scatter,
+    df = t_fit$nu,
+    log = TRUE
+  ))
+
+  # Compare distributions
+  AIC_values <- c(
+    Gaussian = -2 * ll_gauss + 2 * 5,
+    Student_t = -2 * ll_t + 2 * 6
+  )
+  best_distribution <- names(which.min(AIC_values))
+
+  # Return everything in one object
+  list(
+    fit = fit,
+    min_ts = min_ts,
+    max_ts = max_ts,
+    K = K,
+    residuals = res,
+    gaussian = list(
+      mu = mu_gauss,
+      Sigma = Sigma_gauss,
+      logLik = ll_gauss
+    ),
+    student_t = t_fit,
+    AIC = AIC_values,
+    best_distribution = best_distribution
+  )
+}
+
+
+# Model diagnostics function
+diagnose_city_var <- function(model, lags.pt = 30, plot_start = 1970, plot_end = 2025) {
+  fit <- model$fit
+  res <- model$residuals
+
+  # Numerical diagnostics
+  cat("\nVAR order:", fit$p, "\n")
+
+  cat(
+    "Stable VAR:",
+    all(Mod(vars::roots(fit)) < 1),
+    "\n"
+  )
+
+  cat("\nPortmanteau test:\n")
+  print(vars::serial.test(
+    fit,
+    lags.pt = lags.pt,
+    type = "PT.asymptotic"
+  ))
+
+  cat("\nNormality test:\n")
+  print(vars::normality.test(fit))
+
+  cat("\nResidual distribution AIC:\n")
+  print(model$AIC)
+
+  cat("\nPreferred by AIC:\n")
+  print(model$best_distribution)
+
+  cat("\nStudent-t degrees of freedom:\n")
+  print(model$student_t$nu)
+
+  # Observed vs fitted
+  oldpar <- par(no.readonly = TRUE)
+  on.exit(par(oldpar))
+
+  Y <- as.matrix(fit$y)
+  fitted_Y <- fitted(fit)
+
+  times <- as.numeric(time(model$max_ts))
+  fitted_times <- times[(fit$p + 1):nrow(Y)]
+
+  par(mfrow = c(2, 1))
+
+  for (variable in c("min", "max")) {
+
+    plot(
+      times, Y[, variable],
+      type = "l",
+      xlim = c(plot_start, plot_end),
+      xlab = "Year",
+      ylab = "Temperature (°C)",
+      main = paste(variable, "Observed vs Fitted")
+    )
+
+    lines(
+      fitted_times,
+      fitted_Y[, variable],
+      col = "red"
+    )
+  }
+
+  # Bivariate residual ACF
+  par(mfrow = c(1, 1))
+
+  acf(res, lag.max = 90)
+
+  # Joint residual diagnostics
+  par(mfrow = c(1, 3))
+  plot(
+    res[, "min"], res[, "max"],
+    pch = 16, cex = 0.3,
+    xlab = "Min residual",
+    ylab = "Max residual",
+    main = "Joint Residuals"
+  )
+
+  # Multivariate Gaussian QQ
+  d2_gauss <- mahalanobis(
+    res,
+    center = model$gaussian$mu,
+    cov = model$gaussian$Sigma
+  )
+
+  qqplot(
+    qchisq(ppoints(nrow(res)), df = 2),
+    sort(d2_gauss),
+    main = "Gaussian QQ",
+    xlab = "Theoretical",
+    ylab = "Observed"
+  )
+
+  abline(0, 1, col = "red")
+
+  # Multivariate Student-t QQ
+  d2_t <- mahalanobis(
+    res,
+    center = model$student_t$mu,
+    cov = model$student_t$scatter
+  )
+
+  qqplot(
+    2 * qf(
+      ppoints(nrow(res)),
+      df1 = 2,
+      df2 = model$student_t$nu
+    ),
+    sort(d2_t),
+    main = "Student-t QQ",
+    xlab = "Theoretical",
+    ylab = "Observed"
+  )
+
+  abline(0, 1, col = "red")
+
+  invisible(model)
+}
+```
+
+```{r}
+tor_model <- fit_city_var(
+  tor_train_min, tor_train_max, p = 5
 )
 
-serial.test(tor_fit, lags.pt = 30,
-            type = "PT.asymptotic")
+reg_model <- fit_city_var(
+  reg_train_min, reg_train_max, p = 9
+)
 
-qqnorm(resid(tor_fit)[, "max"])
-qqline(resid(tor_fit)[, "max"])
-vars::normality.test(tor_fit)
+van_model <- fit_city_var(
+  van_train_min, van_train_max, p = 4
+)
+
+diagnose_city_var(tor_model, plot_start = 1970, plot_end = 1975)
+diagnose_city_var(reg_model)
+diagnose_city_var(van_model)
 ```
+```{r}
+# Helper functions
+
+count_heatwaves <- function(
+    sim, dates, min_cut, max_cut, history = NULL
+) {
+
+  # Include the last two observed days if provided
+  if (!is.null(history)) {
+    sim <- rbind(tail(history, 2), sim)
+  }
+
+  n_history <- nrow(sim) - length(dates)
+
+  hot <- sim[, "min"] >= min_cut &
+         sim[, "max"] >= max_cut
+
+  runs <- rle(hot)
+
+  # End positions of runs lasting at least 3 days
+  ends <- cumsum(runs$lengths)[
+    runs$values & runs$lengths >= 3
+  ]
+
+  # Convert to simulated-day indices
+  ends <- ends - n_history
+  ends <- ends[ends >= 1 & ends <= length(dates)]
+
+  years <- unique(format(dates, "%Y"))
+
+  as.integer(table(factor(
+    format(dates[ends], "%Y"),
+    levels = years
+  )))
+}
+
+future_dates_365 <- function(last_date, H) {
+
+  dates <- seq.Date(
+    as.Date(last_date) + 1,
+    by = "day",
+    length.out = H + ceiling(H / 365) + 5
+  )
+
+  dates <- dates[
+    format(dates, "%m-%d") != "02-29"
+  ]
+
+  head(dates, H)
+}
+```
+
+```{r}
+# Simulation function
+simulate_city_var <- function(
+    model,
+    last_date,
+    H = 365,
+    M = 1000,
+    min_cut,
+    max_cut,
+    innovation = c(
+      "selected", "student_t", "gaussian", "bootstrap"
+    ),
+    seed = 42
+) {
+
+  set.seed(seed)
+  innovation <- match.arg(innovation)
+
+  if (innovation == "selected") {
+    innovation <- if (
+      model$best_distribution == "Student_t"
+    ) "student_t" else "gaussian"
+  }
+
+  fit <- model$fit
+  Y <- as.matrix(fit$y)
+  res <- model$residuals
+
+  p <- fit$p
+  k <- fit$K
+
+  # Future Fourier seasonality
+  X_future <- forecast::fourier(
+    model$max_ts,
+    K = model$K,
+    h = H
+  )
+
+  # Convert vars coefficients to tsDyn ordering
+  B <- vars::Bcoef(fit)
+
+  lag_cols <- seq_len(k * p)
+  det_cols <- k * p + seq_len(2)
+  exo_cols <- seq.int(k * p + 3, ncol(B))
+
+  B_sim <- B[, c(det_cols, lag_cols, exo_cols),
+             drop = FALSE]
+
+  stopifnot(ncol(X_future) == length(exo_cols))
+
+  # Last p observed temperature pairs
+  Ystart <- tail(Y, p)
+
+  # Date indices for simulation
+  dates <- future_dates_365(last_date, H)
+  years <- unique(format(dates, "%Y"))
+
+  counts <- matrix(
+    0L,
+    nrow = length(years),
+    ncol = M,
+    dimnames = list(years, NULL)
+  )
+
+  example_path <- NULL
+
+  # Center observed residuals for bootstrap simulation
+  centered_res <- sweep(res, 2, colMeans(res), "-")
+
+  for (m in seq_len(M)) {
+
+    # Generate new bivariate innovations
+    eps <- switch(
+      innovation,
+
+      student_t = mvtnorm::rmvt(
+        H,
+        delta = rep(0, k),
+        sigma = model$student_t$scatter,
+        df = model$student_t$nu
+      ),
+
+      gaussian = mvtnorm::rmvnorm(
+        H,
+        mean = rep(0, k),
+        sigma = model$gaussian$Sigma
+      ),
+
+      bootstrap = centered_res[
+        sample.int(nrow(res), H, replace = TRUE),
+        ,
+        drop = FALSE
+      ]
+    )
+
+    # Generate joint min/max temperatures
+    sim <- tsDyn::VAR.sim(
+      B = B_sim,
+      n = H,
+      lag = p,
+      include = "both",
+      starting = Ystart,
+      innov = eps,
+      exogen = as.matrix(X_future),
+      trendStart = nrow(Y) + 1
+    )
+
+    colnames(sim) <- colnames(Y)
+
+    # Count annual heatwave episodes
+    counts[, m] <- count_heatwaves(
+      sim,
+      dates,
+      min_cut,
+      max_cut,
+      history = Ystart
+    )
+
+    if (m == 1) {
+      example_path <- sim
+    }
+  }
+
+  summary <- data.frame(
+    year = as.integer(years),
+    mean = rowMeans(counts),
+    # 95% predictive intervals
+    lower = apply(counts, 1, quantile, 0.025),
+    upper = apply(counts, 1, quantile, 0.975)
+  )
+
+  list(
+    summary = summary,
+    counts = counts,
+    example_path = example_path,
+    future_dates = dates,
+    innovation = innovation
+  )
+}
+```
+
+```{r}
+tor_sim <- simulate_city_var(
+  tor_model,
+  last_date = "1999-12-31",
+  min_cut = 20,
+  max_cut = 31,
+  H = 9490
+)
+
+reg_sim <- simulate_city_var(
+  reg_model,
+  last_date = "1999-12-31",
+  min_cut = 16,
+  max_cut = 32,
+  H = 9490
+)
+
+van_sim <- simulate_city_var(
+  van_model,
+  last_date = "1999-12-31",
+  min_cut = 16,
+  max_cut = 29,
+  H = 9490
+)
+
+
+tor_sim$summary
+reg_sim$summary
+van_sim$summary
+
+matplot(
+  tor_sim$example_path,
+  type = "l",
+  lty = 1,
+  col = c("blue", "red"),
+  xlab = "Simulated day",
+  ylab = "Temperature (°C)",
+  main = "Toronto Simulated Temperatures"
+)
+
+legend(
+  "topright",
+  legend = c("Minimum", "Maximum"),
+  col = c("blue", "red"),
+  lty = 1
+)
+```
+```{r}
+# Evaluate observed heatwave counts against simulated function
+evaluate_city_var <- function(
+    simulation,
+    model,
+    test_min,
+    test_max,
+    min_cut,
+    max_cut
+) {
+
+  observed <- cbind(
+    min = as.numeric(test_min),
+    max = as.numeric(test_max)
+  )
+
+  stopifnot(
+    nrow(observed) == length(simulation$future_dates)
+  )
+
+  observed_counts <- count_heatwaves(
+    observed,
+    dates = simulation$future_dates,
+    min_cut = min_cut,
+    max_cut = max_cut,
+    history = tail(model$fit$y, 2)
+  )
+
+  comparison <- simulation$summary
+  comparison$observed <- observed_counts
+
+  years <- comparison$year
+
+  observed_slope <- unname(coef(
+    lm(observed_counts ~ years)
+  )[2])
+
+  simulated_slopes <- apply(
+    simulation$counts, 2,
+    function(x) unname(coef(lm(x ~ years))[2])
+  )
+
+  observed_total <- sum(observed_counts)
+  simulated_totals <- colSums(simulation$counts)
+
+  metrics <- list(
+    observed_total = observed_total,
+    expected_total = mean(simulated_totals),
+    total_interval = quantile(
+      simulated_totals, c(0.025, 0.975)
+    ),
+    total_upper_tail = mean(
+      simulated_totals >= observed_total
+    ),
+    observed_slope = observed_slope,
+    simulated_slope_interval = quantile(
+      simulated_slopes, c(0.025, 0.975)
+    ),
+    slope_upper_tail = mean(
+      simulated_slopes >= observed_slope
+    )
+  )
+
+  list(
+    comparison = comparison,
+    metrics = metrics
+  )
+}
+```
+
+```{r}
+tor_eval <- evaluate_city_var(
+  simulation = tor_sim,
+  model = tor_model,
+  test_min = tor_val_min,
+  test_max = tor_val_max,
+  min_cut = 20,
+  max_cut = 31
+)
+
+tor_eval$comparison
+tor_eval$metrics
+
+reg_eval <- evaluate_city_var(
+  simulation = reg_sim,
+  model = reg_model,
+  test_min = reg_val_min,
+  test_max = reg_val_max,
+  min_cut = 16,
+  max_cut = 32
+)
+
+reg_eval$comparison
+reg_eval$metrics
+
+
+van_eval <- evaluate_city_var(
+  simulation = van_sim,
+  model = van_model,
+  test_min = van_val_min,
+  test_max = van_val_max,
+  min_cut = 16,
+  max_cut = 29
+)
+
+van_eval$comparison
+van_eval$metrics
+```
+
+
 
 ```{r, fig.width=8, fig.height=4}
 par(mfrow=c(1,3))
