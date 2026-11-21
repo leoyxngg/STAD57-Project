@@ -67,9 +67,9 @@ library(tsDyn)
 Introduction
 
 Research questions
-1. Are heatwaves becoming more frequent over time?
-2. Can heatwaves be forecasted using time series model? (Forecast daily temperatures and identify heatwave events)
-3. How heatwave patterns differ among Toronto, Vancouver, and Regina?
+1. Are heatwaves becoming more extreme than expected compared to historical predictions?
+2. How well can future minimum and maximum temperatures be forecasted using the time series model?
+3. How do heatwave patterns differ among Toronto, Vancouver, and Regina?
 
 Motivation
 * Heatwaves are becoming a more significant climate concern in Canada
@@ -491,7 +491,7 @@ reg_heatwave_data_stn <- reg_dat_interp |>
     MIN_TEMPERATURE >= 16,
     MAX_TEMPERATURE >= 32
   )
-
+View(reg_heatwave_data_stn)
 # Convert dates to numeric values so consecutive dates differ by 1
 reg_dates_num_stn <- as.numeric(reg_heatwave_data_stn$DATE)
 
@@ -710,21 +710,19 @@ summary_monthly
 ```{r}
 #extra stats for us for reference for meeting tomorrow:
 # Summary: heatwave counts for selected years
-years_keep <- c(seq(1970, 2010, by = 10), 2020:2024)
+years_keep <- c(1970:2025)
 
 counts <- rbind(
-  heatwave_yearly$heatwave_count[match(years_keep, heatwave_yearly$year)],
-  reg_heatwave_yearly$heatwave_count[match(years_keep, reg_heatwave_yearly$year)],
-  van_heatwave_yearly$heatwave_count[match(years_keep, van_heatwave_yearly$year)]
+  reg_heatwave_yearly$heatwave_count[match(years_keep, reg_heatwave_yearly$year)]
 )
 colnames(counts) <- years_keep
 
 summary_yearly <- data.frame(
-  Series = c("Toronto Heatwaves", "Regina Heatwaves", "Vancouver Heatwaves"),
+  Series = "Regina Heatwaves",
   counts
 )
 
-summary_yearly
+View(summary_yearly)
 ```
 
 Leo Change
