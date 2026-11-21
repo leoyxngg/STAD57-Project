@@ -58,6 +58,7 @@ library(dplyr)
 library(zoo)
 library(vars)
 library(forecast)
+library(tsDyn)
 ```
 
 ```{=latex}
@@ -741,8 +742,8 @@ par(mfrow=c(1,1))
 ```
 ```{r}
 # Attempting SARIMA modeling
-# tor_max_fit = auto.arima(tor_max_ts, seasonal=TRUE)
-# tor_max_fit
+tor_max_fit = auto.arima(tor_max_ts, seasonal=TRUE, ic = "bic", method = "CSS")
+tor_max_fit
 ```
 
 ```{r}
@@ -777,7 +778,7 @@ X <- forecast::fourier(tor_max_ts, K = 10)
 #   exogen = X
 # )
 # tor_select$selection
-
+ 
 tor_fit <- vars::VAR(
   tor_temp,
   p = 13,
@@ -1000,8 +1001,547 @@ pacf(
 
 par(mfrow = c(1, 1))
 ```
+Fitting SARIMA for Vancover data
+```{r}
+# Attempting SARIMA modeling
+# Toronto
+tor_max_fit_cssml = auto.arima(tor_max_ts, seasonal=TRUE, ic = "bic", method = "CSS-ML")
+tor_max_fit_cssml
+
+tor_min_fit_cssml = auto.arima(tor_min_ts, seasonal=TRUE, ic = "bic", method = "CSS-ML")
+tor_min_fit_cssml
+
+# Regina
+reg_max_fit_cssml = auto.arima(reg_max_ts, seasonal=TRUE, ic = "bic", method = "CSS-ML")
+reg_max_fit_cssml
+
+reg_min_fit_cssml = auto.arima(reg_min_ts, seasonal=TRUE, ic = "bic", method = "CSS-ML")
+reg_min_fit_cssml
+
+#Vancover
+van_max_fit_cssml = auto.arima(van_max_ts, seasonal=TRUE, ic = "bic", method = "CSS-ML")
+van_max_fit_cssml
+
+van_min_fit_cssml = auto.arima(van_min_ts, seasonal=TRUE, ic = "bic", method = "CSS-ML")
+van_min_fit_cssml
+
+# Toronto
+tor_max_fit_ml = auto.arima(tor_max_ts, seasonal=TRUE, ic = "bic", method = "ML")
+tor_max_fit_ml
+
+tor_min_fit_ml = auto.arima(tor_min_ts, seasonal=TRUE, ic = "bic", method = "ML")
+tor_min_fit_ml
+
+# Regina
+reg_max_fit_ml = auto.arima(reg_max_ts, seasonal=TRUE, ic = "bic", method = "ML")
+reg_max_fit_ml
+
+reg_min_fit_ml = auto.arima(reg_min_ts, seasonal=TRUE, ic = "bic", method = "ML")
+reg_min_fit_ml
+
+#Vancover
+van_max_fit_ml = auto.arima(van_max_ts, seasonal=TRUE, ic = "bic", method = "ML")
+van_max_fit_ml
+
+van_min_fit_ml = auto.arima(van_min_ts, seasonal=TRUE, ic = "bic", method = "ML")
+van_min_fit_ml
+```
+The above does not run, as described in "https://robjhyndman.com/hyndsight/longseasonality/". We will need to fit a fourier series first for our seasonality, and then run auto.arima:
+```{r}
+#Modified code:
+bestfit <- list(bic = Inf)
+bestK <- NA
+
+results <- data.frame(
+  K = 1:10,
+  BIC = NA,
+  p = NA,
+  d = NA,
+  q = NA
+)
+
+for(i in 1:10)
+{
+  fit <- auto.arima(tor_max_ts,
+                    xreg = fourier(tor_max_ts, K = i),
+                    seasonal = FALSE,
+                    ic = "bic",
+                    method = "CSS-ML", d=0)
+
+  orders <- arimaorder(fit)
+
+  results[i, ] <- list(i, fit$bic,
+                       orders["p"], orders["d"], orders["q"])
 
 
+  # Residual density
+  plot(density(fit$residuals),
+       main = paste("Residual density: K =", i))
+
+  # Ljung-Box test
+  tor.max.res <- residuals(fit)
+
+  fitdf <- sum(orders[c("p", "q", "P", "Q")],
+               na.rm = TRUE)
+
+  lags <- (fitdf + 1):30
+
+  pvals <- sapply(lags, function(h) {
+    Box.test(tor.max.res, lag = h,
+             type = "Ljung-Box",
+             fitdf = fitdf)$p.value
+  })
+
+  plot(lags, pvals, type = "o",
+       ylim = c(0, 1),
+       xlab = "Lag",
+       ylab = "p-value",
+       main = paste("Ljung-Box Test: K =", i))
+
+  abline(h = 0.05, col = "blue", lty = 2)
+  
+  if(fit$bic < bestfit$bic){
+    bestfit <- fit
+    
+    bestK <- i
+  } else break
+}
+
+results
+bestfit
+bestK
+
+#original code
+# bestfit <- list(bic=Inf)
+# bestK = NA
+# for(i in 1:25)
+# {
+#   fit <- auto.arima(tor_max_ts, xreg=fourier(tor_max_ts, K=i), seasonal=FALSE, ic="bic", method = "CSS-ML")
+#   if(fit$bic < bestfit$bic){
+#     bestfit <- fit
+#     bestK = i
+#   }
+# }
+# bestfit
+# bestK
+# 
+# 
+# fit = auto.arima(tor_max_ts, seasonal = FALSE, xreg = fourier(tor_max_ts, K = 10), ic = "bic")
+# fit
+```
+```{r}
+#trying TBATS:
+tormaxbats <- tbats(tor_max_ts, use.box.cox=FALSE)
+
+# Residual density
+plot(density(residuals(tormaxbats)))
+
+# Ljung-Box test
+tor.max.res <- residuals(tormaxbats)
+fitdf <- length(tormaxbats$ar.coefficients) +
+         length(tormaxbats$ma.coefficients)
+
+lags <- (fitdf + 1):30
+
+pvals <- sapply(lags, function(h) {
+  Box.test(tor.max.res, lag = h,
+           type = "Ljung-Box",
+           fitdf = fitdf)$p.value
+})
+
+plot(lags, pvals, type = "o",
+     ylim = c(0, 1),
+     xlab = "Lag",
+     ylab = "p-value",
+     main = paste("Ljung-Box Test"))
+
+abline(h = 0.05, col = "blue", lty = 2)
+
+# Plot original maximum temperatures
+plot(tor_max_ts,
+     type = "l",
+     xlim = c(2020, 2025),
+     main = "Toronto Maximum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted maximum temperatures
+lines(
+  fitted(tormaxbats),
+  col = "red",
+  lwd = 2
+)
+
+
+torminbats <- tbats(tor_min_ts)
+
+# Residual density
+plot(density(residuals(torminbats)))
+
+# Ljung-Box test
+tor.min.res <- residuals(torminbats)
+fitdf <- length(torminbats$ar.coefficients) +
+         length(torminbats$ma.coefficients)
+
+lags <- (fitdf + 1):30
+
+pvals <- sapply(lags, function(h) {
+  Box.test(tor.min.res, lag = h,
+           type = "Ljung-Box",
+           fitdf = fitdf)$p.value
+})
+
+plot(lags, pvals, type = "o",
+     ylim = c(0, 1),
+     xlab = "Lag",
+     ylab = "p-value",
+     main = paste("Ljung-Box Test"))
+
+abline(h = 0.05, col = "blue", lty = 2)
+
+# Plot original minimum temperatures
+plot(tor_min_ts,
+     type = "l",
+     xlim = c(2020, 2025),
+     main = "Toronto Minimum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted minimum temperatures
+lines(
+  fitted(torminbats),
+  col = "red",
+  lwd = 2
+)
+
+
+vanmaxbats <- tbats(van_max_ts)
+
+# Residual density
+plot(density(residuals(vanmaxbats)))
+
+# Ljung-Box test
+van.max.res <- residuals(vanmaxbats)
+fitdf <- length(vanmaxbats$ar.coefficients) +
+         length(vanmaxbats$ma.coefficients)
+
+lags <- (fitdf + 1):30
+
+pvals <- sapply(lags, function(h) {
+  Box.test(van.max.res, lag = h,
+           type = "Ljung-Box",
+           fitdf = fitdf)$p.value
+})
+
+plot(lags, pvals, type = "o",
+     ylim = c(0, 1),
+     xlab = "Lag",
+     ylab = "p-value",
+     main = paste("Ljung-Box Test"))
+
+abline(h = 0.05, col = "blue", lty = 2)
+
+# Plot original maximum temperatures
+plot(van_max_ts,
+     type = "l",
+     xlim = c(2020, 2025),
+     main = "Vancouver Maximum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted maximum temperatures
+lines(
+  fitted(vanmaxbats),
+  col = "red",
+  lwd = 2
+)
+
+
+vanminbats <- tbats(van_min_ts)
+
+# Residual density
+plot(density(residuals(vanminbats)))
+
+# Ljung-Box test
+van.min.res <- residuals(vanminbats)
+fitdf <- length(vanminbats$ar.coefficients) +
+         length(vanminbats$ma.coefficients)
+
+lags <- (fitdf + 1):30
+
+pvals <- sapply(lags, function(h) {
+  Box.test(van.min.res, lag = h,
+           type = "Ljung-Box",
+           fitdf = fitdf)$p.value
+})
+
+plot(lags, pvals, type = "o",
+     ylim = c(0, 1),
+     xlab = "Lag",
+     ylab = "p-value",
+     main = paste("Ljung-Box Test"))
+
+abline(h = 0.05, col = "blue", lty = 2)
+
+# Plot original minimum temperatures
+plot(van_min_ts,
+     type = "l",
+     xlim = c(2020, 2025),
+     main = "Vancouver Minimum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted minimum temperatures
+lines(
+  fitted(vanminbats),
+  col = "red",
+  lwd = 2
+)
+
+
+regmaxbats <- tbats(reg_max_ts)
+
+# Residual density
+plot(density(residuals(regmaxbats)))
+
+# Ljung-Box test
+reg.max.res <- residuals(regmaxbats)
+fitdf <- length(regmaxbats$ar.coefficients) +
+         length(regmaxbats$ma.coefficients)
+
+lags <- (fitdf + 1):30
+
+pvals <- sapply(lags, function(h) {
+  Box.test(reg.max.res, lag = h,
+           type = "Ljung-Box",
+           fitdf = fitdf)$p.value
+})
+
+plot(lags, pvals, type = "o",
+     ylim = c(0, 1),
+     xlab = "Lag",
+     ylab = "p-value",
+     main = paste("Ljung-Box Test"))
+
+abline(h = 0.05, col = "blue", lty = 2)
+
+# Plot original maximum temperatures
+plot(reg_max_ts,
+     type = "l",
+     xlim = c(2020, 2025),
+     main = "Regina Maximum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted maximum temperatures
+lines(
+  fitted(regmaxbats),
+  col = "red",
+  lwd = 2
+)
+
+
+regminbats <- tbats(reg_min_ts)
+
+# Residual density
+plot(density(residuals(regminbats)))
+
+# Ljung-Box test
+reg.min.res <- residuals(regminbats)
+fitdf <- length(regminbats$ar.coefficients) +
+         length(regminbats$ma.coefficients)
+
+lags <- (fitdf + 1):30
+
+pvals <- sapply(lags, function(h) {
+  Box.test(reg.min.res, lag = h,
+           type = "Ljung-Box",
+           fitdf = fitdf)$p.value
+})
+
+plot(lags, pvals, type = "o",
+     ylim = c(0, 1),
+     xlab = "Lag",
+     ylab = "p-value",
+     main = paste("Ljung-Box Test"))
+
+abline(h = 0.05, col = "blue", lty = 2)
+
+# Plot original minimum temperatures
+plot(reg_min_ts,
+     type = "l",
+     xlim = c(2020, 2025),
+     main = "Regina Minimum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted minimum temperatures
+lines(
+  fitted(regminbats),
+  col = "red",
+  lwd = 2
+)
+```
+```{r}
+#fitting a tbats model from 1970 until end of 2020, and simulating from 2021 until 2025. Plotting actual ts in red for comparison.
+library(ggplot2)
+
+train_ts <- window(tor_max_ts, end = 2020)
+test_ts <- window(tor_max_ts, start = 2021)
+
+fit <- tbats(train_ts)
+
+p <- window(tor_max_ts, start = 2015) %>% autoplot(series = "Original") +
+  labs(x = "Year", y = "Maximum Temperature",
+       title = "TBATS simulations")
+
+for (i in seq(2)) {
+  p <- p + autolayer(simulate(fit, nsim = length(test_ts)),
+                     series = paste("Sim", i))
+}
+
+p + scale_colour_manual(
+  values = c("Original" = "red", "Sim 1" = "blue", "Sim 2" = "green")
+)
+```
+
+```{r}
+plot(density(bestfit$residuals))
+tor.max.res <- residuals(bestfit)
+tor.max.std.res <- tor.max.res / sqrt(bestfit$sigma2)
+
+orders <- forecast::arimaorder(bestfit)
+fitdf <- sum(orders[c("p", "q", "P", "Q")],
+             na.rm = TRUE)
+
+lags <- (fitdf + 1):30
+
+pvals <- sapply(lags, function(h) {
+  Box.test(tor.max.res, lag = h,
+           type = "Ljung-Box",
+           fitdf = fitdf)$p.value
+})
+
+plot(lags, pvals, type = "o",
+     ylim = c(0, 1),
+     xlab = "Lag",
+     ylab = "p-value",
+     main = "Ljung-Box Test")
+abline(h = 0.05, col = "blue", lty = 2)
+
+
+# Plot original minimum temperatures
+plot(tor_max_ts,
+     type = "l",
+     xlim = c(1970, 1975),
+     main = "Toronto Minimum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted minimum temperatures
+lines(
+  fitted(bestfit),
+  col = "red",
+  lwd = 2
+)
+```
+
+```{r}
+#We will use AIC to select the K for our AIC after we fit a model with a base K of 10, as we need a model to even get an AIC:
+test_stat = data.frame(
+  K = numeric(),
+  AIC = numeric()
+)
+for (k in 1:100){
+  X = forecast::fourier(tor_max_ts, K = k)
+  aic = AIC(X)
+  test_stat[nrow(test_stat) + 1, ] = c(k, aic)
+}
+min_aic =min(test_stat$AIC)
+best_K = test_stat$K[test_stat$AIC == min_AIC]
+```
+
+
+```{r}
+van_max_fit = auto.arima(van_max_ts, seasonal=TRUE, ic = "aic", method = "CSS")
+van_max_fit
+```
+```{r}
+van_min_fit = auto.arima(van_min_ts, seasonal=TRUE, ic = "aic", method = "CSS")
+van_min_fit
+```
+```{r}
+plot(density(van_max_fit$residuals))
+plot(density(van_min_fit$residuals))
+
+van.max.res <- residuals(van_max_fit)
+van.min.res <- residuals(van_min_fit)
+
+van.max.std.res <- van.max.res / sqrt(van_max_fit$sigma2)
+
+orders <- forecast::arimaorder(van_max_fit)
+fitdf <- sum(orders[c("p", "q", "P", "Q")],
+             na.rm = TRUE)
+
+lags <- (fitdf + 1):100
+
+pvals <- sapply(lags, function(h) {
+  Box.test(van.max.res, lag = h,
+           type = "Ljung-Box",
+           fitdf = fitdf)$p.value
+})
+
+plot(lags, pvals, type = "o",
+     ylim = c(0, 1),
+     xlab = "Lag",
+     ylab = "p-value",
+     main = "Ljung-Box Test")
+abline(h = 0.05, col = "blue", lty = 2)
+
+
+van.min.std.res <- van.min.res / sqrt(van_min_fit$sigma2)
+
+orders <- forecast::arimaorder(van_min_fit)
+fitdf <- sum(orders[c("p", "q", "P", "Q")],
+             na.rm = TRUE)
+
+lags <- (fitdf + 1):30
+
+pvals <- sapply(lags, function(h) {
+  Box.test(van.min.res, lag = h,
+           type = "Ljung-Box",
+           fitdf = fitdf)$p.value
+})
+
+plot(lags, pvals, type = "o",
+     ylim = c(0, 1),
+     xlab = "Lag",
+     ylab = "p-value",
+     main = "Ljung-Box Test")
+abline(h = 0.05, col = "blue", lty = 2)
+
+```
+```{r}
+# Plot original minimum temperatures
+plot(tor_max_ts,
+     type = "l",
+     xlim = c(1970, 1975),
+     main = "Toronto Minimum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted minimum temperatures
+lines(
+  fitted(van_max_fit),
+  col = "red",
+  lwd = 2
+)
+# Plot original minimum temperatures
+plot(van_min_ts,
+     type = "l",
+     xlim = c(1970, 1972),
+     main = "Toronto Minimum Temperature",
+     ylab = "Temperature (°C)")
+
+# Overlay fitted minimum temperatures
+lines(
+  fitted(van_min_fit),
+  col = "red",
+  lwd = 2
+)
+```
 ```{r monthly-acf-pacf, echo=FALSE, fig.width=6, fig.height=4, fig.align='center', fig.pos='H', fig.cap="ACF and PACF of the monthly extreme-weather frequency series up to 48 months of lag. Seasonal dependence may appear at lags corresponding to multiples of 12 months."}
 par(mfrow = c(2, 3))
 acf(
@@ -1225,6 +1765,8 @@ plot(
 axis(1, at = 1:12, labels = month.abb)
 par(mfrow = c(1, 1))
 ```
+
+
 
 ```{=latex}
 \newpage
