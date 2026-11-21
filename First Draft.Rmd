@@ -64,12 +64,28 @@ library(tsDyn)
 ```
 
 ```{=latex}
-Introduction
+\section{Introduction}
 
-Research questions
-1. Are heatwaves becoming more extreme than expected compared to historical predictions?
-2. How well can future minimum and maximum temperatures be forecasted using the time series model?
-3. How do heatwave patterns differ among Toronto, Vancouver, and Regina?
+Over the past year, extreme heat has been a noticeable issue in Toronto. In late June, the city experienced a week-long heat wave, with temperatures reaching 36°C and high humidity making the conditions even more severe. Sadly, this also lead to an increase in heat-related emergency room visits, and is particularely concerning in the face of the staffing and financial pressures that Ontario hospitals haev been facing. 
+(https://www.cbc.ca/news/canada/toronto/toronto-er-visits-heat-wave-9.7260925) 
+(https://www.cbc.ca/news/canada/toronto/ontario-hospitals-job-cuts-9.7177023)
+
+Unfortunately, these conditions are not unique to Toronto. As global temperatures continue to rise due to climate change, extreme heat events are becoming more frequent and intense around the world. Rising average temperatures also mean that temperatures which were historically considered extreme are becoming more common. As a result, it is becoming increasingly important to understand how these changes may affect different regions.
+(https://assets.ctfassets.net/cxgxgstp8r5d/4xsn9TLNNtmuTOTzNr2Txl/43dfdaed84074d4e4f481eefff0fbbff/Report__Climate_Change_and_the_Escalation_of_Global_Extreme_Heat__Heat_Action_Day_2025_.pdf) 
+
+Given these trends, we wanted to investigate how heatwave patterns differ across Canada and whether the most extreme heat conditions are becoming more severe than what would be expected based on historical patterns. To do so, we examined temperature patterns in three Canadian cities: Toronto, Vancouver, and Regina. We chose these cities to compare different regions in Canada, namely Central Canada, the West Coast, and a Prarie Province. 
+(https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html)
+They also experience different climate conditions, which allow us to compare how heatwaves behave across different regions.
+(https://vancouver.ca/news-calendar/our-city.aspx)(https://pgme.utoronto.ca/toronto-culture-climate)
+We defined heatwaves as at least three consecutive days in which both the daily minimum and maximum temperatures exceed specified thresholds.
+(https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html#annex-b)
+Based on this, our paper focuses on these three research questions:
+\begin{enumerate}
+  \item How do heatwave patterns differ among Toronto, Vancouver, and Regina?
+  \item How accurately can time series models forecast future minimum and maximum temperatures, which are used to identify heatwaves?
+  \item Are heatwaves becoming more extreme than expected compared to historical predictions? In particular, we focus on whether observed extremes exceed historical expectations (right-tailed comparison).
+\end{enumerate}
+  
 
 Motivation
 * Heatwaves are becoming a more significant climate concern in Canada
@@ -491,7 +507,7 @@ reg_heatwave_data_stn <- reg_dat_interp |>
     MIN_TEMPERATURE >= 16,
     MAX_TEMPERATURE >= 32
   )
-View(reg_heatwave_data_stn)
+
 # Convert dates to numeric values so consecutive dates differ by 1
 reg_dates_num_stn <- as.numeric(reg_heatwave_data_stn$DATE)
 
@@ -710,19 +726,21 @@ summary_monthly
 ```{r}
 #extra stats for us for reference for meeting tomorrow:
 # Summary: heatwave counts for selected years
-years_keep <- c(1970:2025)
+years_keep <- c(seq(1970, 2010, by = 10), 2020:2024)
 
 counts <- rbind(
-  reg_heatwave_yearly$heatwave_count[match(years_keep, reg_heatwave_yearly$year)]
+  heatwave_yearly$heatwave_count[match(years_keep, heatwave_yearly$year)],
+  reg_heatwave_yearly$heatwave_count[match(years_keep, reg_heatwave_yearly$year)],
+  van_heatwave_yearly$heatwave_count[match(years_keep, van_heatwave_yearly$year)]
 )
 colnames(counts) <- years_keep
 
 summary_yearly <- data.frame(
-  Series = "Regina Heatwaves",
+  Series = c("Toronto Heatwaves", "Regina Heatwaves", "Vancouver Heatwaves"),
   counts
 )
 
-View(summary_yearly)
+summary_yearly
 ```
 
 Leo Change
