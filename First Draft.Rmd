@@ -385,7 +385,7 @@ where $X_t$ is our VAR($p$) model.
 ```{=latex}
 \section{Model Selection}
 \subsection{Order}
-The order $p$ for our VAR model was initially selected using the BIC and then refined based on the residual diagnostics. For example, for the Vancouver VAR model, the AIC suggested an order of $p=5$. However, the asymptotic Portmanteau test indicated significant remaining  autocorrelation in the residuals $(p=0.002737)$. We therefore increased the order to $p=14$, at which point we failed to reject the null hypothesis of no residual autocorrelation $(p=0.6049)$. We therefore selected $p=14$ for our final model.
+The order $p$ for our VAR model was initially selected using the AIC and then refined based on the residual diagnostics. For example, for the Vancouver VAR model, the AIC suggested an order of $p=5$. However, the asymptotic Portmanteau test indicated significant remaining  autocorrelation in the residuals $(p=0.002737)$. We therefore increased the order to $p=14$, at which point we failed to reject the null hypothesis of no residual autocorrelation $(p=0.6049)$. We therefore selected $p=14$ for our final model.
 
 \subsection{Residual Distribution}
 The residual QQ plots for all three VAR models showed evidence of heavy-tailed residual distributions. We therefore chose to model the residuals using a multivariate Student-t distribution rather than a Normal distribution. The parameters of the Student-t distribution were estimated using the `fit_mvt()` function from the `fitHeavyTail` package in R.\\
@@ -473,13 +473,29 @@ ggplot(qq_data, aes(x = theoretical, y = observed,
 ```
 
 
+
 ```{=latex}
-\subsection{Model Validation}
-We used the period from 1970 to 1999 to fit our VAR models, while the remaining observations from 2000 to 2025 were held out for validation. For each city, we generated 1,000 simulated temperature paths over the validation period and identified heatwaves using the same temperature thresholds identified in our data preparation section. 
+% Note to self: add an example of a simulated trajectory here later
 
-We then compared the observed and simulated annual heatwave frequencies, looking at the total number of heatwaves per simulation. In particular, we compared the observed values with the corresponding simulated heatwave counts, including their 95% intervals and upper-tail probabilities.
+\section{Temperature Simulations}
+We used the period from 1970 to 1999 to fit our bivariate VAR models for each city, while the remaining observations from 2000 to 2025 were held out for validation against our simulation. For each city, we generated 1,000 simulated temperature paths over the validation period and identified heatwaves using the same temperature thresholds identified in our data preparation section.
 
-This is what we used to answer our third research question, wheather observed extremes exed historical obervations.
+Each simulation began with the final $p$ observed temperature pairs from the fitting period, where $p$ is the order of our selected VAR model. Subsequent minimum and maximum temperatures were simulated jointly using the VAR models. At each step, we drew a random bivariate innovation from the fitted residual distribution.
+
+For each simulated path, we identified heatwaves using the criteria discussed in the Data Preparation section. We then compared the observed and simulated annual heatwave frequencies, looking at the total number of heatwaves per simulation. In particular, we compared the observed values with the corresponding average simulated heatwave counts, including their 95\% intervals and upper-tail probabilities as the proportion of the simulations with a value at least as large as the observed value.
+
+This is what we used to answer our third research question: whether heatwaves are becoming more extreme than expected compared to historical predictions.
+
+\subsection{Hypothesis Testing}
+We test the following hypothesis:
+
+$$H_0: Heatwave counts from 2000-2025 are what we expect based on prediction from 1970-1999 data.$$
+$$H_1: Heatwave counts from 2000-2025 are more frequent than what we expect based on prediction from 1970-1999 data.$$
+
+
+
+
+\subsection{}
 ```
 
 ```{=latex}
@@ -1121,11 +1137,6 @@ pacf(tor_min_ts, lag.max=100)
 pacf(reg_min_ts, lag.max=100)
 pacf(van_min_ts, lag.max=100)
 par(mfrow=c(1,1))
-```
-```{r}
-# Attempting SARIMA modeling
-# tor_max_fit = auto.arima(tor_max_ts, seasonal=TRUE)
-# tor_max_fit
 ```
 
 ```{r}
@@ -1844,383 +1855,6 @@ legend(
 )
 ```
 
-
-```{r, fig.width=8, fig.height=4}
-par(mfrow=c(1,3))
-plot(heatwave_ts_monthly)
-plot(reg_heatwave_ts_monthly)
-plot(van_heatwave_ts_monthly)
-par(mfrow=c(1,1))
-```
-
-
-```{r monthly-acf-pacf, echo=FALSE, fig.width=6, fig.height=4, fig.align='center', fig.pos='H', fig.cap="ACF and PACF of the monthly extreme-weather frequency series up to 48 months of lag. Seasonal dependence may appear at lags corresponding to multiples of 12 months."}
-par(mfrow = c(2, 3))
-acf(
-  heatwave_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heatwaves - Toronto"
-)
-
-acf(
-  reg_heatwave_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heatwaves - Regina"
-)
-
-acf(
-  van_heatwave_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heatwaves - Vancouver"
-)
-
-pacf(
-  heatwave_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heatwaves - Toronto"
-)
-
-pacf(
-  reg_heatwave_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heatwaves - Regina"
-)
-
-pacf(
-  van_heatwave_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heatwaves - Vancouver"
-)
-par(mfrow = c(1, 1))
-```
-
-
-
-Code below hasnt been updated for new cities/ removal of snow and rain:
-```{r}
-# Correlation matrix
-data_combined <- cbind(
-  Heatwave = heatwave_ts_monthly,
-  Rain = rain_ts_monthly,
-  Snow = snow_ts_monthly
-)
-
-corr <- round(cor(data_combined), 3)
-
-corr_df <- data.frame(
-  Series = rownames(corr),
-  corr,
-  row.names = NULL
-)
-
-
-# Create the two tables
-table1 <- knitr::kable(
-  summary_monthly,
-  format = "latex",
-  booktabs = TRUE,
-  digits = 3
-) |>
-  kableExtra::add_header_above(
-    c("Summary statistics" = 6),
-    bold = TRUE
-  )
-
-
-table2 <- knitr::kable(
-  corr_df,
-  format = "latex",
-  booktabs = TRUE,
-  digits = 3
-) |>
-  kableExtra::add_header_above(
-    c("Cross-series correlations" = 4),
-    bold = TRUE
-  )
-
-
-# Display side by side
-cat("\\begin{table}[!ht]\n")
-cat("\\centering\n")
-cat("\\caption{Summary statistics and cross-series correlations.}\n")
-
-cat("\\begin{minipage}[t]{0.44\\textwidth}\n")
-cat("\\centering\n")
-cat(table1)
-cat("\n\\end{minipage}\n")
-
-cat("\\hspace{0.06\\textwidth}\n")
-
-cat("\\begin{minipage}[t]{0.44\\textwidth}\n")
-cat("\\centering\n")
-cat(table2)
-cat("\n\\end{minipage}\n")
-
-cat("\\end{table}\n")
-```
-
-```{r yearly-acf-pacf, include=FALSE, fig.width=6, fig.height=4, fig.align='center', fig.cap="ACF and PACF of the annual extreme-weather frequency series. These plots show the dependence of each series on its previous observations at different lags."}
-par(mfrow = c(2, 3))
-
-acf(
-  heatwave_ts_yearly,
-  main = "ACF: Heatwaves"
-)
-
-
-acf(
-  rain_ts_yearly,
-  main = "ACF: Heavy Rain"
-)
-
-acf(
-  snow_ts_yearly,
-  main = "ACF: Heavy Snow"
-)
-
-pacf(
-  heatwave_ts_yearly,
-  main = "PACF: Heatwaves"
-)
-
-pacf(
-  rain_ts_yearly,
-  main = "PACF: Heavy Rain"
-)
-
-pacf(
-  snow_ts_yearly,
-  main = "PACF: Heavy Snow"
-)
-
-par(mfrow = c(1, 1))
-```
-
-
-```{r monthly-acf-pacf, echo=FALSE, fig.width=6, fig.height=4, fig.align='center', fig.pos='H', fig.cap="ACF and PACF of the monthly extreme-weather frequency series up to 48 months of lag. Seasonal dependence may appear at lags corresponding to multiples of 12 months."}
-par(mfrow = c(2, 3))
-acf(
-  heatwave_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heatwaves"
-)
-
-acf(
-  rain_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heavy Rain"
-)
-
-acf(
-  snow_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heavy Snow"
-)
-
-pacf(
-  heatwave_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heatwaves"
-)
-
-pacf(
-  rain_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heavy Rain"
-)
-
-pacf(
-  snow_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heavy Snow"
-)
-par(mfrow = c(1, 1))
-```
-
-```{r heatwave-decomposition, include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heatwave frequency into observed, trend, seasonal, and random components."}
-heatwave_decomp <- decompose(
-  heatwave_ts_monthly,
-  type = "additive"
-)
-
-plot(heatwave_decomp)
-```
-
-```{r include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heavy rainfall frequency into observed, trend, seasonal, and random components."}
-rain_decomp <- decompose(
-  rain_ts_monthly,
-  type = "additive"
-)
-
-plot(rain_decomp)
-```
-
-```{r include=FALSE, fig.width=4, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Additive decomposition of monthly heavy snowfall frequency into observed, trend, seasonal, and random components."}
-snow_decomp <- decompose(
-  snow_ts_monthly,
-  type = "additive"
-)
-plot(snow_decomp)
-```
-
-
-```{r trend-plots, echo=FALSE, fig.width=7, fig.height=2.7, fig.align='center', fig.pos='H', fig.cap="Trend components from the additive decomposition of monthly heatwave, heavy rainfall, and heavy snowfall frequencies in Toronto from 1970--2025."}
-par(mfrow = c(1, 3))
-
-plot(
-  heatwave_decomp$trend,
-  type = "l",
-  lwd = 2,
-  xlab = "Year",
-  ylab = "Trend",
-  main = "Heatwave Trend"
-)
-
-plot(
-  rain_decomp$trend,
-  type = "l",
-  lwd = 2,
-  xlab = "Year",
-  ylab = "Trend",
-  main = "Heavy Rain Trend"
-)
-
-plot(
-  snow_decomp$trend,
-  type = "l",
-  lwd = 2,
-  xlab = "Year",
-  ylab = "Trend",
-  main = "Heavy Snow Trend"
-)
-
-par(mfrow = c(1, 1))
-```
-
-
-```{r monthly-ts, echo=FALSE, fig.width=6, fig.height=6, fig.align='center', fig.pos='H', fig.cap="Monthly frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1990--2025."}
-par(mfrow = c(3, 1))
-
-plot(
-  window(heatwave_ts_monthly, start = c(1990, 1)),
-  type = "l",
-  main = "Monthly Heatwave Frequency",
-  xlab = "Year",
-  ylab = "Heatwaves"
-)
-
-plot(
-  window(rain_ts_monthly, start = c(1990, 1)),
-  type = "l",
-  main = "Monthly Heavy Rainfall Days",
-  xlab = "Year",
-  ylab = "Days"
-)
-
-plot(
-  window(snow_ts_monthly, start = c(1990, 1)),
-  type = "l",
-  main = "Monthly Heavy Snowfall Days",
-  xlab = "Year",
-  ylab = "Days"
-)
-
-par(mfrow = c(1, 1))
-```
-
-```{r yearly-ts, include=FALSE, fig.width=5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Annual frequencies of heatwaves, heavy rainfall days, and heavy snowfall days in Toronto from 1970--2025."}
-par(mfrow = c(1, 3))
-
-# Heatwaves
-plot(
-  heatwave_ts_yearly,
-  type = "o",
-  pch = 20,
-  xlab = "Year",
-  ylab = "Number of Heatwaves",
-  main = "Annual Heatwave Frequency"
-)
-
-
-# Heavy rainfall
-plot(
-  rain_ts_yearly,
-  type = "o",
-  pch = 20,
-  xlab = "Year",
-  ylab = "Heavy Rainfall Days",
-  main = "Annual Heavy Rainfall Days"
-)
-
-
-
-# Heavy snowfall
-plot(
-  snow_ts_yearly,
-  type = "o",
-  pch = 20,
-  xlab = "Year",
-  ylab = "Heavy Snowfall Days",
-  main = "Annual Heavy Snowfall Days"
-)
-
-# Reset plotting layout
-par(mfrow = c(1, 1))
-```
-
-
-```{r seasonality-plots, echo=FALSE, fig.width=5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Seasonal effects for monthly heavy rainfall, heatwaves, and heavy snowfall. Positive values indicate months with frequencies above the underlying trend, while negative values indicate frequencies below the trend."}
-      
-rain_seasonality <- rain_decomp$seasonal[1:12]
-heatwave_seasonality <- heatwave_decomp$seasonal[1:12]
-snow_seasonality <- snow_decomp$seasonal[1:12]
-
-par(
-  mfrow = c(1, 3),
-  mar = c(5, 4, 3, 1)
-)
-
-# Seasonal effect is how much a particular month tends to be above or below the underlying trend
-plot(
-  1:12,
-  rain_seasonality,
-  type = "o",
-  xaxt = "n",
-  xlab = "Month",
-  ylab = "Seasonal Effect",
-  main = "Heavy Rain"
-)
-
-axis(
-  1,
-  at = 1:12,
-  labels = month.abb
-)
-
-plot(
-  1:12,
-  heatwave_seasonality,
-  type = "o",
-  xaxt = "n",
-  xlab = "Month",
-  ylab = "Seasonal Effect",
-  main = "Heatwaves Frequency"
-)
-axis(1, at = 1:12, labels = month.abb)
-
-plot(
-  1:12,
-  snow_seasonality,
-  type = "o",
-  xaxt = "n",
-  xlab = "Month",
-  ylab = "Seasonal Effect",
-  main = "Heavy Snowfall"
-)
-axis(1, at = 1:12, labels = month.abb)
-par(mfrow = c(1, 1))
-```
-
 ```{=latex}
 \newpage
 \section{References}
@@ -2897,10 +2531,6 @@ pacf(tor_min_ts, lag.max=100)
 pacf(reg_min_ts, lag.max=100)
 pacf(van_min_ts, lag.max=100)
 par(mfrow=c(1,1))
-
-# Attempting SARIMA modeling
-# tor_max_fit = auto.arima(tor_max_ts, seasonal=TRUE)
-# tor_max_fit
 
 tor_max_decomp = decompose(tor_max_ts)
 reg_max_decomp = decompose(reg_max_ts)
