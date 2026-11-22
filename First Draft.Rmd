@@ -1503,12 +1503,14 @@ diagnose_city_var(van_model)
 
 # Helper Functions
 count_heatwaves <- function(
-    sim, dates, min_cut, max_cut, history = NULL
+    sim, dates, min_cut, max_cut, history = NULL, min_days = 3
 ) {
 
-  # Include the last two observed days if provided
-  if (!is.null(history)) {
-    sim <- rbind(tail(history, 2), sim)
+  # Include enough history to detect heatwaves crossing the training boundary
+  n_history <- 0
+  if (!is.null(history) && min_days > 1) {
+    n_history <- min(nrow(history), min_days - 1)
+    sim <- rbind(tail(history, n_history), sim)
   }
 
   n_history <- nrow(sim) - length(dates)
@@ -1518,9 +1520,9 @@ count_heatwaves <- function(
 
   runs <- rle(hot)
 
-  # End positions of runs lasting at least 3 days
+  # End positions of runs lasting at least min_days days
   ends <- cumsum(runs$lengths)[
-    runs$values & runs$lengths >= 3
+    runs$values & runs$lengths >= min_days
   ]
 
   # Convert to simulated-day indices
@@ -1559,6 +1561,7 @@ simulate_city_var <- function(
     M = 1000,
     min_cut,
     max_cut,
+    min_days = 3,
     innovation = c(
       "selected", "student_t", "gaussian", "bootstrap"
     ),
@@ -1665,7 +1668,8 @@ simulate_city_var <- function(
       dates,
       min_cut,
       max_cut,
-      history = Ystart
+      history = Y,
+      min_days = min_days
     )
 
     if (m == 1) {
@@ -1686,7 +1690,8 @@ simulate_city_var <- function(
     counts = counts,
     example_path = example_path,
     future_dates = dates,
-    innovation = innovation
+    innovation = innovation,
+    min_days = min_days
   )
 }
 
@@ -1746,8 +1751,10 @@ evaluate_city_var <- function(
     test_min,
     test_max,
     min_cut,
-    max_cut
+    max_cut,
+    min_days = simulation$min_days
 ) {
+  stopifnot(min_days == simulation$min_days)
 
   observed <- cbind(
     min = as.numeric(test_min),
@@ -1763,7 +1770,8 @@ evaluate_city_var <- function(
     dates = simulation$future_dates,
     min_cut = min_cut,
     max_cut = max_cut,
-    history = tail(model$fit$y, 2)
+    min_days = min_days,
+    history = model$fit$y
   )
 
   comparison <- simulation$summary
@@ -1843,6 +1851,54 @@ van_eval <- evaluate_city_var(
 
 van_eval$comparison
 van_eval$metrics
+
+
+# Regina Monthly Residual Diagnostics
+res <- reg_model$residuals
+reg_dates <- remove_leap_day(reg_dat_interp)$DATE
+
+# Keep training dates (1970–1999)
+reg_dates <- reg_dates[
+  reg_dates >= as.Date("1970-01-01") &
+  reg_dates <= as.Date("1999-12-31")
+]
+
+# Verify dates match the training series
+stopifnot(length(reg_dates) == length(reg_train_min))
+
+# Align dates with residuals (first p observations are lost)
+dates_res <- tail(reg_dates, nrow(res))
+stopifnot(length(dates_res) == nrow(res))
+
+# Extract month
+month <- as.integer(format(dates_res, "%m"))
+
+# Estimate monthly covariance matrices
+monthly_cov <- lapply(1:12, function(m) {
+  cov(res[month == m, , drop = FALSE])
+})
+
+# January covariance matrix
+monthly_cov[[1]]
+
+# Monthly standard deviations
+monthly_sd <- t(sapply(monthly_cov, function(S) {
+  sqrt(diag(S))
+}))
+
+# Plot
+matplot(
+  1:12, monthly_sd,
+  type = "b", pch = 1:2, lty = 1,
+  xlab = "Month",
+  ylab = "Residual standard deviation"
+)
+
+legend(
+  "topright",
+  legend = c("Minimum", "Maximum"),
+  col = 1:2, pch = 1:2, lty = 1
+)
 
 
 
