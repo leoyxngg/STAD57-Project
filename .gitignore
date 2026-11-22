@@ -4,3 +4,7 @@
 *.tex
 First-Draft.rmd
 First-Draft.log
+First-Draft_cache/latex/__packages
+First-Draft_cache/latex/load-code_4c379578173350e89cbc7bde266abebd.RData
+First-Draft_cache/latex/load-code_4c379578173350e89cbc7bde266abebd.rdb
+First-Draft_cache/latex/load-code_4c379578173350e89cbc7bde266abebd.rdx

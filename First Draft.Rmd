@@ -7,10 +7,12 @@ output:
     toc: no
     latex_engine: xelatex
     keep_tex: true
+    highlight: null
 geometry: "left=2cm,right=2cm,top=1cm,bottom=0.7cm"
 header-includes:
   - \usepackage{multicol}
   - \usepackage{xcolor}
+  - \usepackage{enumitem}
   - \definecolor{azul}{rgb}{0.0, 0.53, 0.74}
   - \newcommand{\celda}[1]{\begin{minipage}{2.5cm}\vspace{5mm}#1\vspace{5mm}\end{minipage}}
   - \usepackage{lipsum}
@@ -97,14 +99,14 @@ Moreover, the three cities selected for this project vary in their climate condi
 
 Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected six weather stations for three Canadian cities, Toronto, Regina, and Vancouver. \\
 Stations covering period January 1, 1970 -- June 13, 2013: 
-\begin{itemize}
+\begin{itemize}[noitemsep, topsep=0pt]
 \item TORONTO LESTER B. PEARSON INT'L A 
 \item REGINA INT'L A 
 \item VANCOUVER INT'L A
 \end{itemize}
 
 Stations covering period June 14, 2013 -- December 31, 2025: 
-\begin{itemize}
+\begin{itemize}[noitemsep, topsep=0pt]
 \item TORONTO LESTER B. PEARSON INTL A 
 \item REGINA RCS
 \item VANCOUVER INTL A
@@ -222,12 +224,12 @@ knitr::kable(
 
 ```{=latex}
 \subsection{Trends and Seasonality}
-The top row of Figure~\ref{fig:ts-plots} shows daily maximum (blue) and minimum (taupe) temperature over the last ten years. All three cities show a repeating annual seasonality, with temperatures being highest in the summer months, and lowest during the winter.
+The top row of Figure~\ref{fig:ts-plots} shows daily maximum (taupe) and minimum (blue) temperature over the last ten years. All three cities show a repeating annual seasonality, with temperatures being highest in the summer months, and lowest during the winter.
 The middle row shows the number of heatwaves per year since 1970. Here, Toronto's and Vancouver's heatwaves have increased since then. Regina has had less heatwaves after 2000 than before. The dotted line at 2000 marks the split between the training period (1970-1999) and the validation period (2000-2025).
 The bottom row shows the linear trend in each city for both time series, which shows that the temperatures for all cities are slowly increasing.
 
 ```
-```{r ts-plots, echo=FALSE, fig.width=7, fig.height=3.5, fig.align='center', fig.pos='H', fig.cap="Top: daily maximum (taupe) and minimum (blue) temperatures, 2016-2025. Middle: heatwaves per year, 1970-2025. Bottom: linear trends in daily maximum and minimum temperatures, 1970-2025."}
+```{r ts-plots, echo=FALSE, fig.width=7, fig.height=4.5, fig.align='center', fig.pos='H', fig.cap="Top: daily maximum (taupe) and minimum (blue) temperatures, 2016-2025. Middle: heatwaves per year, 1970-2025. Bottom: linear trends in daily maximum and minimum temperatures, 1970-2025."}
 op <- par(mfrow = c(3, 3), mar = c(3, 3.2, 2, 0.6),
           mgp = c(1.8, 0.6, 0), cex = 0.7)
 
@@ -403,18 +405,31 @@ fc_order <- rbind(
 ```
 
 ```{r order-tables, echo=FALSE, results='asis'}
-make_order_tab <- function(df, caption) {
-  knitr::kable(
+make_order_tab <- function(df) {
+  tab <- knitr::kable(
     df, format = "latex", digits = c(0, 0, 4),
     booktabs = TRUE, row.names = FALSE,
-    col.names = c("Model", "Order p", "Portmanteau p-value"),
-    caption = caption
-  ) |>
-    kableExtra::kable_styling(font_size = 7)
+    col.names = c("Model", "Order p", "Portmanteau p-value")
+  )
+  # remove any float wrapper so it can sit inside a minipage
+  tab <- gsub("\\\\begin\\{table\\}(\\[[^]]*\\])?|\\\\end\\{table\\}", "",
+              as.character(tab))
+  paste0("{\\fontsize{7}{9}\\selectfont\n", tab, "\n}")
 }
 
-cat(make_order_tab(sim_order, "Simulation Order"), "\n\n")
-cat(make_order_tab(fc_order, "Forecasting Order"), "\n")
+cat("\\begin{center}\n")
+
+cat("\\begin{minipage}[t]{0.48\\textwidth}\n\\centering\n")
+cat("\\captionof{table}{Simulation Order}\n")
+cat(make_order_tab(sim_order), "\n")
+cat("\\end{minipage}\\hfill\n")
+
+cat("\\begin{minipage}[t]{0.48\\textwidth}\n\\centering\n")
+cat("\\captionof{table}{Forecasting Order}\n")
+cat(make_order_tab(fc_order), "\n")
+cat("\\end{minipage}\n")
+
+cat("\\end{center}\n")
 ```
 
 ```{=latex}
@@ -423,7 +438,7 @@ The residual QQ plots for all three VAR models showed evidence of heavy-tailed r
 
 ```
 
-```{r residual-qq, echo=FALSE, fig.width=7, fig.height=3.2, fig.align='center', fig.pos='H', fig.cap="Multivariate QQ plots of VAR residuals for Toronto, Regina and Vancouver for Gaussian and Student-$t$ distributions."}
+```{r residual-qq, echo=FALSE, fig.width=7, fig.height=2.2, fig.align='center', fig.pos='H', fig.cap="Multivariate QQ plots of VAR residuals for Toronto, Regina and Vancouver for Gaussian and Student-$t$ distributions."}
 models <- list(
   Toronto = tor_model,
   Regina = reg_model,
@@ -505,7 +520,7 @@ ggplot(qq_data, aes(x = theoretical, y = observed,
 \subsection{Research Questions}
 Now, coming back to our research questions; our first research question, on how heatwave patterns differ among Toronto, Vancouver, and Regina, was answered using the heatwave counts and summary statistics in the Data Exploration section. 
 The second research question, on forecasting minimum and maximum temperatures, we used the model outlined above with a training period of 1970 to 2019 and a validation period of 2020 to 2025. We compared the forecasts to the observed temperatures using RMSE, MAE, and the percentage of observations that fell inside the 95\% prediction intervals.
-Our third research question used the same model, but fit on a reference period of 1970 to 1999 and validated on 2000 to 2025. We simulated temperatures over the validation period and compared the simulated heatwave counts to the observed counts. The details are outlined in Section~\ref{sec:sim} below.
+Our third research question used the same model, but fit on a reference period of 1970 to 1999 and validated on 2000 to 2025. We simulated temperatures over the validation period and compared the simulated heatwave counts to the observed counts. The details are outlined in Section 7 below.
 ```
 
 
@@ -518,7 +533,7 @@ Each simulation began with the final $p$ observed temperature pairs from the fit
 Figure \ref{fig:simulation-example} shows the final observed year used for fitting and the first year of one simulated Toronto trajectory. The vertical line marks the transition from observations to simulation.
 ```
 
-```{r simulation-example, echo=FALSE, fig.width=7, fig.height=3.6, fig.align='center', fig.pos='H', fig.cap="Toronto: observed temperatures in 1999 followed by the first simulated year (2000), with February 29 omitted. Horizontal dotted lines mark the minimum (20 degrees C) and maximum (31 degrees C) thresholds."}
+```{r simulation-example, echo=FALSE, fig.width=7, fig.height=2.7, fig.align='center', fig.pos='H', fig.cap="Toronto: observed temperatures in 1999 followed by the first simulated year (2000), with February 29 omitted. Horizontal dotted lines mark the minimum (20 degrees C) and maximum (31 degrees C) thresholds."}
 # Match the final observed training year to the no-leap simulation calendar.
 example_history_dates <- tail(
   remove_leap_day(tor_dat_interp)$DATE[
@@ -554,7 +569,7 @@ ggplot(example_long, aes(date, value)) +
             aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
             inherit.aes = FALSE, fill = "#D69B99", alpha = 0.25) +
   geom_hline(yintercept = c(20, 31), linetype = "dotted", color = "grey45") +
-  geom_vline(xintercept = as.numeric(as.Date("2000-01-01")),
+  geom_vline(xintercept = as.Date("2000-01-01"),
              linetype = "longdash", color = "grey35") +
   annotate("text", x = as.Date("2000-07-01"), y = Inf,
            label = paste("Simulated heatwaves:", nrow(example_episodes)),
@@ -585,32 +600,13 @@ So, this suggests that there is not one concrete pattern for all three cities fo
 \subsection{Temperature Forecasting Evaluation}
 For our forecasting, we decided to remove the last 5 years of our dataset from 2020-2025. As our data uses a daily frequency, this removes 1825 observations. In a similar fashion to Section (THE SECTION NUMBER FOR MODEL SELECTION), we refit our model using stepwise selection by observing the p-values of the Portmanteau Test on our remaining historical data ranging from 1970-2019. We then forecasted the next 1825 observations with 95% prediction intervals. The diagnostics we used to measure the accuracy of our model are the RMSE and the number of test data points that lie within the prediction interval, which are provided in Figure (FIGURE WITH ALL THE RMSE PLOTS) Table (INSERT TABLE NUMBER WITH OBS IN PI).
 
-Our model struggled to predict the minimum and maximum temperatures for Vancouver, due to the test data containing numerous outliers of extreme low and high temperatures in the winter and summer months. For the minimum temperatures in Vancouver, the prediction interval only contained 93.8% of the points in our validation set. A likely cause of this issue in our model stems from the low temperature variance in Vancouver, due to it being a more coastal region. This makes it much harder to capture the frequency of extreme temperatures. Had we included an additional time series modelling precipitation or humidity, it may have been possible to explain the lower accuracy of our temperature model by investigating for any correlations.
+Our model struggled to predict the minimum and maximum temperatures for Vancouver, due to the test data containing numerous outliers of extreme low and high temperatures in the winter and summer months. For the minimum temperatures in Vancouver, the prediction interval only contained 93.7% of the points in our validation set. A likely cause of this issue in our model stems from the low temperature variance in Vancouver, due to it being a more coastal region. This makes it much harder to capture the frequency of extreme temperatures. Had we included an additional time series modelling precipitation or humidity, it may have been possible to explain the lower accuracy of our temperature model by investigating for any correlations.
 
 The model performed better when forecasting the temperatures for Toronto and Regina. The actual minimum temperatures for Regina contained several outliers as well, but high variance in our model luckily allowed the prediction interval to capture more of these outliers. However, that same high variability meant that predictions for Regina temperatures had the highest RMSE per nth step ahead prediction. This makes it difficult to use maximum temperatures to forecast heatwaves, as they are much less predictable.
 
 \subsection{Comparison of Observed Extremes to Historical Heatwave Expectations}
-Figure \ref{fig:heatwave-comparison} compares annual observed heatwave counts with the simulated average annual heatwave counts.
 ```
 
-```{r heatwave-comparison, echo=FALSE, fig.width=7, fig.height=5.2, fig.align='center', fig.pos='H', fig.cap="Observed annual heatwave episodes and simulated means for 2000--2025, by city. Shading shows pointwise approximate 95 percent prediction intervals for heatwave counts in each individual years from 1,000 trajectories fitted using 1970--1999 temperatures."}
-simulation_evaluations <- list(Toronto = tor_eval, Regina = reg_eval, Vancouver = van_eval)
-annual_comparison <- dplyr::bind_rows(lapply(names(simulation_evaluations), function(city) {
-  dplyr::mutate(simulation_evaluations[[city]]$comparison, city = city)
-}))
-annual_comparison$city <- factor(annual_comparison$city, levels = names(simulation_evaluations))
-ggplot(annual_comparison, aes(x = year)) +
-  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#77A6B6", alpha = 0.3) +
-  geom_line(aes(y = mean, color = "Simulated mean", linetype = "Simulated mean")) +
-  geom_line(aes(y = observed, color = "Observed", linetype = "Observed")) +
-  geom_point(aes(y = observed), size = 0.9) +
-  facet_wrap(~city, ncol = 1) +
-  scale_color_manual(values = c(Observed = "#333333", "Simulated mean" = "#32738A")) +
-  scale_linetype_manual(values = c(Observed = "solid", "Simulated mean" = "dashed")) +
-  scale_y_continuous(limits = c(0, NA), breaks = scales::breaks_pretty(n = 4)) +
-  labs(x = "Year", y = "Heatwave episodes", color = NULL, linetype = NULL) +
-  theme_minimal(base_size = 8) + theme(legend.position = "bottom")
-```
 
 ```{=latex}
 We test the following hypothesis:
@@ -623,6 +619,11 @@ We estimated one-sided simulation-based p-values as the proportion of simulated 
 ```
 
 ```{r heatwave-totals, echo=FALSE, results='asis'}
+simulation_evaluations <- list(Toronto = tor_eval, Regina = reg_eval, Vancouver = van_eval)
+annual_comparison <- dplyr::bind_rows(lapply(names(simulation_evaluations), function(city) {
+  dplyr::mutate(simulation_evaluations[[city]]$comparison, city = city)
+}))
+annual_comparison$city <- factor(annual_comparison$city, levels = names(simulation_evaluations))
 heatwave_total_table <- do.call(rbind, lapply(names(simulation_evaluations), function(city) {
   m <- simulation_evaluations[[city]]$metrics
   data.frame(City = city, Observed = m$observed_total,
@@ -641,6 +642,7 @@ We can see that the p-values for each city on Table \ref{tab:heatwave-totals}, a
 However, we see that there's currently a severe overestimate of the average heatwave count compared to the observed heatwave counts in Regina. This will be discussed more in the challenges subsection in conclusions.
 
 \section{Conclusion}
+Overall, heatwave pattern differed across the three cities, with Toronto experiencing the most heatwaves. Our VAR models were also able to forcast temperatures with good accuracies across all three cities, performing best in Toronto and Regina. Lastly, we found no statitical evidence that the observed number of heatwaves from 2000 to 2025 exeded historical expectations in all three cities.
 \subsection{Limitations}
 Since we require regularly spaced intervals, we had to remove Feburary 29 from all leap years from our datasets. The removal of Feburary 29 should not affect the outcome too much as heatwaves are more present during the summer season from June to August, but it may still cause some very small discrepancies which we do not quantify.
 
@@ -650,7 +652,7 @@ One of our challenges is that although the minimum and maximum temperature serie
 Another issue to note is that in our simulation results for Regina data, our simulations produced an average of 42 heatwaves total from 2000-2025, meanwhile the observed count from that period was only 3. We investigated this discprepancy further and noticed that this issue might stem from the fact that the Regina's VAR model residual have seasonal variances which differ by months. Figure \ref{fig:regina-monthly-residuals} shows that the standard deviations of Regina's fitted residuals vary across months, with greater variability in winter than in summer. Using one innovation distribution throughout the year may therefore misrepresent summer variability and contribute to the heatwave-count discrepancy.
 ```
 
-```{r regina-monthly-residuals, echo=FALSE, fig.width=6, fig.height=3.2, fig.align='center', fig.pos='H', fig.cap="Monthly standard deviations of Regina VAR residuals from the 1970--1999 fitting period."}
+```{r regina-monthly-residuals, echo=FALSE, fig.width=6, fig.height=2.4, fig.align='center', fig.pos='H', fig.cap="Monthly standard deviations of Regina VAR residuals from the 1970--1999 fitting period."}
 regina_residual_sd <- data.frame(
   Month = rep(seq_len(12), 2),
   Temperature = rep(c("Minimum", "Maximum"), each = 12),
@@ -717,11 +719,8 @@ World Health Organization. (2026, July 31). \textit{Heat and health}. \url{https
 Grammarly was used to check the spelling and sentence structure of the written part of our assignment. 
 Claude was used to combine code from different sections in file into one file, as well as to create the knitr and some of the ggplot plots.
 ```
-```{=latex}
-\newpage
-\section{Code}
-```
-```{r appendix-code, eval=FALSE}
+
+```{r appendix-code, include=FALSE, eval=FALSE}
 # Libraries used
 #install.packages("tidyverse")
 library(tidyverse)
@@ -2061,8 +2060,6 @@ legend(
   legend = c("Minimum", "Maximum"),
   col = 1:2, pch = 1:2, lty = 1
 )
-# 
-# 
 # # Prediction Training: 1970–2019
 # tor_pred_train_min <- window(tor_min_ts, end = c(2019, 365))
 # tor_pred_train_max <- window(tor_max_ts, end = c(2019, 365))
@@ -2095,9 +2092,10 @@ legend(
 # diagnose_city_var(reg_pred_model)
 # diagnose_city_var(van_pred_model)
 # 
-# 
+# ```
+# ```{r}
 # # Number of steps to predict ahead
-# n=365*5
+# n=365*6
 # 
 # # Forecast n observations of min and max temperatures for a specific city
 # city_predict <- function(model,n){
@@ -2129,7 +2127,7 @@ legend(
 # 
 # # Helper function for plotting forecasts
 # year_to_index <- function(k){
-#   which(seq(1970,2025,1/365) %in% k)
+#   which(seq(1970,2026,1/365) %in% k)
 # }
 # 
 # 
@@ -2153,10 +2151,10 @@ legend(
 #     ylab = "Temperature (°C)"
 #   )
 #   # legend(
-#   # "topleft", 
-#   # legend = c("Predicted Temperature (°C)", "95% CI"), 
-#   # col = c("blue", "steelblue"), 
-#   # lty = c(2, 2), 
+#   # "topleft",
+#   # legend = c("Predicted Temperature (°C)", "95% CI"),
+#   # col = c("blue", "steelblue"),
+#   # lty = c(2, 2),
 #   # lwd = 2,
 #   # cex = 0.8
 #   # )
@@ -2169,8 +2167,8 @@ legend(
 # plot_city_pred(tor_pred,"Toronto","max",n)
 # plot_city_pred(reg_pred,"Regina","min",n)
 # plot_city_pred(reg_pred,"Regina","max",n)
-# plot_city_pred(reg_pred,"Vancouver","min",n)
-# plot_city_pred(reg_pred,"Vancouver","max",n)
+# plot_city_pred(van_pred,"Vancouver","min",n)
+# plot_city_pred(van_pred,"Vancouver","max",n)
 # 
 # 
 # plot_city_pred_compare <- function(pred,city_ts,city,type){
@@ -2191,17 +2189,17 @@ legend(
 #     polygon(
 #       x = c(time(pred$min_ts), rev(time(pred$min_ts))),
 #       y = c(pred$min_lower, rev(pred$min_upper)),
-#       col = adjustcolor("lightblue", alpha.f = 0.25),
+#       col = adjustcolor("lightblue", alpha.f = 0.5),
 #       border = NA
 #     )
 #     lines(pred$min_ts,col="steelblue",lty=2)
 #     lines(x_actual)
 # 
 #     # legend(
-#     # "topright", 
-#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"), 
-#     # col = c("black", "steelblue"), 
-#     # lty = c(1, 2), 
+#     # "topright",
+#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"),
+#     # col = c("black", "steelblue"),
+#     # lty = c(1, 2),
 #     # lwd = 2,
 #     # cex = 0.8
 #     # )
@@ -2219,17 +2217,17 @@ legend(
 #     polygon(
 #       x = c(time(pred$max_ts), rev(time(pred$max_ts))),
 #       y = c(pred$max_lower, rev(pred$max_upper)),
-#       col = adjustcolor("lightblue", alpha.f = 0.25),
+#       col = adjustcolor("lightblue", alpha.f = 0.5),
 #       border = NA
 #     )
 #     lines(pred$max_ts,col="steelblue",lty=2)
 #     lines(x_actual)
 # 
 #     # legend(
-#     # "topright", 
-#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"), 
-#     # col = c("black", "steelblue"), 
-#     # lty = c(1, 2), 
+#     # "topright",
+#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"),
+#     # col = c("black", "steelblue"),
+#     # lty = c(1, 2),
 #     # lwd = 2,
 #     # cex = 0.8
 #     # )
@@ -2261,7 +2259,7 @@ legend(
 #   # MAPE = cbind(paste0(as.character(MAPE_min),"%"), paste0(as.character(MAPE_max),"%"))
 # 
 #   obs_in_PI_min <- sum((city_min_ts_w > pred$min_lower & city_min_ts_w < pred$min_upper))
-#   obs_in_PI_max <- sum((city_max_ts_w > pred$max_lower & city_min_ts_w < pred$max_upper))
+#   obs_in_PI_max <- sum((city_max_ts_w > pred$max_lower & city_max_ts_w < pred$max_upper))
 #   obs_in_PI <- cbind(obs_in_PI_min, obs_in_PI_max)*100/length(pred$min_ts)
 # 
 #   list(
@@ -2355,7 +2353,7 @@ legend(
 #      main = "Vancouver Max Temp. Pred. RMSE",
 #      xlab = "Number of steps ahead",
 #      ylab = "RMSE")
-# 
+
 # 
 # # Monthly Heatwave Plots and ACF/PACF
 # # (fig.width=8, fig.height=4 in the Rmd)
