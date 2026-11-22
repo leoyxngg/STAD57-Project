@@ -498,6 +498,11 @@ highest five-year averages occurring between 1970 and
 So, this suggests that there is not one concrete pattern for all three cities for heatwaves, rather that extreme heat exents vary in different regions.
 
 \subsection{Temperature Forcasting Evaluation}
+For our forecasting, we decided to remove the last 5 years of our dataset from 2020-2025. As our data uses a daily frequency, this removes 1825 observations. In a similar fashion to Section (THE SECTION NUMBER FOR MODEL SELECTION), we refit our model using stepwise selection by observing the p-values of the Portmanteau Test on our remaining historical data ranging from 1970-2019. We then forecasted the next 1825 observations with 95% prediction intervals. The diagnostics we used to measure the accuracy of our model are the RMSE and the number of test data points that lie within the prediction interval, which are provided in Figure (FIGURE WITH ALL THE RMSE PLOTS) Table (INSERT TABLE NUMBER WITH OBS IN PI).
+
+Our model struggled to predict the minimum and maximum temperatures for Vancouver, due to the test data containing numerous outliers of extreme low and high temperatures in the winter and summer months. For the minimum temperatures in Vancouver, the prediction interval only contained 93.8% of the points in our validation set. A likely cause of this issue in our model stems from the low temperature variance in Vancouver, due to it being a more coastal region. This makes it much harder to capture the frequency of extreme temperatures. Had we included an additional time series modelling precipitation or humidity, it may have been possible to explain the lower accuracy of our temperature model by investigating for any correlations.
+
+The model performed better when forecasting the temperatures for Toronto and Regina. The actual minimum temperatures for Regina contained several outliers as well, but high variance in our model luckily allowed the prediction interval to capture more of these outliers. However, that same high variability meant that predictions for Regina temperatures had the highest RMSE per nth step ahead prediction. This makes it difficult to use maximum temperatures to forecast heatwaves, as they are much less predictable.
 
 \subsection{Comparison of Observed Extremes to Historical Heatwave Expectations}
 
@@ -1930,7 +1935,7 @@ diagnose_city_var(van_pred_model)
 
 ```{r}
 # Number of steps to predict ahead
-n=365
+n=365*5
 
 # Forecast n observations of min and max temperatures for a specific city
 city_predict <- function(model,n){
@@ -2128,6 +2133,71 @@ colnames(pred_eval) <- c("Toronto Min",
                          )
 rownames(pred_eval) <- c("RMSE","MAE","Obs. in PI (%)")
 pred_eval
+```
+
+```{r}
+RMSE_steps <- function(pred,city_ts,type){
+  if(type != "min" && type != "max"){
+    warning("Invalid temperature parameter, must be \"min\" or \"max\"")
+    stop()
+  }
+  
+  sq_errors <- c()
+  city_ts_w <- window(city_ts, start=start(pred$min_ts),end=end(pred$min_ts))
+  for(i in seq(1:length(pred$min_ts))){
+    if(type=="min"){
+      sq_errors <- append(sq_errors,((city_ts_w[i]-pred$min_ts[i])^2))
+    }
+    if(type=="max"){
+      sq_errors <- append(sq_errors,((city_ts_w[i]-pred$max_ts[i])^2))
+    }
+  }
+  sqrt(cumsum(sq_errors)/seq_along(sq_errors))
+}
+
+
+par(mfrow=c(2,3))
+plot(RMSE_steps(tor_pred,tor_min_ts,"min"),
+     type="l",
+     ylim=c(0,10),
+     main = "Toronto Min Temp. Pred. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
+
+plot(RMSE_steps(reg_pred,reg_min_ts,"min"),
+     type="l",
+     ylim=c(0,10),
+     main = "Regina Min Temp. Predic. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
+
+plot(RMSE_steps(van_pred,van_min_ts,"min"),
+     type="l",
+     ylim=c(0,10),
+     main = "Vancouver Min Temp. Pred. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
+
+plot(RMSE_steps(tor_pred,tor_max_ts,"max"),
+     type="l",
+     ylim=c(0,10),
+     main = "Toronto Max Temp. Pred. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
+
+plot(RMSE_steps(reg_pred,reg_max_ts,"max"),
+     type="l",
+     ylim=c(0,10),
+     main = "Regina Max Temp. Pred. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
+
+plot(RMSE_steps(van_pred,van_max_ts,"max"),
+     type="l",
+     ylim=c(0,10),
+     main = "Vancouver Max Temp. Pred. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
 ```
 
 
