@@ -175,7 +175,7 @@ hw_monthly <- list(Toronto = heatwave_monthly, Regina = reg_heatwave_monthly, Va
 ```{=latex}
 \subsection{Summary Statistics}
 \begin{itemize}
-  \item Table~\ref{tab:daily-summary} summarises the daily minimum and maximum temperatures across all three cities. As we can see, Vancouver is the on average warmest city, which aligns with its climate, as defiend in the background. Regina on the other hand is on average the coldest city, as well as the city with the highest variability in temperature. Toronto's temperatures lie in-between the other teo cities, likley due to its moderate climate.
+  \item Table~\ref{tab:daily-summary} summarises the daily minimum and maximum temperatures across all three cities. As we can see, Vancouver is the on average warmest city, which aligns with its climate, as defiend in the background. Regina on the other hand is on average the coldest city, as well as the city with the highest variability in temperature. Toronto's temperatures lie in-between the other two cities, likley due to its moderate climate.
   \item Since heatwaves are rare, we will summarise them by year rather than by month. Table~\ref{tab:hw-decade} shows the average number of heatwaves per year for every 5 years. Here, Toronto has had the most heatwaves on average, and both Toronto and Vancouver have seen an increase in heatwaves in recent decades. Interestingly, Regina has seen a decrease in the 5-year mean of heatwaves, with the city having the most heatwaves between 1970 and 1989. 
 \end{itemize}
 ```
@@ -312,7 +312,7 @@ ggplot(corr_long, aes(x, y, fill = r)) +
 
 ```{=latex}
 \section{Methodology}
-Our model consists of three parts, we fit a (iii) Vector Autoregressive (VAR) model directly to the daily temperatures, with the (i) linear trend and (ii) Fourier seasonal terms included as regressors in the same model, similar to (\url{https://www.cmu.edu/ceic/people/rsioshan/docs/weather_var.pdf}). We initially tried to fit an ARMA model, as well as a TBATS model, but quickly realised that it would be very difficult for us to simulate these models, as the two temperature time series for each city need to be modelled together. This is due to the correlations between the minimum and maximum temperatures.
+Our model consists of three parts, we fit a (iii) Vector Autoregressive (VAR) model directly to the daily temperatures, with the (i) linear trend and (ii) Fourier seasonal terms included as regressors in the same model, following an approach similar to that of Liu et al. (2018). We initially tried to fit an ARMA model, as well as a TBATS model, but quickly realised that it would be very difficult for us to simulate these models, as the two temperature time series for each city need to be modelled together. This is due to the correlations between the minimum and maximum temperatures.
 
 \subsection{Trend}
 As shown in our data exploration section, there is a positive linear trend present in all of our time series, which we will show as:
@@ -508,7 +508,7 @@ So, this suggests that there is not one concrete pattern for all three cities fo
 \newpage
 \section{References}
 
-British Columbia Coroners Service. (2022, June 7). \textit{Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021}. Government of British Columbia. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf}
+British Columbia Coroners Service. (2022). \textit{Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021}. Government of British Columbia. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf}
 
 Cannon, A. J., Di Luca, A., Kirchmeier-Young, M., Malinina, E., Sills, D., \& White, R. H. (2026). Changes in extremes. In \textit{Canada's changing climate report 2026} (Chapter 8). Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/science-technology/changing-climate-report-2026/cccr-chapter-8-en.html}
 
@@ -527,6 +527,8 @@ Immigration, Refugees and Citizenship Canada. (2012, July 1). \textit{Discover C
 Jones, A. (2026, April 24). \textit{Ontario hospitals announce job cuts as nearly three-quarters try to climb out of financial holes}. CBC News. \url{https://www.cbc.ca/news/canada/toronto/ontario-hospitals-job-cuts-9.7177023}
 
 Lindsey, R., \& Dahlman, L. (2025, May 29). \textit{Climate change: Global temperature}. NOAA Climate.gov. \url{https://www.climate.gov/news-features/understanding-climate/climate-change-global-temperature}
+
+Liu, Y., Roberts, M. C., \& Sioshansi, R. (2018). A vector autoregression weather model for electricity supply and demand modeling. \textit{Journal of Modern Power Systems and Clean Energy, 6}, 763-776. \url{https://link.springer.com/article/10.1007/s40565-017-0365-1}
 
 Mendes, E., \& Kasonga, M. (2026, July 7). \textit{Week-long heat wave led to dozens of emergency room visits, Toronto Public Health says}. CBC News. \url{https://www.cbc.ca/news/canada/toronto/toronto-er-visits-heat-wave-9.7260925}
 
