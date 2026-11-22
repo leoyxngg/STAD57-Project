@@ -3598,7 +3598,7 @@ diagnose_city_var(van_pred_model)
 
 ```{r}
 # Number of steps to predict ahead
-n=10
+n=365
 
 # Forecast n observations of min and max temperatures for a specific city
 city_predict <- function(model,n){
@@ -3673,6 +3673,8 @@ plot_city_pred(reg_pred,"Regina","max",n)
 plot_city_pred(reg_pred,"Vancouver","min",n)
 plot_city_pred(reg_pred,"Vancouver","max",n)
 
+```
+```{r}
 
 plot_city_pred_compare <- function(pred,city_ts,city,type){
   if(type != "min" && type != "max"){
@@ -3739,10 +3741,10 @@ plot_city_pred_compare <- function(pred,city_ts,city,type){
 par(mfrow=c(2,3))
 plot_city_pred_compare(tor_pred,tor_min_ts,"Toronto","min")
 plot_city_pred_compare(tor_pred,tor_max_ts,"Toronto","max")
-plot_city_pred_compare(reg_pred,tor_min_ts,"Regina","min")
-plot_city_pred_compare(reg_pred,tor_max_ts,"Regina","max")
-plot_city_pred_compare(van_pred,tor_min_ts,"Vancouver","min")
-plot_city_pred_compare(van_pred,tor_max_ts,"Vancouver","max")
+plot_city_pred_compare(reg_pred,reg_min_ts,"Regina","min")
+plot_city_pred_compare(reg_pred,reg_max_ts,"Regina","max")
+plot_city_pred_compare(van_pred,van_min_ts,"Vancouver","min")
+plot_city_pred_compare(van_pred,van_max_ts,"Vancouver","max")
 
 ```
 ```{r}
@@ -3765,7 +3767,7 @@ evaluate_city_pred <- function(pred,city_min_ts,city_max_ts){
   
   obs_in_PI_min <- sum((city_min_ts_w > pred$min_lower & city_min_ts_w < pred$min_upper))
   obs_in_PI_max <- sum((city_max_ts_w > pred$max_lower & city_min_ts_w < pred$max_upper))
-  obs_in_PI <- cbind(obs_in_PI_min, obs_in_PI_max)/length(pred$min_ts)
+  obs_in_PI <- cbind(obs_in_PI_min, obs_in_PI_max)*100/length(pred$min_ts)
   
   list(
     RMSE = round(RMSE,3),
@@ -3792,11 +3794,10 @@ colnames(pred_eval) <- c("Toronto Min",
                          "Vancouver Min",
                          "Vancouver Max"
                          )
-rownames(pred_eval) <- c("RMSE","MAE","Obs. in PI")
+rownames(pred_eval) <- c("RMSE","MAE","Obs. in PI (%)")
 pred_eval
-
-
 ```
+
 
 ```{r}
 
