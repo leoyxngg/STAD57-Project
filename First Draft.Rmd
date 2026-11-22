@@ -129,31 +129,43 @@ Regina (Southern Prairies): max ≥ 32; min ≥ 16
 ```{=latex}
 Background
 
-The warming of climate is making extreme heat events in Canada more common and widespread. In recent years, Toronto has issued approximately 5 heat warnings every year for possible heatwave events (City of Toronto, 2026), while Regina broke its historical high temperature record of 41.3°C on August 11, 2018 (Environment and Climate Change Canada, 2019). Not to memtion, the British Columbia heat dome occurred between June 25 and July 1, 2021. During this period, 619 people died due to the extreme heat, and Vancouver was one of Health Service Delivery Areas with the highest heat-related death rates (British Columbia Coroners Service, 2022).
+Global warming is occurring at a rate about 0.2°C per decade [1], and Canada's average temeperature has increased by 2.3°C since 1948, with the rate twice as fast as the global average [2].
 
-Heatwaves can have serious consequences for human health and society. According to the World Health Organization, heatwaves can lead to heat exhaustion and heatstroke, which can cause long-term heath problems. In addition, heatwaves can distrupt essential services, such as electricity and transportation, and reduce work productivity, increasing the risk of accidents and causing further socioeconomic impacts (World Health Organization, 2026).
+Beside rising temperatures, extreme heat events have also become more frequent in Canada. Between 1948 and 2023, 60% of the 681 weather stations across Canada showed an increasing trend in the annual number of days of extreme heat events, while 19% showed a decreasing trend. In terms of intensity, among the 538 weather stations with sufficient observations, 55% reported an increase in daytime heat intensity, and 65% reported an increase in nighttime heat intensity. However, not all trends observed at each station were significant, suggesting that changes in extreme heat conditions are not consistent across Canada [3].
+
+There were historical extreme heat events that have demonstrated how severe these can be. For instance, the heat dome in British Columbia from June 25 to July 1, 2021. During this period, 619 people died due to extreme heat, and one of the Health Service Delivery Areas with the highest heat-related mortality rate was Vancouver [4]. In Regina, its temperature reached 41.3°C on August 11, 2018, breaking its historical record for August temperatures [5]. The effects of heatwaves can be very dangerous for human health and society. They may result in heat exhaustion and heatstroke that can bring about health issues. Moreover, heatwaves can damage essential services like electricity and transport, and lower productivity [6].
+
+Moreover, the three cities selected for this project vary in their climate conditions. "Toronto has a semi-continental climate, with warm, humid summers and cold winters," moderated by its proximity to Lake Ontario [7]. Regina has a continental climate characterized by warm, dry summers and very cold winters [8]. Conversely, Vancouver has a mild oceanic climate influenced by its coastal location, resulting in relatively warmer temperatures throughout the year [9]. These differences in climate characteristics may have an impact on heatwave patterns across the three cities, providing us with motivation to analyze and compare them.
 
 
-
-
-
+1. https://www.climate.gov/news-features/understanding-climate/climate-change-global-temperature
+2. https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/temperature-change.html
+(thresholds) 3. https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html
+4. https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf
+5. https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2018.html
+6. https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health
+7. https://pgme.utoronto.ca/toronto-culture-climate
+8. https://www.uregina.ca/ur-international/student-services/climate-environment.html
+9. https://vancouver.ca/news-calendar/our-city.aspx
 ```
 
 ```{=latex}
 Data Preparation
 
-Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected six weather stations for three Canadian cities, Toronto, Regina, and Vancouver: \\
-Stations covering period January 1, 1970 -- June 13, 2013 \\
+Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected six weather stations for three Canadian cities, Toronto, Regina, and Vancouver. \\
+Stations covering period January 1, 1970 -- June 13, 2013: \\
 1. TORONTO LESTER B. PEARSON INT'L A \\
 2. REGINA INT'L A \\
 3. VANCOUVER INT'L A \\
-Stations covering period June 14, 2013 -- December 31, 2025 \\
+Stations covering period June 14, 2013 -- December 31, 2025: \\
 4. TORONTO INTL A \\
 5. REGINA RCS \\
 6. VANCOUVER INTL A \\
-For each city, the two stations are located in approximately the same geographic area shown on the map from ClimateData.ca. Their records were combined to construct a continuous daily dataset covering 56 years.
+For each city, the two stations are located in approximately the same geographic area shown on the map from ClimateData.ca. Their records were combined to construct a daily dataset covering 56 years.
 
-Using R, heatwave events were identified based on the regional extreme heat temperature thresholds established by Environment and Climate Change Canada (2025). A heatwave was defined as a period of at least three consecutive days during which both the maximum and minimum temperatures met or exceeded their respective regional thresholds (See Table~\ref{tab:thresholds}). Each qualifying period was counted as one heatwave event.
+Before our analysis, we made some adjustments to the data for consistency. For each leap year, we replaced the temperatures recorded on February 28 with the average temperatures of February 28 and February 29, and then removed February 29. This ensured that every year contained 365 observations. Missing temperature values were filled using linear interpolation, which estimates missing values based on nearest available values before and after each missing observation.
+
+Using R, heatwave events were identified based on the regional extreme heat temperature thresholds established by Environment and Climate Change Canada [3]. A heatwave was defined as a period of at least three consecutive days during which both the maximum and minimum temperatures met or exceeded their respective regional thresholds (See Table~\ref{tab:thresholds}). Each qualifying period was counted as one heatwave event.
 
 \begin{center}
 \begingroup
