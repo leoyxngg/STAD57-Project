@@ -323,9 +323,9 @@ Here $K$ is the order of the Fourier series that we set to 10, and $\alpha_k$ an
 \subsection{VAR}
 Finally, we fit a VAR model onto the two temperature time series to capture the autocorrelation within them. Fitting a VAR model also let us simulate the minimum and maximum temperatures together. So our final model becomes:
 \[
-Y_t = \text{trend}_t + \text{seasonality} + \sum_{i=1}^{p} A_i Y_{t-i} +U_t
+Y_t = \text{trend}_t + \text{seasonality}_t + \sum_{i=1}^{p} \textbf{A}_i Y_{t-i} +\textbf{U}_t
 \]
-where $Y_t = (\text{min}_t,\ \text{max}_t)^\top$, the vectors $\beta_0, \beta_1, a_k, b_k$ are $2\times 1$, and each $A_i$ is a $2\times 2$ coefficient matrix. $U_t$ is a $2\times 1$ vector of residuals. For our simulation, we fit a period of 30 years with daily observations, and for our forecast we fit a period of 50 years. So our $t_{\text{sim}} = 1, 2, \ldots, 10950; \, \, t_{\text{forecast}} = 1, 2, \ldots, 18250$
+where $Y_t = (\text{min}_t,\ \text{max}_t)^\top$, the vectors $\beta_0, \beta_1, a_k, b_k$ are $2\times 1$, and each $\textbf{A}_i$ is a $2\times 2$ coefficient matrix. $\textbf{U}_t$ is a $2\times 1$ vector of residuals. For our simulation, we fit a period of 30 years with daily observations, and for our forecast we fit a period of 50 years. So our $t_{\text{sim}} = 1, 2, \ldots, 10950; \, \, t_{\text{forecast}} = 1, 2, \ldots, 18250$
 ```
 
 
@@ -578,14 +578,7 @@ This is what we used to answer our third research question: whether heatwaves ar
 ```{=latex}
 \section{Results}
 \subsection{Comparison of Heatwave Patterns Across Cities}
-As discussed in the Data Exploration section, heatwave
-frequencies differ between the three cities. Toronto
-has experienced the highest average number of heatwaves
-over the study period. Furthermore, Toronto and
-Vancouver have both seen an increase in heatwave
-frequency since 1970. Regina, on the other hand, has
-experienced a decrease in recent decades, with the
-highest five-year averages occurring between 1970 and
+As discussed in the Data Exploration section, heatwave frequencies differ between the three cities. Toronto has experienced the highest average number of heatwaves over the study period. Furthermore, Toronto and Vancouver have both seen an increase in heatwave frequency since 1970. Regina, on the other hand, has experienced a decrease in recent decades, with the highest five-year averages occurring between 1970 and
 1989.
 So, this suggests that there is not one concrete pattern for all three cities for heatwaves, rather that extreme heat events vary in different regions.
 
@@ -722,7 +715,7 @@ World Health Organization. (2026, July 31). \textit{Heat and health}. \url{https
 \newpage
 \section{AI Disclosure}
 Grammarly was used to check the spelling and sentence structure of the written part of our assignment. 
-Claude was used to combine code from different sections in file into one file, as well as to create the summary statistics tables for the data analysis section.
+Claude was used to combine code from different sections in file into one file, as well as to create the knitr and some of the ggplot plots.
 ```
 ```{=latex}
 \newpage
@@ -1720,7 +1713,7 @@ future_dates_365 <- function(last_date, H) {
 
   head(dates, H)
 }
-```
+
 
 # Simulation Function
 simulate_city_var <- function(
@@ -2068,682 +2061,666 @@ legend(
   legend = c("Minimum", "Maximum"),
   col = 1:2, pch = 1:2, lty = 1
 )
-
-
-
-```
-
-```{r}
-# Prediction Training: 1970–2019
-tor_pred_train_min <- window(tor_min_ts, end = c(2019, 365))
-tor_pred_train_max <- window(tor_max_ts, end = c(2019, 365))
-reg_pred_train_min <- window(reg_min_ts, end = c(2019, 365))
-reg_pred_train_max <- window(reg_max_ts, end = c(2019, 365))
-van_pred_train_min <- window(van_min_ts, end = c(2019, 365))
-van_pred_train_max <- window(van_max_ts, end = c(2019, 365))
-
-# Prediction Validation: 2020–2025
-tor_pred_val_min <- window(tor_min_ts, start = c(2020, 1))
-tor_pred_val_max <- window(tor_max_ts, start = c(2020, 1))
-reg_pred_val_min <- window(reg_min_ts, start = c(2020, 1))
-reg_pred_val_max <- window(reg_max_ts, start = c(2020, 1))
-van_pred_val_min <- window(van_min_ts, start = c(2020, 1))
-van_pred_val_max <- window(van_max_ts, start = c(2020, 1))
-
-tor_pred_model <- fit_city_var(
-  tor_pred_train_min, tor_pred_train_max, p = 19
-)
-
-reg_pred_model <- fit_city_var(
-  reg_pred_train_min, reg_pred_train_max, p = 10
-)
-
-van_pred_model <- fit_city_var(
-  van_pred_train_min, van_pred_train_max, p = 13
-)
-
-diagnose_city_var(tor_pred_model)
-diagnose_city_var(reg_pred_model)
-diagnose_city_var(van_pred_model)
-
-```
-
-```{r}
-# Number of steps to predict ahead
-n=365*5
-
-# Forecast n observations of min and max temperatures for a specific city
-city_predict <- function(model,n){
-  X_future <- forecast::fourier(
-    model$max_ts,
-    K = model$K,
-    h = n
-  )
-  colnames(X_future) <- gsub("-",".",colnames(X_future))
-  
-  pred <- predict(model$fit,n.ahead=n,dumvar=X_future)
-  
-  list(
-    pred = pred,
-    min_ts = ts(pred$fcst$min[, "fcst"],start=2020,frequency=365),
-    max_ts = ts(pred$fcst$max[, "fcst"],start=2020,frequency=365),
-    min_lower = ts(pred$fcst$min[, "lower"],start=2020,frequency=365),
-    max_lower = ts(pred$fcst$max[, "lower"],start=2020,frequency=365),
-    min_upper = ts(pred$fcst$min[, "upper"],start=2020,frequency=365),
-    max_upper = ts(pred$fcst$max[, "upper"],start=2020,frequency=365)
-  )
-}
-
-# Forecast using fitted models
-tor_pred <- city_predict(tor_pred_model,n)
-reg_pred <- city_predict(reg_pred_model,n)
-van_pred <- city_predict(van_pred_model,n)
-
-
-# Helper function for plotting forecasts
-year_to_index <- function(k){
-  which(seq(1970,2025,1/365) %in% k)
-}
-
-
-plot_city_pred <- function(pred,city,type,n){
-  if(type != "min" && type != "max"){
-    warning("Invalid temperature parameter, must be \"min\" or \"max\"")
-    stop()
-  }
-  
-  type_2 = "Minimum"
-  if(type == "max"){
-    type_2 = "Maximum"
-  }
-  plot(
-    pred$pred,
-    names=type,
-    main = paste(city, type_2, "Temperature Forecast"),
-    xlim = year_to_index(c(2019+((365-n)/365),2020+(n/365))),
-    ylim = c(-40,40),
-    xlab = "Number of Observations",
-    ylab = "Temperature (°C)"
-  )
-  # legend(
-  #   "topleft", 
-  #   legend = c("Predicted Temperature (°C)", "95% CI"), 
-  #   col = c("blue", "steelblue"), 
-  #   lty = c(2, 2), 
-  #   lwd = 2,
-  #   cex = 0.8
-  # )
-}
-
-# Plot forecasts with 95% prediction intervals
-
-par(mfrow=c(2,3))
-plot_city_pred(tor_pred,"Toronto","min",n)
-plot_city_pred(tor_pred,"Toronto","max",n)
-plot_city_pred(reg_pred,"Regina","min",n)
-plot_city_pred(reg_pred,"Regina","max",n)
-plot_city_pred(reg_pred,"Vancouver","min",n)
-plot_city_pred(reg_pred,"Vancouver","max",n)
-
-```
-```{r}
-
-plot_city_pred_compare <- function(pred,city_ts,city,type){
-  if(type != "min" && type != "max"){
-    warning("Invalid temperature parameter, must be \"min\" or \"max\"")
-    stop()
-  }
-  
-  if(type == "min"){
-    x_actual = window(city_ts,start=start(pred$min_ts),end=end(pred$min_ts))
-    plot(
-      x_actual,
-      ylim = range(c(pred$min_lower-10, pred$min_upper+10)),
-      main = paste(city, "Minimum Temp"),
-      xlab = "Year",
-      ylab = "Temperature (°C)"
-      )
-    polygon(
-      x = c(time(pred$min_ts), rev(time(pred$min_ts))),
-      y = c(pred$min_lower, rev(pred$min_upper)),
-      col = adjustcolor("lightblue", alpha.f = 0.25),
-      border = NA
-    )
-    lines(pred$min_ts,col="steelblue",lty=2)
-    lines(x_actual)
-    
-    # legend(
-    #   "topright", 
-    #   legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"), 
-    #   col = c("black", "steelblue"), 
-    #   lty = c(1, 2), 
-    #   lwd = 2,
-    #   cex = 0.8
-    # )
-  }
-  
-  if(type == "max"){
-    x_actual = window(city_ts,start=start(pred$max_ts),end=end(pred$max_ts))
-    plot(
-      x_actual,
-      ylim = range(c(pred$max_lower-10, pred$max_upper+10)),
-      main = paste(city, "Maximum Temp"),
-      xlab = "Year",
-      ylab = "Temperature (°C)"
-      )
-    polygon(
-      x = c(time(pred$max_ts), rev(time(pred$max_ts))),
-      y = c(pred$max_lower, rev(pred$max_upper)),
-      col = adjustcolor("lightblue", alpha.f = 0.25),
-      border = NA
-    )
-    lines(pred$max_ts,col="steelblue",lty=2)
-    lines(x_actual)
-    
-    # legend(
-    #   "topright", 
-    #   legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"), 
-    #   col = c("black", "steelblue"), 
-    #   lty = c(1, 2), 
-    #   lwd = 2,
-    #   cex = 0.8
-    # )
-  }
-}
-par(mfrow=c(2,3))
-plot_city_pred_compare(tor_pred,tor_min_ts,"Toronto","min")
-plot_city_pred_compare(tor_pred,tor_max_ts,"Toronto","max")
-plot_city_pred_compare(reg_pred,reg_min_ts,"Regina","min")
-plot_city_pred_compare(reg_pred,reg_max_ts,"Regina","max")
-plot_city_pred_compare(van_pred,van_min_ts,"Vancouver","min")
-plot_city_pred_compare(van_pred,van_max_ts,"Vancouver","max")
-
-```
-```{r}
-
-# Gets MSE and RMSE of prediction
-evaluate_city_pred <- function(pred,city_min_ts,city_max_ts){
-  city_min_ts_w <- window(city_min_ts, start=start(pred$min_ts),end=end(pred$min_ts))
-  city_max_ts_w <- window(city_max_ts, start=start(pred$max_ts),end=end(pred$max_ts))
-  
-  RMSE_min <- sqrt(mean((city_min_ts_w-pred$min_ts)^2))
-  RMSE_max <-  sqrt(mean((city_max_ts_w-pred$max_ts)^2))
-  RMSE <- cbind(RMSE_min,RMSE_max)
-  
-  MAE_min <- mean(abs(city_min_ts_w-pred$min_ts))
-  MAE_max <- mean(abs(city_max_ts_w-pred$max_ts))
-  MAE <- cbind(MAE_min, MAE_max)
-  # MAPE_min = round(mean(abs((city_min_ts_w-pred$min_ts)/city_min_ts_w))*100,3)
-  # MAPE_max = round(mean(abs((city_max_ts_w-pred$max_ts)/city_max_ts_w))*100,3)
-  # MAPE = cbind(paste0(as.character(MAPE_min),"%"), paste0(as.character(MAPE_max),"%"))
-  
-  obs_in_PI_min <- sum((city_min_ts_w > pred$min_lower & city_min_ts_w < pred$min_upper))
-  obs_in_PI_max <- sum((city_max_ts_w > pred$max_lower & city_min_ts_w < pred$max_upper))
-  obs_in_PI <- cbind(obs_in_PI_min, obs_in_PI_max)*100/length(pred$min_ts)
-  
-  list(
-    RMSE = round(RMSE,3),
-    MAE = round(MAE,3),
-    obs_in_PI = obs_in_PI
-    # MAPE = MAPE
-  )
-}
-
-tor_pred_eval <- evaluate_city_pred(tor_pred,tor_min_ts,tor_max_ts)
-reg_pred_eval <- evaluate_city_pred(reg_pred,reg_min_ts,reg_max_ts)
-van_pred_eval <- evaluate_city_pred(van_pred,van_min_ts,van_max_ts)
-
-# Prediction accuracy metrics
-pred_eval <- rbind(cbind(tor_pred_eval$RMSE,reg_pred_eval$RMSE,van_pred_eval$RMSE),
-                   cbind(tor_pred_eval$MAE,reg_pred_eval$MAE,van_pred_eval$MAE),
-                   cbind(tor_pred_eval$obs_in_PI,reg_pred_eval$obs_in_PI,van_pred_eval$obs_in_PI))
-                   # cbind(tor_pred_eval$MAPE,reg_pred_eval$MAPE,van_pred_eval$MAPE)
-
-colnames(pred_eval) <- c("Toronto Min",
-                         "Toronto Max",
-                         "Regina Min",
-                         "Regina Max",
-                         "Vancouver Min",
-                         "Vancouver Max"
-                         )
-rownames(pred_eval) <- c("RMSE","MAE","Obs. in PI (%)")
-pred_eval
-```
-
-```{r}
-RMSE_steps <- function(pred,city_ts,type){
-  if(type != "min" && type != "max"){
-    warning("Invalid temperature parameter, must be \"min\" or \"max\"")
-    stop()
-  }
-  
-  sq_errors <- c()
-  city_ts_w <- window(city_ts, start=start(pred$min_ts),end=end(pred$min_ts))
-  for(i in seq(1:length(pred$min_ts))){
-    if(type=="min"){
-      sq_errors <- append(sq_errors,((city_ts_w[i]-pred$min_ts[i])^2))
-    }
-    if(type=="max"){
-      sq_errors <- append(sq_errors,((city_ts_w[i]-pred$max_ts[i])^2))
-    }
-  }
-  sqrt(cumsum(sq_errors)/seq_along(sq_errors))
-}
-
-
-par(mfrow=c(2,3))
-plot(RMSE_steps(tor_pred,tor_min_ts,"min"),
-     type="l",
-     ylim=c(0,10),
-     main = "Toronto Min Temp. Pred. RMSE",
-     xlab = "Number of steps ahead",
-     ylab = "RMSE")
-
-plot(RMSE_steps(reg_pred,reg_min_ts,"min"),
-     type="l",
-     ylim=c(0,10),
-     main = "Regina Min Temp. Predic. RMSE",
-     xlab = "Number of steps ahead",
-     ylab = "RMSE")
-
-plot(RMSE_steps(van_pred,van_min_ts,"min"),
-     type="l",
-     ylim=c(0,10),
-     main = "Vancouver Min Temp. Pred. RMSE",
-     xlab = "Number of steps ahead",
-     ylab = "RMSE")
-
-plot(RMSE_steps(tor_pred,tor_max_ts,"max"),
-     type="l",
-     ylim=c(0,10),
-     main = "Toronto Max Temp. Pred. RMSE",
-     xlab = "Number of steps ahead",
-     ylab = "RMSE")
-
-plot(RMSE_steps(reg_pred,reg_max_ts,"max"),
-     type="l",
-     ylim=c(0,10),
-     main = "Regina Max Temp. Pred. RMSE",
-     xlab = "Number of steps ahead",
-     ylab = "RMSE")
-
-plot(RMSE_steps(van_pred,van_max_ts,"max"),
-     type="l",
-     ylim=c(0,10),
-     main = "Vancouver Max Temp. Pred. RMSE",
-     xlab = "Number of steps ahead",
-     ylab = "RMSE")
-```
-
-
-```{r}
-
-
-# Monthly Heatwave Plots and ACF/PACF
-# (fig.width=8, fig.height=4 in the Rmd)
-par(mfrow=c(1,3))
-plot(heatwave_ts_monthly)
-plot(reg_heatwave_ts_monthly)
-plot(van_heatwave_ts_monthly)
-par(mfrow=c(1,1))
-
-# ACF and PACF of monthly heatwave counts, up to 48 months of lag
-# (fig.width=6, fig.height=4 in the Rmd)
-par(mfrow = c(2, 3))
-acf(
-  heatwave_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heatwaves - Toronto"
-)
-
-acf(
-  reg_heatwave_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heatwaves - Regina"
-)
-
-acf(
-  van_heatwave_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heatwaves - Vancouver"
-)
-
-pacf(
-  heatwave_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heatwaves - Toronto"
-)
-
-pacf(
-  reg_heatwave_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heatwaves - Regina"
-)
-
-pacf(
-  van_heatwave_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heatwaves - Vancouver"
-)
-par(mfrow = c(1, 1))
-
-
-# Old Code (not updated for new cities)
-if (FALSE) {
-
-# Correlation matrix
-data_combined <- cbind(
-  Heatwave = heatwave_ts_monthly,
-  Rain = rain_ts_monthly,
-  Snow = snow_ts_monthly
-)
-
-corr <- round(cor(data_combined), 3)
-
-corr_df <- data.frame(
-  Series = rownames(corr),
-  corr,
-  row.names = NULL
-)
-
-
-# Create the two tables
-table1 <- knitr::kable(
-  summary_monthly,
-  format = "latex",
-  booktabs = TRUE,
-  digits = 3
-) |>
-  kableExtra::add_header_above(
-    c("Summary statistics" = 6),
-    bold = TRUE
-  )
-
-
-table2 <- knitr::kable(
-  corr_df,
-  format = "latex",
-  booktabs = TRUE,
-  digits = 3
-) |>
-  kableExtra::add_header_above(
-    c("Cross-series correlations" = 4),
-    bold = TRUE
-  )
-
-
-# Display side by side (these cat() calls were for results='asis' in Rmd)
-cat("\\begin{table}[!ht]\n")
-cat("\\centering\n")
-cat("\\caption{Summary statistics and cross-series correlations.}\n")
-
-cat("\\begin{minipage}[t]{0.44\\textwidth}\n")
-cat("\\centering\n")
-cat(table1)
-cat("\n\\end{minipage}\n")
-
-cat("\\hspace{0.06\\textwidth}\n")
-
-cat("\\begin{minipage}[t]{0.44\\textwidth}\n")
-cat("\\centering\n")
-cat(table2)
-cat("\n\\end{minipage}\n")
-
-cat("\\end{table}\n")
-
-
-# Yearly ACF/PACF (chunk: yearly-acf-pacf)
-par(mfrow = c(2, 3))
-
-acf(
-  heatwave_ts_yearly,
-  main = "ACF: Heatwaves"
-)
-
-
-acf(
-  rain_ts_yearly,
-  main = "ACF: Heavy Rain"
-)
-
-acf(
-  snow_ts_yearly,
-  main = "ACF: Heavy Snow"
-)
-
-pacf(
-  heatwave_ts_yearly,
-  main = "PACF: Heatwaves"
-)
-
-pacf(
-  rain_ts_yearly,
-  main = "PACF: Heavy Rain"
-)
-
-pacf(
-  snow_ts_yearly,
-  main = "PACF: Heavy Snow"
-)
-
-par(mfrow = c(1, 1))
-
-
-# Monthly ACF/PACF - old version (chunk label was a duplicate of monthly-acf-pacf)
-par(mfrow = c(2, 3))
-acf(
-  heatwave_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heatwaves"
-)
-
-acf(
-  rain_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heavy Rain"
-)
-
-acf(
-  snow_ts_monthly,
-  lag.max = 48,
-  main = "ACF: Heavy Snow"
-)
-
-pacf(
-  heatwave_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heatwaves"
-)
-
-pacf(
-  rain_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heavy Rain"
-)
-
-pacf(
-  snow_ts_monthly,
-  lag.max = 48,
-  main = "PACF: Heavy Snow"
-)
-par(mfrow = c(1, 1))
-
-
-# Decompositions
-heatwave_decomp <- decompose(
-  heatwave_ts_monthly,
-  type = "additive"
-)
-
-plot(heatwave_decomp)
-
-rain_decomp <- decompose(
-  rain_ts_monthly,
-  type = "additive"
-)
-
-plot(rain_decomp)
-
-snow_decomp <- decompose(
-  snow_ts_monthly,
-  type = "additive"
-)
-plot(snow_decomp)
-
-
-# Trend plots (fig.width=7, fig.height=2.7 in the Rmd)
-par(mfrow = c(1, 3))
-
-plot(
-  heatwave_decomp$trend,
-  type = "l",
-  lwd = 2,
-  xlab = "Year",
-  ylab = "Trend",
-  main = "Heatwave Trend"
-)
-
-plot(
-  rain_decomp$trend,
-  type = "l",
-  lwd = 2,
-  xlab = "Year",
-  ylab = "Trend",
-  main = "Heavy Rain Trend"
-)
-
-plot(
-  snow_decomp$trend,
-  type = "l",
-  lwd = 2,
-  xlab = "Year",
-  ylab = "Trend",
-  main = "Heavy Snow Trend"
-)
-
-par(mfrow = c(1, 1))
-
-
-# Monthly time series plots (fig.width=6, fig.height=6 in the Rmd)
-par(mfrow = c(3, 1))
-
-plot(
-  window(heatwave_ts_monthly, start = c(1990, 1)),
-  type = "l",
-  main = "Monthly Heatwave Frequency",
-  xlab = "Year",
-  ylab = "Heatwaves"
-)
-
-plot(
-  window(rain_ts_monthly, start = c(1990, 1)),
-  type = "l",
-  main = "Monthly Heavy Rainfall Days",
-  xlab = "Year",
-  ylab = "Days"
-)
-
-plot(
-  window(snow_ts_monthly, start = c(1990, 1)),
-  type = "l",
-  main = "Monthly Heavy Snowfall Days",
-  xlab = "Year",
-  ylab = "Days"
-)
-
-par(mfrow = c(1, 1))
-
-
-# Yearly time series plots (fig.width=5, fig.height=3 in the Rmd)
-par(mfrow = c(1, 3))
-
-# Heatwaves
-plot(
-  heatwave_ts_yearly,
-  type = "o",
-  pch = 20,
-  xlab = "Year",
-  ylab = "Number of Heatwaves",
-  main = "Annual Heatwave Frequency"
-)
-
-
-# Heavy rainfall
-plot(
-  rain_ts_yearly,
-  type = "o",
-  pch = 20,
-  xlab = "Year",
-  ylab = "Heavy Rainfall Days",
-  main = "Annual Heavy Rainfall Days"
-)
-
-
-
-# Heavy snowfall
-plot(
-  snow_ts_yearly,
-  type = "o",
-  pch = 20,
-  xlab = "Year",
-  ylab = "Heavy Snowfall Days",
-  main = "Annual Heavy Snowfall Days"
-)
-
-# Reset plotting layout
-par(mfrow = c(1, 1))
-
-
-# Seasonality plots (fig.width=5, fig.height=3 in the Rmd)
-rain_seasonality <- rain_decomp$seasonal[1:12]
-heatwave_seasonality <- heatwave_decomp$seasonal[1:12]
-snow_seasonality <- snow_decomp$seasonal[1:12]
-
-par(
-  mfrow = c(1, 3),
-  mar = c(5, 4, 3, 1)
-)
-
-# Seasonal effect is how much a particular month tends to be above or below the underlying trend
-plot(
-  1:12,
-  rain_seasonality,
-  type = "o",
-  xaxt = "n",
-  xlab = "Month",
-  ylab = "Seasonal Effect",
-  main = "Heavy Rain"
-)
-
-axis(
-  1,
-  at = 1:12,
-  labels = month.abb
-)
-
-plot(
-  1:12,
-  heatwave_seasonality,
-  type = "o",
-  xaxt = "n",
-  xlab = "Month",
-  ylab = "Seasonal Effect",
-  main = "Heatwaves Frequency"
-)
-axis(1, at = 1:12, labels = month.abb)
-
-plot(
-  1:12,
-  snow_seasonality,
-  type = "o",
-  xaxt = "n",
-  xlab = "Month",
-  ylab = "Seasonal Effect",
-  main = "Heavy Snowfall"
-)
-axis(1, at = 1:12, labels = month.abb)
-par(mfrow = c(1, 1))
-
-}  # end if (FALSE)
-
+# 
+# 
+# # Prediction Training: 1970–2019
+# tor_pred_train_min <- window(tor_min_ts, end = c(2019, 365))
+# tor_pred_train_max <- window(tor_max_ts, end = c(2019, 365))
+# reg_pred_train_min <- window(reg_min_ts, end = c(2019, 365))
+# reg_pred_train_max <- window(reg_max_ts, end = c(2019, 365))
+# van_pred_train_min <- window(van_min_ts, end = c(2019, 365))
+# van_pred_train_max <- window(van_max_ts, end = c(2019, 365))
+# 
+# # Prediction Validation: 2020–2025
+# tor_pred_val_min <- window(tor_min_ts, start = c(2020, 1))
+# tor_pred_val_max <- window(tor_max_ts, start = c(2020, 1))
+# reg_pred_val_min <- window(reg_min_ts, start = c(2020, 1))
+# reg_pred_val_max <- window(reg_max_ts, start = c(2020, 1))
+# van_pred_val_min <- window(van_min_ts, start = c(2020, 1))
+# van_pred_val_max <- window(van_max_ts, start = c(2020, 1))
+# 
+# tor_pred_model <- fit_city_var(
+#   tor_pred_train_min, tor_pred_train_max, p = 19
+# )
+# 
+# reg_pred_model <- fit_city_var(
+#   reg_pred_train_min, reg_pred_train_max, p = 10
+# )
+# 
+# van_pred_model <- fit_city_var(
+#   van_pred_train_min, van_pred_train_max, p = 13
+# )
+# 
+# diagnose_city_var(tor_pred_model)
+# diagnose_city_var(reg_pred_model)
+# diagnose_city_var(van_pred_model)
+# 
+# 
+# # Number of steps to predict ahead
+# n=365*5
+# 
+# # Forecast n observations of min and max temperatures for a specific city
+# city_predict <- function(model,n){
+#   X_future <- forecast::fourier(
+#     model$max_ts,
+#     K = model$K,
+#     h = n
+#   )
+#   colnames(X_future) <- gsub("-",".",colnames(X_future))
+# 
+#   pred <- predict(model$fit,n.ahead=n,dumvar=X_future)
+# 
+#   list(
+#     pred = pred,
+#     min_ts = ts(pred$fcst$min[, "fcst"],start=2020,frequency=365),
+#     max_ts = ts(pred$fcst$max[, "fcst"],start=2020,frequency=365),
+#     min_lower = ts(pred$fcst$min[, "lower"],start=2020,frequency=365),
+#     max_lower = ts(pred$fcst$max[, "lower"],start=2020,frequency=365),
+#     min_upper = ts(pred$fcst$min[, "upper"],start=2020,frequency=365),
+#     max_upper = ts(pred$fcst$max[, "upper"],start=2020,frequency=365)
+#   )
+# }
+# 
+# # Forecast using fitted models
+# tor_pred <- city_predict(tor_pred_model,n)
+# reg_pred <- city_predict(reg_pred_model,n)
+# van_pred <- city_predict(van_pred_model,n)
+# 
+# 
+# # Helper function for plotting forecasts
+# year_to_index <- function(k){
+#   which(seq(1970,2025,1/365) %in% k)
+# }
+# 
+# 
+# plot_city_pred <- function(pred,city,type,n){
+#   if(type != "min" && type != "max"){
+#     warning("Invalid temperature parameter, must be \"min\" or \"max\"")
+#     stop()
+#   }
+# 
+#   type_2 = "Minimum"
+#   if(type == "max"){
+#     type_2 = "Maximum"
+#   }
+#   plot(
+#     pred$pred,
+#     names=type,
+#     main = paste(city, type_2, "Temperature Forecast"),
+#     xlim = year_to_index(c(2019+((365-n)/365),2020+(n/365))),
+#     ylim = c(-40,40),
+#     xlab = "Number of Observations",
+#     ylab = "Temperature (°C)"
+#   )
+#   # legend(
+#   # "topleft", 
+#   # legend = c("Predicted Temperature (°C)", "95% CI"), 
+#   # col = c("blue", "steelblue"), 
+#   # lty = c(2, 2), 
+#   # lwd = 2,
+#   # cex = 0.8
+#   # )
+# }
+# 
+# # Plot forecasts with 95% prediction intervals
+# 
+# par(mfrow=c(2,3))
+# plot_city_pred(tor_pred,"Toronto","min",n)
+# plot_city_pred(tor_pred,"Toronto","max",n)
+# plot_city_pred(reg_pred,"Regina","min",n)
+# plot_city_pred(reg_pred,"Regina","max",n)
+# plot_city_pred(reg_pred,"Vancouver","min",n)
+# plot_city_pred(reg_pred,"Vancouver","max",n)
+# 
+# 
+# plot_city_pred_compare <- function(pred,city_ts,city,type){
+#   if(type != "min" && type != "max"){
+#     warning("Invalid temperature parameter, must be \"min\" or \"max\"")
+#     stop()
+#   }
+# 
+#   if(type == "min"){
+#     x_actual = window(city_ts,start=start(pred$min_ts),end=end(pred$min_ts))
+#     plot(
+#       x_actual,
+#       ylim = range(c(pred$min_lower-10, pred$min_upper+10)),
+#       main = paste(city, "Minimum Temp"),
+#       xlab = "Year",
+#       ylab = "Temperature (°C)"
+#       )
+#     polygon(
+#       x = c(time(pred$min_ts), rev(time(pred$min_ts))),
+#       y = c(pred$min_lower, rev(pred$min_upper)),
+#       col = adjustcolor("lightblue", alpha.f = 0.25),
+#       border = NA
+#     )
+#     lines(pred$min_ts,col="steelblue",lty=2)
+#     lines(x_actual)
+# 
+#     # legend(
+#     # "topright", 
+#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"), 
+#     # col = c("black", "steelblue"), 
+#     # lty = c(1, 2), 
+#     # lwd = 2,
+#     # cex = 0.8
+#     # )
+#   }
+# 
+#   if(type == "max"){
+#     x_actual = window(city_ts,start=start(pred$max_ts),end=end(pred$max_ts))
+#     plot(
+#       x_actual,
+#       ylim = range(c(pred$max_lower-10, pred$max_upper+10)),
+#       main = paste(city, "Maximum Temp"),
+#       xlab = "Year",
+#       ylab = "Temperature (°C)"
+#       )
+#     polygon(
+#       x = c(time(pred$max_ts), rev(time(pred$max_ts))),
+#       y = c(pred$max_lower, rev(pred$max_upper)),
+#       col = adjustcolor("lightblue", alpha.f = 0.25),
+#       border = NA
+#     )
+#     lines(pred$max_ts,col="steelblue",lty=2)
+#     lines(x_actual)
+# 
+#     # legend(
+#     # "topright", 
+#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"), 
+#     # col = c("black", "steelblue"), 
+#     # lty = c(1, 2), 
+#     # lwd = 2,
+#     # cex = 0.8
+#     # )
+#   }
+# }
+# par(mfrow=c(2,3))
+# plot_city_pred_compare(tor_pred,tor_min_ts,"Toronto","min")
+# plot_city_pred_compare(tor_pred,tor_max_ts,"Toronto","max")
+# plot_city_pred_compare(reg_pred,reg_min_ts,"Regina","min")
+# plot_city_pred_compare(reg_pred,reg_max_ts,"Regina","max")
+# plot_city_pred_compare(van_pred,van_min_ts,"Vancouver","min")
+# plot_city_pred_compare(van_pred,van_max_ts,"Vancouver","max")
+# 
+# 
+# # Gets MSE and RMSE of prediction
+# evaluate_city_pred <- function(pred,city_min_ts,city_max_ts){
+#   city_min_ts_w <- window(city_min_ts, start=start(pred$min_ts),end=end(pred$min_ts))
+#   city_max_ts_w <- window(city_max_ts, start=start(pred$max_ts),end=end(pred$max_ts))
+# 
+#   RMSE_min <- sqrt(mean((city_min_ts_w-pred$min_ts)^2))
+#   RMSE_max <-  sqrt(mean((city_max_ts_w-pred$max_ts)^2))
+#   RMSE <- cbind(RMSE_min,RMSE_max)
+# 
+#   MAE_min <- mean(abs(city_min_ts_w-pred$min_ts))
+#   MAE_max <- mean(abs(city_max_ts_w-pred$max_ts))
+#   MAE <- cbind(MAE_min, MAE_max)
+#   # MAPE_min = round(mean(abs((city_min_ts_w-pred$min_ts)/city_min_ts_w))*100,3)
+#   # MAPE_max = round(mean(abs((city_max_ts_w-pred$max_ts)/city_max_ts_w))*100,3)
+#   # MAPE = cbind(paste0(as.character(MAPE_min),"%"), paste0(as.character(MAPE_max),"%"))
+# 
+#   obs_in_PI_min <- sum((city_min_ts_w > pred$min_lower & city_min_ts_w < pred$min_upper))
+#   obs_in_PI_max <- sum((city_max_ts_w > pred$max_lower & city_min_ts_w < pred$max_upper))
+#   obs_in_PI <- cbind(obs_in_PI_min, obs_in_PI_max)*100/length(pred$min_ts)
+# 
+#   list(
+#     RMSE = round(RMSE,3),
+#     MAE = round(MAE,3),
+#     obs_in_PI = obs_in_PI
+#     # MAPE = MAPE
+#   )
+# }
+# 
+# tor_pred_eval <- evaluate_city_pred(tor_pred,tor_min_ts,tor_max_ts)
+# reg_pred_eval <- evaluate_city_pred(reg_pred,reg_min_ts,reg_max_ts)
+# van_pred_eval <- evaluate_city_pred(van_pred,van_min_ts,van_max_ts)
+# 
+# # Prediction accuracy metrics
+# pred_eval <- rbind(cbind(tor_pred_eval$RMSE,reg_pred_eval$RMSE,van_pred_eval$RMSE),
+#                    cbind(tor_pred_eval$MAE,reg_pred_eval$MAE,van_pred_eval$MAE),
+#                    cbind(tor_pred_eval$obs_in_PI,reg_pred_eval$obs_in_PI,van_pred_eval$obs_in_PI))
+#                    # cbind(tor_pred_eval$MAPE,reg_pred_eval$MAPE,van_pred_eval$MAPE)
+# 
+# colnames(pred_eval) <- c("Toronto Min",
+#                          "Toronto Max",
+#                          "Regina Min",
+#                          "Regina Max",
+#                          "Vancouver Min",
+#                          "Vancouver Max"
+#                          )
+# rownames(pred_eval) <- c("RMSE","MAE","Obs. in PI (%)")
+# pred_eval
+# 
+# 
+# RMSE_steps <- function(pred,city_ts,type){
+#   if(type != "min" && type != "max"){
+#     warning("Invalid temperature parameter, must be \"min\" or \"max\"")
+#     stop()
+#   }
+# 
+#   sq_errors <- c()
+#   city_ts_w <- window(city_ts, start=start(pred$min_ts),end=end(pred$min_ts))
+#   for(i in seq(1:length(pred$min_ts))){
+#     if(type=="min"){
+#       sq_errors <- append(sq_errors,((city_ts_w[i]-pred$min_ts[i])^2))
+#     }
+#     if(type=="max"){
+#       sq_errors <- append(sq_errors,((city_ts_w[i]-pred$max_ts[i])^2))
+#     }
+#   }
+#   sqrt(cumsum(sq_errors)/seq_along(sq_errors))
+# }
+# 
+# 
+# par(mfrow=c(2,3))
+# plot(RMSE_steps(tor_pred,tor_min_ts,"min"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Toronto Min Temp. Pred. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# plot(RMSE_steps(reg_pred,reg_min_ts,"min"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Regina Min Temp. Predic. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# plot(RMSE_steps(van_pred,van_min_ts,"min"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Vancouver Min Temp. Pred. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# plot(RMSE_steps(tor_pred,tor_max_ts,"max"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Toronto Max Temp. Pred. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# plot(RMSE_steps(reg_pred,reg_max_ts,"max"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Regina Max Temp. Pred. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# plot(RMSE_steps(van_pred,van_max_ts,"max"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Vancouver Max Temp. Pred. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# 
+# # Monthly Heatwave Plots and ACF/PACF
+# # (fig.width=8, fig.height=4 in the Rmd)
+# par(mfrow=c(1,3))
+# plot(heatwave_ts_monthly)
+# plot(reg_heatwave_ts_monthly)
+# plot(van_heatwave_ts_monthly)
+# par(mfrow=c(1,1))
+# 
+# # ACF and PACF of monthly heatwave counts, up to 48 months of lag
+# # (fig.width=6, fig.height=4 in the Rmd)
+# par(mfrow = c(2, 3))
+# acf(
+#   heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heatwaves - Toronto"
+# )
+# 
+# acf(
+#   reg_heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heatwaves - Regina"
+# )
+# 
+# acf(
+#   van_heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heatwaves - Vancouver"
+# )
+# 
+# pacf(
+#   heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heatwaves - Toronto"
+# )
+# 
+# pacf(
+#   reg_heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heatwaves - Regina"
+# )
+# 
+# pacf(
+#   van_heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heatwaves - Vancouver"
+# )
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Old Code (not updated for new cities)
+# if (FALSE) {
+# 
+# # Correlation matrix
+# data_combined <- cbind(
+#   Heatwave = heatwave_ts_monthly,
+#   Rain = rain_ts_monthly,
+#   Snow = snow_ts_monthly
+# )
+# 
+# corr <- round(cor(data_combined), 3)
+# 
+# corr_df <- data.frame(
+#   Series = rownames(corr),
+#   corr,
+#   row.names = NULL
+# )
+# 
+# 
+# # Create the two tables
+# table1 <- knitr::kable(
+#   summary_monthly,
+#   format = "latex",
+#   booktabs = TRUE,
+#   digits = 3
+# ) |>
+#   kableExtra::add_header_above(
+#     c("Summary statistics" = 6),
+#     bold = TRUE
+#   )
+# 
+# 
+# table2 <- knitr::kable(
+#   corr_df,
+#   format = "latex",
+#   booktabs = TRUE,
+#   digits = 3
+# ) |>
+#   kableExtra::add_header_above(
+#     c("Cross-series correlations" = 4),
+#     bold = TRUE
+#   )
+# 
+# 
+# # Display side by side (these cat() calls were for results='asis' in Rmd)
+# cat("\\begin{table}[!ht]\n")
+# cat("\\centering\n")
+# cat("\\caption{Summary statistics and cross-series correlations.}\n")
+# 
+# cat("\\begin{minipage}[t]{0.44\\textwidth}\n")
+# cat("\\centering\n")
+# cat(table1)
+# cat("\n\\end{minipage}\n")
+# 
+# cat("\\hspace{0.06\\textwidth}\n")
+# 
+# cat("\\begin{minipage}[t]{0.44\\textwidth}\n")
+# cat("\\centering\n")
+# cat(table2)
+# cat("\n\\end{minipage}\n")
+# 
+# cat("\\end{table}\n")
+# 
+# 
+# # Yearly ACF/PACF (chunk: yearly-acf-pacf)
+# par(mfrow = c(2, 3))
+# 
+# acf(
+#   heatwave_ts_yearly,
+#   main = "ACF: Heatwaves"
+# )
+# 
+# 
+# acf(
+#   rain_ts_yearly,
+#   main = "ACF: Heavy Rain"
+# )
+# 
+# acf(
+#   snow_ts_yearly,
+#   main = "ACF: Heavy Snow"
+# )
+# 
+# pacf(
+#   heatwave_ts_yearly,
+#   main = "PACF: Heatwaves"
+# )
+# 
+# pacf(
+#   rain_ts_yearly,
+#   main = "PACF: Heavy Rain"
+# )
+# 
+# pacf(
+#   snow_ts_yearly,
+#   main = "PACF: Heavy Snow"
+# )
+# 
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Monthly ACF/PACF - old version (chunk: monthly-acf-pacf)
+# par(mfrow = c(2, 3))
+# acf(
+#   heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heatwaves"
+# )
+# 
+# acf(
+#   rain_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heavy Rain"
+# )
+# 
+# acf(
+#   snow_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heavy Snow"
+# )
+# 
+# pacf(
+#   heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heatwaves"
+# )
+# 
+# pacf(
+#   rain_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heavy Rain"
+# )
+# 
+# pacf(
+#   snow_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heavy Snow"
+# )
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Decompositions
+# heatwave_decomp <- decompose(
+#   heatwave_ts_monthly,
+#   type = "additive"
+# )
+# 
+# plot(heatwave_decomp)
+# 
+# rain_decomp <- decompose(
+#   rain_ts_monthly,
+#   type = "additive"
+# )
+# 
+# plot(rain_decomp)
+# 
+# snow_decomp <- decompose(
+#   snow_ts_monthly,
+#   type = "additive"
+# )
+# plot(snow_decomp)
+# 
+# 
+# # Trend plots (fig.width=7, fig.height=2.7 in the Rmd)
+# par(mfrow = c(1, 3))
+# 
+# plot(
+#   heatwave_decomp$trend,
+#   type = "l",
+#   lwd = 2,
+#   xlab = "Year",
+#   ylab = "Trend",
+#   main = "Heatwave Trend"
+# )
+# 
+# plot(
+#   rain_decomp$trend,
+#   type = "l",
+#   lwd = 2,
+#   xlab = "Year",
+#   ylab = "Trend",
+#   main = "Heavy Rain Trend"
+# )
+# 
+# plot(
+#   snow_decomp$trend,
+#   type = "l",
+#   lwd = 2,
+#   xlab = "Year",
+#   ylab = "Trend",
+#   main = "Heavy Snow Trend"
+# )
+# 
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Monthly time series plots (fig.width=6, fig.height=6 in the Rmd)
+# par(mfrow = c(3, 1))
+# 
+# plot(
+#   window(heatwave_ts_monthly, start = c(1990, 1)),
+#   type = "l",
+#   main = "Monthly Heatwave Frequency",
+#   xlab = "Year",
+#   ylab = "Heatwaves"
+# )
+# 
+# plot(
+#   window(rain_ts_monthly, start = c(1990, 1)),
+#   type = "l",
+#   main = "Monthly Heavy Rainfall Days",
+#   xlab = "Year",
+#   ylab = "Days"
+# )
+# 
+# plot(
+#   window(snow_ts_monthly, start = c(1990, 1)),
+#   type = "l",
+#   main = "Monthly Heavy Snowfall Days",
+#   xlab = "Year",
+#   ylab = "Days"
+# )
+# 
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Yearly time series plots (fig.width=5, fig.height=3 in the Rmd)
+# par(mfrow = c(1, 3))
+# 
+# # Heatwaves
+# plot(
+#   heatwave_ts_yearly,
+#   type = "o",
+#   pch = 20,
+#   xlab = "Year",
+#   ylab = "Number of Heatwaves",
+#   main = "Annual Heatwave Frequency"
+# )
+# 
+# 
+# # Heavy rainfall
+# plot(
+#   rain_ts_yearly,
+#   type = "o",
+#   pch = 20,
+#   xlab = "Year",
+#   ylab = "Heavy Rainfall Days",
+#   main = "Annual Heavy Rainfall Days"
+# )
+# 
+# 
+# 
+# # Heavy snowfall
+# plot(
+#   snow_ts_yearly,
+#   type = "o",
+#   pch = 20,
+#   xlab = "Year",
+#   ylab = "Heavy Snowfall Days",
+#   main = "Annual Heavy Snowfall Days"
+# )
+# 
+# # Reset plotting layout
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Seasonality plots (fig.width=5, fig.height=3 in the Rmd)
+# rain_seasonality <- rain_decomp$seasonal[1:12]
+# heatwave_seasonality <- heatwave_decomp$seasonal[1:12]
+# snow_seasonality <- snow_decomp$seasonal[1:12]
+# 
+# par(
+#   mfrow = c(1, 3),
+#   mar = c(5, 4, 3, 1)
+# )
+# 
+# # Seasonal effect is how much a particular month tends to be above or below the underlying trend
+# plot(
+#   1:12,
+#   rain_seasonality,
+#   type = "o",
+#   xaxt = "n",
+#   xlab = "Month",
+#   ylab = "Seasonal Effect",
+#   main = "Heavy Rain"
+# )
+# 
+# axis(
+#   1,
+#   at = 1:12,
+#   labels = month.abb
+# )
+# 
+# plot(
+#   1:12,
+#   heatwave_seasonality,
+#   type = "o",
+#   xaxt = "n",
+#   xlab = "Month",
+#   ylab = "Seasonal Effect",
+#   main = "Heatwaves Frequency"
+# )
+# axis(1, at = 1:12, labels = month.abb)
+# 
+# plot(
+#   1:12,
+#   snow_seasonality,
+#   type = "o",
+#   xaxt = "n",
+#   xlab = "Month",
+#   ylab = "Seasonal Effect",
+#   main = "Heavy Snowfall"
+# )
+# axis(1, at = 1:12, labels = month.abb)
+# par(mfrow = c(1, 1))
+# 
+# }  # end if (FALSE)
 ```
