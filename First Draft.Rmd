@@ -483,6 +483,15 @@ This is what we used to answer our third research question, wheather observed ex
 ```
 
 ```{=latex}
+\subsection{Forecasting Observations}
+We used the period from 1970 to 1999 to fit our VAR models, while the remaining observations from 2000 to 2025 were held out for validation. For each city, we generated 1,000 simulated temperature paths over the validation period and identified heatwaves using the same temperature thresholds identified in our data preparation section. 
+
+We then compared the observed and simulated annual heatwave frequencies, looking at the total number of heatwaves per simulation. In particular, we compared the observed values with the corresponding simulated heatwave counts, including their 95% intervals and upper-tail probabilities.
+
+This is what we used to answer our third research question, wheather observed extremes exed historical obervations.
+```
+
+```{=latex}
 \section{Model Evaluation}
 
 \section{Findings}
@@ -3547,6 +3556,249 @@ van_eval <- evaluate_city_var(
 
 van_eval$comparison
 van_eval$metrics
+
+
+
+```
+
+```{r}
+# Prediction Training: 1970–2019
+tor_pred_train_min <- window(tor_min_ts, end = c(2019, 365))
+tor_pred_train_max <- window(tor_max_ts, end = c(2019, 365))
+reg_pred_train_min <- window(reg_min_ts, end = c(2019, 365))
+reg_pred_train_max <- window(reg_max_ts, end = c(2019, 365))
+van_pred_train_min <- window(van_min_ts, end = c(2019, 365))
+van_pred_train_max <- window(van_max_ts, end = c(2019, 365))
+
+# Prediction Validation: 2020–2025
+tor_pred_val_min <- window(tor_min_ts, start = c(2020, 1))
+tor_pred_val_max <- window(tor_max_ts, start = c(2020, 1))
+reg_pred_val_min <- window(reg_min_ts, start = c(2020, 1))
+reg_pred_val_max <- window(reg_max_ts, start = c(2020, 1))
+van_pred_val_min <- window(van_min_ts, start = c(2020, 1))
+van_pred_val_max <- window(van_max_ts, start = c(2020, 1))
+
+tor_pred_model <- fit_city_var(
+  tor_pred_train_min, tor_pred_train_max, p = 19
+)
+
+reg_pred_model <- fit_city_var(
+  reg_pred_train_min, reg_pred_train_max, p = 10
+)
+
+van_pred_model <- fit_city_var(
+  van_pred_train_min, van_pred_train_max, p = 13
+)
+
+diagnose_city_var(tor_pred_model)
+diagnose_city_var(reg_pred_model)
+diagnose_city_var(van_pred_model)
+
+```
+
+```{r}
+# Number of steps to predict ahead
+n=10
+
+# Forecast n observations of min and max temperatures for a specific city
+city_predict <- function(model,n){
+  X_future <- forecast::fourier(
+    model$max_ts,
+    K = model$K,
+    h = n
+  )
+  colnames(X_future) <- gsub("-",".",colnames(X_future))
+  
+  pred <- predict(model$fit,n.ahead=n,dumvar=X_future)
+  
+  list(
+    pred = pred,
+    min_ts = ts(pred$fcst$min[, "fcst"],start=2020,frequency=365),
+    max_ts = ts(pred$fcst$max[, "fcst"],start=2020,frequency=365),
+    min_lower = ts(pred$fcst$min[, "lower"],start=2020,frequency=365),
+    max_lower = ts(pred$fcst$max[, "lower"],start=2020,frequency=365),
+    min_upper = ts(pred$fcst$min[, "upper"],start=2020,frequency=365),
+    max_upper = ts(pred$fcst$max[, "upper"],start=2020,frequency=365)
+  )
+}
+
+# Forecast using fitted models
+tor_pred <- city_predict(tor_pred_model,n)
+reg_pred <- city_predict(reg_pred_model,n)
+van_pred <- city_predict(van_pred_model,n)
+
+
+# Helper function for plotting forecasts
+year_to_index <- function(k){
+  which(seq(1970,2025,1/365) %in% k)
+}
+
+
+plot_city_pred <- function(pred,city,type,n){
+  if(type != "min" && type != "max"){
+    warning("Invalid temperature parameter, must be \"min\" or \"max\"")
+    stop()
+  }
+  
+  type_2 = "Minimum"
+  if(type == "max"){
+    type_2 = "Maximum"
+  }
+  plot(
+    pred$pred,
+    names=type,
+    main = paste(city, type_2, "Temperature Forecast"),
+    xlim = year_to_index(c(2019+((365-n)/365),2020+(n/365))),
+    ylim = c(-40,40),
+    xlab = "Number of Observations",
+    ylab = "Temperature (°C)"
+  )
+  # legend(
+  #   "topleft", 
+  #   legend = c("Predicted Temperature (°C)", "95% CI"), 
+  #   col = c("blue", "steelblue"), 
+  #   lty = c(2, 2), 
+  #   lwd = 2,
+  #   cex = 0.8
+  # )
+}
+
+# Plot forecasts with 95% prediction intervals
+
+par(mfrow=c(2,3))
+plot_city_pred(tor_pred,"Toronto","min",n)
+plot_city_pred(tor_pred,"Toronto","max",n)
+plot_city_pred(reg_pred,"Regina","min",n)
+plot_city_pred(reg_pred,"Regina","max",n)
+plot_city_pred(reg_pred,"Vancouver","min",n)
+plot_city_pred(reg_pred,"Vancouver","max",n)
+
+
+plot_city_pred_compare <- function(pred,city_ts,city,type){
+  if(type != "min" && type != "max"){
+    warning("Invalid temperature parameter, must be \"min\" or \"max\"")
+    stop()
+  }
+  
+  if(type == "min"){
+    x_actual = window(city_ts,start=start(pred$min_ts),end=end(pred$min_ts))
+    plot(
+      x_actual,
+      ylim = range(c(pred$min_lower-10, pred$min_upper+10)),
+      main = paste(city, "Minimum Temp"),
+      xlab = "Year",
+      ylab = "Temperature (°C)"
+      )
+    polygon(
+      x = c(time(pred$min_ts), rev(time(pred$min_ts))),
+      y = c(pred$min_lower, rev(pred$min_upper)),
+      col = adjustcolor("lightblue", alpha.f = 0.25),
+      border = NA
+    )
+    lines(pred$min_ts,col="steelblue",lty=2)
+    lines(x_actual)
+    
+    # legend(
+    #   "topright", 
+    #   legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"), 
+    #   col = c("black", "steelblue"), 
+    #   lty = c(1, 2), 
+    #   lwd = 2,
+    #   cex = 0.8
+    # )
+  }
+  
+  if(type == "max"){
+    x_actual = window(city_ts,start=start(pred$max_ts),end=end(pred$max_ts))
+    plot(
+      x_actual,
+      ylim = range(c(pred$max_lower-10, pred$max_upper+10)),
+      main = paste(city, "Maximum Temp"),
+      xlab = "Year",
+      ylab = "Temperature (°C)"
+      )
+    polygon(
+      x = c(time(pred$max_ts), rev(time(pred$max_ts))),
+      y = c(pred$max_lower, rev(pred$max_upper)),
+      col = adjustcolor("lightblue", alpha.f = 0.25),
+      border = NA
+    )
+    lines(pred$max_ts,col="steelblue",lty=2)
+    lines(x_actual)
+    
+    # legend(
+    #   "topright", 
+    #   legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"), 
+    #   col = c("black", "steelblue"), 
+    #   lty = c(1, 2), 
+    #   lwd = 2,
+    #   cex = 0.8
+    # )
+  }
+}
+par(mfrow=c(2,3))
+plot_city_pred_compare(tor_pred,tor_min_ts,"Toronto","min")
+plot_city_pred_compare(tor_pred,tor_max_ts,"Toronto","max")
+plot_city_pred_compare(reg_pred,tor_min_ts,"Regina","min")
+plot_city_pred_compare(reg_pred,tor_max_ts,"Regina","max")
+plot_city_pred_compare(van_pred,tor_min_ts,"Vancouver","min")
+plot_city_pred_compare(van_pred,tor_max_ts,"Vancouver","max")
+
+```
+```{r}
+
+# Gets MSE and RMSE of prediction
+evaluate_city_pred <- function(pred,city_min_ts,city_max_ts){
+  city_min_ts_w <- window(city_min_ts, start=start(pred$min_ts),end=end(pred$min_ts))
+  city_max_ts_w <- window(city_max_ts, start=start(pred$max_ts),end=end(pred$max_ts))
+  
+  RMSE_min <- sqrt(mean((city_min_ts_w-pred$min_ts)^2))
+  RMSE_max <-  sqrt(mean((city_max_ts_w-pred$max_ts)^2))
+  RMSE <- cbind(RMSE_min,RMSE_max)
+  
+  MAE_min <- mean(abs(city_min_ts_w-pred$min_ts))
+  MAE_max <- mean(abs(city_max_ts_w-pred$max_ts))
+  MAE <- cbind(MAE_min, MAE_max)
+  # MAPE_min = round(mean(abs((city_min_ts_w-pred$min_ts)/city_min_ts_w))*100,3)
+  # MAPE_max = round(mean(abs((city_max_ts_w-pred$max_ts)/city_max_ts_w))*100,3)
+  # MAPE = cbind(paste0(as.character(MAPE_min),"%"), paste0(as.character(MAPE_max),"%"))
+  
+  obs_in_PI_min <- sum((city_min_ts_w > pred$min_lower & city_min_ts_w < pred$min_upper))
+  obs_in_PI_max <- sum((city_max_ts_w > pred$max_lower & city_min_ts_w < pred$max_upper))
+  obs_in_PI <- cbind(obs_in_PI_min, obs_in_PI_max)/length(pred$min_ts)
+  
+  list(
+    RMSE = round(RMSE,3),
+    MAE = round(MAE,3),
+    obs_in_PI = obs_in_PI
+    # MAPE = MAPE
+  )
+}
+
+tor_pred_eval <- evaluate_city_pred(tor_pred,tor_min_ts,tor_max_ts)
+reg_pred_eval <- evaluate_city_pred(reg_pred,reg_min_ts,reg_max_ts)
+van_pred_eval <- evaluate_city_pred(van_pred,van_min_ts,van_max_ts)
+
+# Prediction accuracy metrics
+pred_eval <- rbind(cbind(tor_pred_eval$RMSE,reg_pred_eval$RMSE,van_pred_eval$RMSE),
+                   cbind(tor_pred_eval$MAE,reg_pred_eval$MAE,van_pred_eval$MAE),
+                   cbind(tor_pred_eval$obs_in_PI,reg_pred_eval$obs_in_PI,van_pred_eval$obs_in_PI))
+                   # cbind(tor_pred_eval$MAPE,reg_pred_eval$MAPE,van_pred_eval$MAPE)
+
+colnames(pred_eval) <- c("Toronto Min",
+                         "Toronto Max",
+                         "Regina Min",
+                         "Regina Max",
+                         "Vancouver Min",
+                         "Vancouver Max"
+                         )
+rownames(pred_eval) <- c("RMSE","MAE","Obs. in PI")
+pred_eval
+
+
+```
+
+```{r}
 
 
 # Monthly Heatwave Plots and ACF/PACF
