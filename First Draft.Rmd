@@ -475,24 +475,29 @@ ggplot(qq_data, aes(x = theoretical, y = observed,
 ```
 
 
-```{=latex}
-\subsection{Model Validation}
-We used the period from 1970 to 1999 to fit our VAR models, while the remaining observations from 2000 to 2025 were held out for validation. For each city, we generated 1,000 simulated temperature paths over the validation period and identified heatwaves using the same temperature thresholds identified in our data preparation section. 
-
-We then compared the observed and simulated annual heatwave frequencies, looking at the total number of heatwaves per simulation. Then we computed their 95% intervals and upper-tail probabilities.
-
-This is what we used to answer our third research question, wheather observed extremes exeded historical obervations.
-
-Our first research question was answered using our data exploration section from above.
-```
 
 ```{=latex}
-\subsection{Forecasting Observations}
-We used the period from 1970 to 1999 to fit our VAR models, while the remaining observations from 2000 to 2025 were held out for validation. For each city, we generated 1,000 simulated temperature paths over the validation period and identified heatwaves using the same temperature thresholds identified in our data preparation section. 
+% Note to self: add an example of a simulated trajectory here later
 
-We then compared the observed and simulated annual heatwave frequencies, looking at the total number of heatwaves per simulation. In particular, we compared the observed values with the corresponding simulated heatwave counts, including their 95% intervals and upper-tail probabilities.
+\section{Temperature Simulations}
+We used the period from 1970 to 1999 to fit our bivariate VAR models for each city, while the remaining observations from 2000 to 2025 were held out for validation against our simulation. For each city, we generated 1,000 simulated temperature paths over the validation period and identified heatwaves using the same temperature thresholds identified in our data preparation section.
 
-This is what we used to answer our third research question, wheather observed extremes exed historical obervations.
+Each simulation began with the final $p$ observed temperature pairs from the fitting period, where $p$ is the order of our selected VAR model. Subsequent minimum and maximum temperatures were simulated jointly using the VAR models. At each step, we drew a random bivariate innovation from the fitted residual distribution.
+
+For each simulated path, we identified heatwaves using the criteria discussed in the Data Preparation section. We then compared the observed and simulated annual heatwave frequencies, looking at the total number of heatwaves per simulation. In particular, we compared the observed values with the corresponding average simulated heatwave counts, including their 95\% intervals and upper-tail probabilities as the proportion of the simulations with a value at least as large as the observed value.
+
+This is what we used to answer our third research question: whether heatwaves are becoming more extreme than expected compared to historical predictions.
+
+\subsection{Hypothesis Testing}
+We test the following hypothesis:
+
+$$H_0: Heatwave counts from 2000-2025 are what we expect based on prediction from 1970-1999 data.$$
+$$H_1: Heatwave counts from 2000-2025 are more frequent than what we expect based on prediction from 1970-1999 data.$$
+
+
+
+
+\subsection{}
 ```
 
 ```{=latex}
@@ -1192,10 +1197,6 @@ pacf(tor_min_ts, lag.max=100)
 pacf(reg_min_ts, lag.max=100)
 pacf(van_min_ts, lag.max=100)
 par(mfrow=c(1,1))
-
-# Attempting SARIMA modeling
-# tor_max_fit = auto.arima(tor_max_ts, seasonal=TRUE)
-# tor_max_fit
 
 tor_max_decomp = decompose(tor_max_ts)
 reg_max_decomp = decompose(reg_max_ts)
