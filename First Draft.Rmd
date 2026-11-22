@@ -34,7 +34,7 @@ header-includes:
 \vspace*{\fill}
 
 {\fontsize{28}{34}\selectfont\bfseries
-STAD57 Project Proposal
+STAD57 Project Draft
 \par}
 
 \vspace{2cm}
@@ -66,20 +66,13 @@ library(tsDyn)
 ```{=latex}
 \section{Introduction}
 
-Over the past year, extreme heat has been a noticeable issue in Toronto. In late June, the city experienced a week-long heat wave, with temperatures reaching 36°C and high humidity making the conditions even more severe. Sadly, this also lead to an increase in heat-related emergency room visits, and is particularely concerning in the face of the staffing and financial pressures that Ontario hospitals haev been facing. 
-(\url{https://www.cbc.ca/news/canada/toronto/toronto-er-visits-heat-wave-9.7260925})
-(\url{https://www.cbc.ca/news/canada/toronto/ontario-hospitals-job-cuts-9.7177023})
+Over the past year, extreme heat has been a noticeable issue in Toronto. In late June, the city experienced a week-long heat wave, with temperatures reaching 36°C and high humidity making the conditions even more severe. Sadly, this also lead to an increase in heat-related emergency room visits (Mendes \& Kasonga, 2026), and is particularely concerning in the face of the staffing and financial pressures that Ontario hospitals have been facing (Jones, 2026).
 
-Unfortunately, these conditions are not unique to Toronto. As global temperatures continue to rise due to climate change, extreme heat events are becoming more frequent and intense around the world. Rising average temperatures also mean that temperatures which were historically considered extreme are becoming more common. As a result, it is becoming increasingly important to understand how these changes may affect different regions.
-(\url{https://assets.ctfassets.net/cxgxgstp8r5d/4xsn9TLNNtmuTOTzNr2Txl/43dfdaed84074d4e4f481eefff0fbbff/Report__Climate_Change_and_the_Escalation_of_Global_Extreme_Heat__Heat_Action_Day_2025_.pdf})
+Unfortunately, these conditions are not unique to Toronto. As global temperatures continue to rise due to climate change, extreme heat events are becoming more frequent and intense around the world. Rising average temperatures also mean that temperatures which were historically considered extreme are becoming more common (Giguere et al., 2025). As a result, it is becoming increasingly important to understand how these changes may affect different regions.
 
-Given these trends, we wanted to investigate how heatwave patterns differ across Canada and whether the most extreme heat conditions are becoming more severe than what would be expected based on historical patterns. To do so, we examined temperature patterns in three Canadian cities: Toronto, Vancouver, and Regina. We chose these cities to compare different regions in Canada, namely Central Canada, the West Coast, and a Prarie Province. 
-(\url{https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html})
-They also experience different climate conditions, which allow us to compare how heatwaves behave across different regions.
-(\url{https://vancouver.ca/news-calendar/our-city.aspx})(\url{https://pgme.utoronto.ca/toronto-culture-climate})
-We defined heatwaves as at least three consecutive days in which both the daily minimum and maximum temperatures exceed specified thresholds.
-(\url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html#annex-b})
-Based on this, our paper focuses on these three research questions:
+Given these trends, we wanted to investigate how heatwave patterns differ across Canada and whether the most extreme heat conditions are becoming more severe than what would be expected based on historical patterns. To do so, we examined temperature patterns in three Canadian cities: Toronto, Vancouver, and Regina. We chose these cities to compare different regions in Canada, namely Central Canada, the West Coast, and a Prarie Province (Immigration, Refugees and Citizenship Canada, 2012). They also experience different climate conditions, which allow us to compare how heatwaves behave across different regions.
+
+We defined heatwaves as at least three consecutive days in which both the daily minimum and maximum temperatures exceed specified thresholds (Cannon et al., 2026). Based on this, our paper focuses on these three research questions:
 \begin{enumerate}
   \item How do heatwave patterns differ among Toronto, Vancouver, and Regina?
   \item How accurately can time series models forecast future minimum and maximum temperatures, which are used to identify heatwaves?
@@ -90,43 +83,38 @@ Based on this, our paper focuses on these three research questions:
 ```{=latex}
 \section{Background}
 
-Global warming is occurring at a rate about 0.2°C per decade [1], and Canada's average temeperature has increased by 2.3°C since 1948, with the rate twice as fast as the global average [2].
+Global warming is occurring at a rate about 0.2°C per decade (Lindsey \& Dahlman, 2025), and Canada's average temperature has increased by 2.3°C since 1948, with the rate twice as fast as the global average (Environment and Climate Change Canada, 2026).
 
-Beside rising temperatures, extreme heat events have also become more frequent in Canada. Between 1948 and 2023, 60% of the 681 weather stations across Canada showed an increasing trend in the annual number of days of extreme heat events, while 19% showed a decreasing trend. In terms of intensity, among the 538 weather stations with sufficient observations, 55% reported an increase in daytime heat intensity, and 65% reported an increase in nighttime heat intensity. However, not all trends observed at each station were significant, suggesting that changes in extreme heat conditions are not consistent across Canada [3].
+Beside rising temperatures, extreme heat events have also become more frequent in Canada. Between 1948 and 2023, 60% of the 681 weather stations across Canada showed an increasing trend in the annual number of days of extreme heat events, while 19% showed a decreasing trend. In terms of intensity, among the 538 weather stations with sufficient observations, 55% reported an increase in daytime heat intensity, and 65% reported an increase in nighttime heat intensity. However, not all trends observed at each station were significant, suggesting that changes in extreme heat conditions are not consistent across Canada (Environment and Climate Change Canada, 2025).
 
-There were historical extreme heat events that have demonstrated how severe these can be. For instance, the heat dome in British Columbia from June 25 to July 1, 2021. During this period, 619 people died due to extreme heat, and one of the Health Service Delivery Areas with the highest heat-related mortality rate was Vancouver [4]. In Regina, its temperature reached 41.3°C on August 11, 2018, breaking its historical record for August temperatures [5]. The effects of heatwaves can be very dangerous for human health and society. They may result in heat exhaustion and heatstroke that can bring about health issues. Moreover, heatwaves can damage essential services like electricity and transport, and lower productivity [6].
+There were historical extreme heat events that have demonstrated how severe these can be. For instance, the heat dome in British Columbia from June 25 to July 1, 2021. During this period, 619 people died due to extreme heat, and one of the Health Service Delivery Areas with the highest heat-related mortality rate was Vancouver (British Columbia Coroners Service, 2022). In Regina, its temperature reached 41.3°C on August 11, 2018, breaking its historical record for August temperatures (Environment and Climate Change Canada, 2019). The effects of heatwaves can be very dangerous for human health and society. They may result in heat exhaustion and heatstroke that can bring about health issues. Moreover, heatwaves can damage essential services like electricity and transport, and lower productivity (World Health Organization, 2026).
 
-Moreover, the three cities selected for this project vary in their climate conditions. "Toronto has a semi-continental climate, with warm, humid summers and cold winters," moderated by its proximity to Lake Ontario [7]. Regina has a continental climate characterized by warm, dry summers and very cold winters [8]. Conversely, Vancouver has a mild oceanic climate influenced by its coastal location, resulting in relatively warmer temperatures throughout the year [9]. These differences in climate characteristics may have an impact on heatwave patterns across the three cities, providing us with motivation to analyze and compare them.
-
-
-1. \url{https://www.climate.gov/news-features/understanding-climate/climate-change-global-temperature}
-2. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/temperature-change.html}
-(thresholds) 3. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
-4. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf}
-5. \url{https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2018.html}
-6. \url{https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health}
-7. \url{https://pgme.utoronto.ca/toronto-culture-climate}
-8. \url{https://www.uregina.ca/ur-international/student-services/climate-environment.html}
-9. \url{https://vancouver.ca/news-calendar/our-city.aspx}
+Moreover, the three cities selected for this project vary in their climate conditions. "Toronto has a semi-continental climate, with warm, humid summers and cold winters," moderated by its proximity to Lake Ontario (University of Toronto, n.d.). Regina has a continental climate characterized by warm, dry summers and very cold winters (University of Regina, n.d.). Conversely, Vancouver has a mild oceanic climate influenced by its coastal location, resulting in relatively warmer temperatures throughout the year (City of Vancouver, n.d.). These differences in climate characteristics may have an impact on heatwave patterns across the three cities, providing us with motivation to analyze and compare them.
 ```
 
 ```{=latex}
-Data Preparation
+\section{Data Preparation}
 
 Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected six weather stations for three Canadian cities, Toronto, Regina, and Vancouver. \\
-Stations covering period January 1, 1970 -- June 13, 2013: \\
-1. TORONTO LESTER B. PEARSON INT'L A \\
-2. REGINA INT'L A \\
-3. VANCOUVER INT'L A \\
-Stations covering period June 14, 2013 -- December 31, 2025: \\
-4. TORONTO INTL A \\
-5. REGINA RCS \\
-6. VANCOUVER INTL A \\
+Stations covering period January 1, 1970 -- June 13, 2013: 
+\begin{itemize}
+\item TORONTO LESTER B. PEARSON INT'L A 
+\item REGINA INT'L A 
+\item VANCOUVER INT'L A
+\end{itemize}
+
+Stations covering period June 14, 2013 -- December 31, 2025: 
+\begin{itemize}
+\item TORONTO LESTER B. PEARSON INTL A 
+\item REGINA RCS
+\item VANCOUVER INTL A
+\end{itemize}
+
 For each city, the two stations are located in approximately the same geographic area shown on the map from ClimateData.ca. Their records were combined to construct a daily dataset covering 56 years.
 
 Before our analysis, we made some adjustments to the data for consistency. For each leap year, we replaced the temperatures recorded on February 28 with the average temperatures of February 28 and February 29, and then removed February 29. This ensured that every year contained 365 observations. Missing temperature values were filled using linear interpolation, which estimates missing values based on nearest available values before and after each missing observation.
 
-Using R, heatwave events were identified based on the regional extreme heat temperature thresholds established by Environment and Climate Change Canada [3]. A heatwave was defined as a period of at least three consecutive days during which both the maximum and minimum temperatures met or exceeded their respective regional thresholds (See Table~\ref{tab:thresholds}). Each qualifying period was counted as one heatwave event.
+Using R, heatwave events were identified based on the regional extreme heat temperature thresholds established by Environment and Climate Change Canada (2025). A heatwave was defined as a period of at least three consecutive days during which both the maximum and minimum temperatures met or exceeded their respective regional thresholds (See Table~\ref{tab:thresholds}). Each qualifying period was counted as one heatwave event.
 
 \begin{center}
 \begingroup
@@ -191,10 +179,9 @@ hw_monthly <- list(Toronto = heatwave_monthly, Regina = reg_heatwave_monthly, Va
 
 ```{=latex}
 \subsection{Summary Statistics}
-\begin{itemize}
-  \item Table~\ref{tab:daily-summary} summarises the daily minimum and maximum temperatures across all three cities. As we can see, Vancouver is the on average warmest city, which aligns with its climate, as defiend in the background. Regina on the other hand is on average the coldest city, as well as the city with the highest variability in temperature. Toronto's temperatures lie in-between the other teo cities, likley due to its moderate climate.
-  \item Since heatwaves are rare, we will summarise them by year rather than by month. Table~\ref{tab:hw-decade} shows the average number of heatwaves per year for every 5 years. Here, Toronto has had the most heatwaves on average, and both Toronto and Vancouver have seen an increase in heatwaves in recent decades. Interestingly, Regina has seen a decrease in the 5-year mean of heatwaves, with the city having the most heatwaves between 1970 and 1989. 
-\end{itemize}
+Table~\ref{tab:daily-summary} summarises the daily minimum and maximum temperatures across all three cities. As we can see, Vancouver is the on average warmest city, which aligns with its climate, as defined in the background. Regina on the other hand is on average the coldest city, as well as the city with the highest variability in temperature. Toronto's temperatures lie in-between the other two cities, likely due to its moderate climate.
+Since heatwaves are rare, we will summarise them by year rather than by month. Table~\ref{tab:hw-decade} shows the average number of heatwaves per year for every 5 years. Here, Toronto has had the most heatwaves on average, and both Toronto and Vancouver have seen an increase in heatwaves in recent decades. Interestingly, Regina has seen a decrease in the 5-year mean of heatwaves, with the city having the most heatwaves between 1970 and 1989. 
+
 ```
 
 ```{r daily-summary, echo=FALSE}
@@ -228,22 +215,19 @@ knitr::kable(
   hw_5yr, digits = 2, booktabs = TRUE,
   col.names = c("1970-74", "1975-79", "1980-84", "1985-89", "1990-94", "1995-99",
                 "2000-04", "2005-09", "2010-14", "2015-19", "2020-25"),
-  caption = "Average number of heatwaves per year, in five-year periods."
+  caption = "Average number of heatwaves."
 ) |>
   kableExtra::kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 7)
 ```
 
 ```{=latex}
 \subsection{Trends and Seasonality}
-\begin{itemize}
-  \item The top row of Figure~\ref{fig:ts-plots} shows daily maximum (blue) and minimum (taupe) temperature over the last ten years. All three cities show a repeating annual seasonality, with temperatures being highest in the summer months, and lowest during the winter.
-  \item The middle row shows the number of heatwaves per year since 1970. Here, Toronto's and Vancouver's heatwaves have increased since then. Regina has had less heatwaves after 2000 than before. 
-  \item The dotted line at 2000 marks the split between the training period (1970-1999) and the validation period (2000-2025).
-  \item The bottom row shows the linear trend in each city for both time series, which shows that the temperatures for all cities are slowly increasing.
-\end{itemize}
+The top row of Figure~\ref{fig:ts-plots} shows daily maximum (blue) and minimum (taupe) temperature over the last ten years. All three cities show a repeating annual seasonality, with temperatures being highest in the summer months, and lowest during the winter.
+The middle row shows the number of heatwaves per year since 1970. Here, Toronto's and Vancouver's heatwaves have increased since then. Regina has had less heatwaves after 2000 than before. The dotted line at 2000 marks the split between the training period (1970-1999) and the validation period (2000-2025).
+The bottom row shows the linear trend in each city for both time series, which shows that the temperatures for all cities are slowly increasing.
 
 ```
-```{r ts-plots, echo=FALSE, fig.width=7, fig.height=6.3, fig.align='center', fig.pos='H', fig.cap="Top: daily maximum (taupe) and minimum (blue) temperatures, 2016-2025. Middle: heatwaves per year, 1970-2025. Bottom: linear trends in daily maximum and minimum temperatures, 1970-2025."}
+```{r ts-plots, echo=FALSE, fig.width=7, fig.height=3.5, fig.align='center', fig.pos='H', fig.cap="Top: daily maximum (taupe) and minimum (blue) temperatures, 2016-2025. Middle: heatwaves per year, 1970-2025. Bottom: linear trends in daily maximum and minimum temperatures, 1970-2025."}
 op <- par(mfrow = c(3, 3), mar = c(3, 3.2, 2, 0.6),
           mgp = c(1.8, 0.6, 0), cex = 0.7)
 
@@ -256,10 +240,6 @@ for (city in cities) {
        xlab = "", ylab = "Temperature (°C)", main = city)
   lines(mn, col = "#77A6B6")
 
-  if (city == cities[1]) {
-    legend("bottom", legend = c("Daily max", "Daily min"),
-           col = c("#D69B99", "#77A6B6"), lty = 1, bty = "n", cex = 0.8)
-  }
 }
 
 # Middle row: heatwaves per year
@@ -294,15 +274,11 @@ par(op)
 ```
 ```{=latex}
 \subsection{Relationships}
-\begin{itemize}
-  \item Table~\ref{tab:corr} shows correlations between the daily minimum and maximum temperatures after removing the trend and seasonal components using decomposition. 
-  \item Within each city, minimum and maximum are very correlated (ranging from 0.6 to 0.73). 
-  \item Correlations between cities are weaker (ranging from -0.09 to 0.38).
-\end{itemize}
+Table~\ref{tab:corr} shows correlations between the daily minimum and maximum temperatures after removing the trend and seasonal components using decomposition. Within each city, minimum and maximum are very correlated (ranging from 0.6 to 0.73). Correlations between cities are weaker (ranging from -0.09 to 0.38).
 ```
 
 
-```{r corr, echo=FALSE, fig.width=3.6, fig.height=3.2, fig.align='center', fig.pos='H', fig.cap="Correlations between daily minimum and maximum temperatures after removing trend and seasonality."}
+```{r corr, echo=FALSE, fig.width=3.6, fig.height=3.0, fig.align='center', fig.pos='H', fig.cap="Correlations between daily minimum and maximum temperatures after removing trend and seasonality."}
 # *_decomp objects come from the appendix code
 corr_mat <- cor(cbind(
   "Tor min" = tor_min_decomp$random, "Tor max" = tor_max_decomp$random,
@@ -329,7 +305,7 @@ ggplot(corr_long, aes(x, y, fill = r)) +
 
 ```{=latex}
 \section{Methodology}
-Our model consists of three parts, we fit a (iii) Vector Autoregressive (VAR) model directly to the daily temperatures, with the (i) linear trend and (ii) Fourier seasonal terms included as regressors in the same model, similar to (\url{https://www.cmu.edu/ceic/people/rsioshan/docs/weather_var.pdf}). We initially tried to fit an ARMA model, as well as a TBATS model, but quickly realised that it would be very difficult for us to simulate these models, as the two temperature time series for each city need to be modelled together. This is due to the correlations between the minimum and maximum temperatures.
+Our model consists of three parts, we fit a (iii) Vector Autoregressive (VAR) model directly to the daily temperatures, with the (i) linear trend and (ii) Fourier seasonal terms included as regressors in the same model, following an approach similar to that of Liu et al. (2018). We initially tried to fit an ARMA model, as well as a TBATS model, but quickly realised that it would be very difficult for us to simulate these models, as the two temperature time series for each city need to be modelled together. This is due to the correlations between the minimum and maximum temperatures.
 
 \subsection{Trend}
 As shown in our data exploration section, there is a positive linear trend present in all of our time series, which we will show as:
@@ -338,7 +314,7 @@ As shown in our data exploration section, there is a positive linear trend prese
 \]
 
 \subsection{Seasonality}
-As we can see in out time series temperature plots, there is a seasonal pattern that repeats every year for each city, namely that temperatures increase in summer and decrease in winter, where the pattern looks similar to sine and cosine waves. Therefore, we choose to model this seasonality using a fourier series, 
+As we can see in out time series temperature plots, there is a seasonal pattern that repeats every year for each city, namely that temperatures increase in summer and decrease in winter, where the pattern looks similar to sine and cosine waves. Therefore, we choose to model this seasonality using a Fourier series, 
 
 \[ \text{seasonality}_t = \sum_{k=1}^K \left[ \alpha_k \sin \left(2\pi k \frac{t}{365}\right) + \beta_k \cos \left(2\pi k \frac{t}{365}\right) \right] \]
 
@@ -347,16 +323,16 @@ Here $K$ is the order of the Fourier series that we set to 10, and $\alpha_k$ an
 \subsection{VAR}
 Finally, we fit a VAR model onto the two temperature time series to capture the autocorrelation within them. Fitting a VAR model also let us simulate the minimum and maximum temperatures together. So our final model becomes:
 \[
-Y_t = \text{trend}_t + \text{seasonality} + X_t
+Y_t = \text{trend}_t + \text{seasonality} + \sum_{i=1}^{p} A_i Y_{t-i} +U_t
 \]
-where $X_t$ is our VAR($p$) model. 
+where $Y_t = (\text{min}_t,\ \text{max}_t)^\top$, the vectors $\beta_0, \beta_1, a_k, b_k$ are $2\times 1$, and each $A_i$ is a $2\times 2$ coefficient matrix. $U_t$ is a $2\times 1$ vector of residuals. For our simulation, we fit a period of 30 years with daily observations, and for our forecast we fit a period of 50 years. So our $t_{\text{sim}} = 1, 2, \ldots, 10950; \, \, t_{\text{forecast}} = 1, 2, \ldots, 18250$
 ```
 
 
 ```{=latex}
 \section{Model Selection}
 \subsection{Order}
-The order $p$ for our VAR model was initially selected using the AIC and then refined based on the residual diagnostics. For example, for the Regina VAR model, the AIC suggested an order of $p=6$. However, the asymptotic portmanteau test indicated significant remaining  autocorrelation in the residuals $(p-val=0.0134)$. We therefore increased the order to $p=9$, at which point we failed to reject the null hypothesis of no residual autocorrelation $(p-val=0.0609)$. We therefore selected $p=9$ for our final model.
+The order $p$ for our VAR model was initially selected using the AIC and then refined based on the residual diagnostics. For example, for the Regina VAR model, the AIC suggested an order of $p=6$. However, the asymptotic portmanteau test indicated significant remaining  autocorrelation in the residuals $(p-val=0.0134)$. We therefore increased the order to $p=9$, at which point we failed to reject the null hypothesis of no residual autocorrelation $(p-val=0.0609)$. We therefore selected $p=9$ for our final model. The same approach was used to fit our forcasting models for the longer period.
 ```
 
 ```{r order-diag-calc, include=FALSE}
@@ -367,35 +343,87 @@ get_pt <- function(model, label, lags.pt = 30) {
     Order = model$fit$p,
     Portmanteau_p = unname(pt$serial$p.value)
   )
-} #section from dignose_city_var code
+}
 
-# Regina original with p=6, refitted at p=9
+# Simulation models (1970-1999). Regina original with p=6, refitted at p=9
 reg_model_6 <- fit_city_var(reg_train_min, reg_train_max, p = 6)
 
-order_diag <- rbind(
+sim_order <- rbind(
   get_pt(tor_model,   "Toronto"),
   get_pt(reg_model_6, "Regina (AIC selected)"),
   get_pt(reg_model,   "Regina (re-fitted)"),
   get_pt(van_model,   "Vancouver")
 )
+
+# Forecasting models (1970-2019), moved here from the "Prediction Training" chunk
+tor_pred_train_min <- window(tor_min_ts, end = c(2019, 365))
+tor_pred_train_max <- window(tor_max_ts, end = c(2019, 365))
+reg_pred_train_min <- window(reg_min_ts, end = c(2019, 365))
+reg_pred_train_max <- window(reg_max_ts, end = c(2019, 365))
+van_pred_train_min <- window(van_min_ts, end = c(2019, 365))
+van_pred_train_max <- window(van_max_ts, end = c(2019, 365))
+# AIC-selected orders (same setup as your earlier VARselect code)
+tor_pred_select <- vars::VARselect(
+  cbind(min = as.numeric(tor_pred_train_min), max = as.numeric(tor_pred_train_max)),
+  lag.max = 90, type = "both",
+  exogen = forecast::fourier(tor_pred_train_max, K = 10)
+)
+reg_pred_select <- vars::VARselect(
+  cbind(min = as.numeric(reg_pred_train_min), max = as.numeric(reg_pred_train_max)),
+  lag.max = 90, type = "both",
+  exogen = forecast::fourier(reg_pred_train_max, K = 10)
+)
+van_pred_select <- vars::VARselect(
+  cbind(min = as.numeric(van_pred_train_min), max = as.numeric(van_pred_train_max)),
+  lag.max = 90, type = "both",
+  exogen = forecast::fourier(van_pred_train_max, K = 10)
+)
+
+tor_p_aic <- unname(tor_pred_select$selection["AIC(n)"])
+reg_p_aic <- unname(reg_pred_select$selection["AIC(n)"])
+van_p_aic <- unname(van_pred_select$selection["AIC(n)"])
+
+# Models at the AIC-selected order
+tor_pred_model_aic <- fit_city_var(tor_pred_train_min, tor_pred_train_max, p = tor_p_aic)
+reg_pred_model_aic <- fit_city_var(reg_pred_train_min, reg_pred_train_max, p = reg_p_aic)
+van_pred_model_aic <- fit_city_var(van_pred_train_min, van_pred_train_max, p = van_p_aic)
+
+# Final models (orders raised after checking residual diagnostics)
+tor_pred_model <- fit_city_var(tor_pred_train_min, tor_pred_train_max, p = 19)
+reg_pred_model <- fit_city_var(reg_pred_train_min, reg_pred_train_max, p = 10)
+van_pred_model <- fit_city_var(van_pred_train_min, van_pred_train_max, p = 13)
+
+fc_order <- rbind(
+  get_pt(tor_pred_model_aic, "Toronto (AIC selected)"),
+  get_pt(tor_pred_model,     "Toronto (re-fitted)"),
+  get_pt(reg_pred_model_aic, "Regina"),
+  get_pt(van_pred_model_aic, "Vancouver (AIC selected)"),
+  get_pt(van_pred_model,     "Vancouver (re-fitted)")
+)
 ```
-```{r, echo=FALSE}
-knitr::kable(
-  order_diag, digits = c(0, 0, 4), booktabs = TRUE, row.names = FALSE,
-  col.names = c("Model", "Order p", "Portmanteau p-value")
-) |>
-  kableExtra::kable_styling(latex_options = "hold_position", font_size = 7)
+
+```{r order-tables, echo=FALSE, results='asis'}
+make_order_tab <- function(df, caption) {
+  knitr::kable(
+    df, format = "latex", digits = c(0, 0, 4),
+    booktabs = TRUE, row.names = FALSE,
+    col.names = c("Model", "Order p", "Portmanteau p-value"),
+    caption = caption
+  ) |>
+    kableExtra::kable_styling(font_size = 7)
+}
+
+cat(make_order_tab(sim_order, "Simulation Order"), "\n\n")
+cat(make_order_tab(fc_order, "Forecasting Order"), "\n")
 ```
 
 ```{=latex}
 \subsection{Residual Distribution}
-The residual QQ plots for all three VAR models showed evidence of heavy-tailed residual distributions. We therefore chose to model the residuals using a multivariate Student-t distribution rather than a Normal distribution. The parameters of the Student-t distribution were estimated using the \texttt{fit\_mvt()} function from the \texttt{fitHeavyTail} package in R. This also lowered our AIC for all three models.
-
-This is how we selected the models for our second research question, which we would then use to forcast future maximum and minimum temperatures.
+The residual QQ plots for all three VAR models showed evidence of heavy-tailed residual distributions. We therefore chose to model the residuals using a multivariate Student-t distribution rather than a Normal distribution. The parameters of the Student-t distribution were estimated using the \texttt{fit\_mvt()} function from the \texttt{fitHeavyTail} package in R. This also lowered our AIC for all three models. When we forcasted our model however, we used the predict function which outputs normal prediction intervals.
 
 ```
 
-```{r residual-qq, echo=FALSE, fig.width=7, fig.height=4.5, fig.align='center', fig.pos='H', fig.cap="Multivariate QQ plots of VAR residuals for Toronto, Regina and Vancouver for Gaussian and Student-$t$ distributions."}
+```{r residual-qq, echo=FALSE, fig.width=7, fig.height=3.2, fig.align='center', fig.pos='H', fig.cap="Multivariate QQ plots of VAR residuals for Toronto, Regina and Vancouver for Gaussian and Student-$t$ distributions."}
 models <- list(
   Toronto = tor_model,
   Regina = reg_model,
@@ -473,31 +501,78 @@ ggplot(qq_data, aes(x = theoretical, y = observed,
     legend.position = "none"
   )
 ```
-
+```{=latex}
+\subsection{Research Questions}
+Now, coming back to our research questions; our first research question, on how heatwave patterns differ among Toronto, Vancouver, and Regina, was answered using the heatwave counts and summary statistics in the Data Exploration section. 
+The second research question, on forecasting minimum and maximum temperatures, we used the model outlined above with a training period of 1970 to 2019 and a validation period of 2020 to 2025. We compared the forecasts to the observed temperatures using RMSE, MAE, and the percentage of observations that fell inside the 95\% prediction intervals.
+Our third research question used the same model, but fit on a reference period of 1970 to 1999 and validated on 2000 to 2025. We simulated temperatures over the validation period and compared the simulated heatwave counts to the observed counts. The details are outlined in Section~\ref{sec:sim} below.
+```
 
 
 ```{=latex}
-% Note to self: add an example of a simulated trajectory here later
-
 \section{Temperature Simulations}
 We used the period from 1970 to 1999 to fit our bivariate VAR models for each city, while the remaining observations from 2000 to 2025 were held out for validation against our simulation. For each city, we generated 1,000 simulated temperature paths over the validation period and identified heatwaves using the same temperature thresholds identified in our data preparation section.
 
 Each simulation began with the final $p$ observed temperature pairs from the fitting period, where $p$ is the order of our selected VAR model. Subsequent minimum and maximum temperatures were simulated jointly using the VAR models. At each step, we drew a random bivariate innovation from the fitted residual distribution.
 
+Figure \ref{fig:simulation-example} shows the final observed year used for fitting and the first year of one simulated Toronto trajectory. The vertical line marks the transition from observations to simulation.
+```
+
+```{r simulation-example, echo=FALSE, fig.width=7, fig.height=3.6, fig.align='center', fig.pos='H', fig.cap="Toronto: observed temperatures in 1999 followed by the first simulated year (2000), with February 29 omitted. Horizontal dotted lines mark the minimum (20 degrees C) and maximum (31 degrees C) thresholds."}
+# Match the final observed training year to the no-leap simulation calendar.
+example_history_dates <- tail(
+  remove_leap_day(tor_dat_interp)$DATE[
+    remove_leap_day(tor_dat_interp)$DATE <= as.Date("1999-12-31")
+  ], 365
+)
+example_history <- tail(as.matrix(tor_model$fit$y), 365)
+example_sim <- tor_sim$example_path[seq_len(365), , drop = FALSE]
+example_dates <- c(example_history_dates, tor_sim$future_dates[seq_len(365)])
+example_temp <- rbind(example_history, example_sim)
+example_wide <- data.frame(
+  date = example_dates,
+  Minimum = example_temp[, "min"],
+  Maximum = example_temp[, "max"],
+  period = rep(c("Observed", "Simulated"), each = 365)
+)
+example_long <- tidyr::pivot_longer(
+  example_wide, c(Minimum, Maximum),
+  names_to = "temperature", values_to = "value"
+)
+# Include observed history when identifying a run crossing the boundary.
+example_runs <- rle(example_temp[, "min"] >= 20 & example_temp[, "max"] >= 31)
+example_ends <- cumsum(example_runs$lengths)
+example_starts <- example_ends - example_runs$lengths + 1L
+example_keep <- example_runs$values & example_runs$lengths >= tor_sim$min_days &
+  example_ends > 365
+example_episodes <- data.frame(
+  start = example_dates[pmax(example_starts[example_keep], 366L)],
+  end = example_dates[example_ends[example_keep]] + 1
+)
+ggplot(example_long, aes(date, value)) +
+  geom_rect(data = example_episodes,
+            aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE, fill = "#D69B99", alpha = 0.25) +
+  geom_hline(yintercept = c(20, 31), linetype = "dotted", color = "grey45") +
+  geom_vline(xintercept = as.numeric(as.Date("2000-01-01")),
+             linetype = "longdash", color = "grey35") +
+  annotate("text", x = as.Date("2000-07-01"), y = Inf,
+           label = paste("Simulated heatwaves:", nrow(example_episodes)),
+           vjust = 1.4, size = 2.5) +
+  geom_line(aes(color = temperature, linetype = period), linewidth = 0.35) +
+  scale_color_manual(values = c(Minimum = "#32738A", Maximum = "#AA514B")) +
+  scale_linetype_manual(values = c(Observed = "solid", Simulated = "dashed")) +
+  scale_x_date(date_breaks = "3 months", date_labels = "%b %Y") +
+  labs(x = NULL, y = "Temperature (degrees C)", color = NULL, linetype = NULL) +
+  theme_minimal(base_size = 8) +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+
+```{=latex}
 For each simulated path, we identified heatwaves using the criteria discussed in the Data Preparation section. We then compared the observed and simulated annual heatwave frequencies, looking at the total number of heatwaves per simulation. In particular, we compared the observed values with the corresponding average simulated heatwave counts, including their 95\% intervals and upper-tail probabilities as the proportion of the simulations with a value at least as large as the observed value.
 
-This is what we used to answer our third research question: whether heatwaves are becoming more extreme than expected compared to historical predictions.
-
-\subsection{Hypothesis Testing}
-We test the following hypothesis:
-
-$$H_0: Heatwave counts from 2000-2025 are what we expect based on prediction from 1970-1999 data.$$
-$$H_1: Heatwave counts from 2000-2025 are more frequent than what we expect based on prediction from 1970-1999 data.$$
-
-
-
-
-\subsection{}
+This is what we used to answer our third research question: whether heatwaves are more frequent than expected under a continuation of the temperature relationships fitted to 1970--1999.
 ```
 
 ```{=latex}
@@ -512,48 +587,142 @@ frequency since 1970. Regina, on the other hand, has
 experienced a decrease in recent decades, with the
 highest five-year averages occurring between 1970 and
 1989.
-So, this suggests that there is not one concrete pattern for all three cities for heatwaves, rather that extreme heat exents vary in different regions.
+So, this suggests that there is not one concrete pattern for all three cities for heatwaves, rather that extreme heat events vary in different regions.
 
-\subsection{Temperature Forcasting Evaluation}
+\subsection{Temperature Forecasting Evaluation}
+For our forecasting, we decided to remove the last 5 years of our dataset from 2020-2025. As our data uses a daily frequency, this removes 1825 observations. In a similar fashion to Section (THE SECTION NUMBER FOR MODEL SELECTION), we refit our model using stepwise selection by observing the p-values of the Portmanteau Test on our remaining historical data ranging from 1970-2019. We then forecasted the next 1825 observations with 95% prediction intervals. The diagnostics we used to measure the accuracy of our model are the RMSE and the number of test data points that lie within the prediction interval, which are provided in Figure (FIGURE WITH ALL THE RMSE PLOTS) Table (INSERT TABLE NUMBER WITH OBS IN PI).
+
+Our model struggled to predict the minimum and maximum temperatures for Vancouver, due to the test data containing numerous outliers of extreme low and high temperatures in the winter and summer months. For the minimum temperatures in Vancouver, the prediction interval only contained 93.8% of the points in our validation set. A likely cause of this issue in our model stems from the low temperature variance in Vancouver, due to it being a more coastal region. This makes it much harder to capture the frequency of extreme temperatures. Had we included an additional time series modelling precipitation or humidity, it may have been possible to explain the lower accuracy of our temperature model by investigating for any correlations.
+
+The model performed better when forecasting the temperatures for Toronto and Regina. The actual minimum temperatures for Regina contained several outliers as well, but high variance in our model luckily allowed the prediction interval to capture more of these outliers. However, that same high variability meant that predictions for Regina temperatures had the highest RMSE per nth step ahead prediction. This makes it difficult to use maximum temperatures to forecast heatwaves, as they are much less predictable.
 
 \subsection{Comparison of Observed Extremes to Historical Heatwave Expectations}
+Figure \ref{fig:heatwave-comparison} compares annual observed heatwave counts with the simulated average annual heatwave counts.
+```
 
-\section{Conclusions}
+```{r heatwave-comparison, echo=FALSE, fig.width=7, fig.height=5.2, fig.align='center', fig.pos='H', fig.cap="Observed annual heatwave episodes and simulated means for 2000--2025, by city. Shading shows pointwise approximate 95 percent prediction intervals for heatwave counts in each individual years from 1,000 trajectories fitted using 1970--1999 temperatures."}
+simulation_evaluations <- list(Toronto = tor_eval, Regina = reg_eval, Vancouver = van_eval)
+annual_comparison <- dplyr::bind_rows(lapply(names(simulation_evaluations), function(city) {
+  dplyr::mutate(simulation_evaluations[[city]]$comparison, city = city)
+}))
+annual_comparison$city <- factor(annual_comparison$city, levels = names(simulation_evaluations))
+ggplot(annual_comparison, aes(x = year)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#77A6B6", alpha = 0.3) +
+  geom_line(aes(y = mean, color = "Simulated mean", linetype = "Simulated mean")) +
+  geom_line(aes(y = observed, color = "Observed", linetype = "Observed")) +
+  geom_point(aes(y = observed), size = 0.9) +
+  facet_wrap(~city, ncol = 1) +
+  scale_color_manual(values = c(Observed = "#333333", "Simulated mean" = "#32738A")) +
+  scale_linetype_manual(values = c(Observed = "solid", "Simulated mean" = "dashed")) +
+  scale_y_continuous(limits = c(0, NA), breaks = scales::breaks_pretty(n = 4)) +
+  labs(x = "Year", y = "Heatwave episodes", color = NULL, linetype = NULL) +
+  theme_minimal(base_size = 8) + theme(legend.position = "bottom")
+```
+
+```{=latex}
+We test the following hypothesis:
+
+$$H_0: \text{Observed heatwave counts from 2000-2025 are what we would expect from the fitted 1970-1999 model.}$$
+$$H_1: \text{Observed heatwave counts from 2000-2025 are unusually more frequent than what we expect based on prediction from 1970-1999 data.}$$
+
+
+We estimated one-sided simulation-based p-values as the proportion of simulated heatwave totals at least as large as the observed total, conditional on the fitted historical model. For each city, we also summed the annual heatwave counts over 2000–2025 within each of the 1000 simulated trajectories. We then used the 2.5th and 97.5th percentiles of these 1000 totals as the bounds of an approximate 95\% prediction interval for total heatwave count across all 26 years.
+```
+
+```{r heatwave-totals, echo=FALSE, results='asis'}
+heatwave_total_table <- do.call(rbind, lapply(names(simulation_evaluations), function(city) {
+  m <- simulation_evaluations[[city]]$metrics
+  data.frame(City = city, Observed = m$observed_total,
+             `Simulated mean` = m$expected_total,
+             `Approximate 95 percent prediction interval` = sprintf("[%.1f, %.1f]", m$total_interval[1], m$total_interval[2]),
+             `p-value` = m$total_upper_tail, check.names = FALSE)
+}))
+knitr::kable(heatwave_total_table, digits = c(0, 0, 1, 0, 3), row.names = FALSE,
+             booktabs = TRUE, caption = "Total heatwave observed vs simulated episodes during 2000--2025.") |>
+  kableExtra::kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 7)
+```
+
+```{=latex}
+We can see that the p-values for each city on Table \ref{tab:heatwave-totals}, all of which is greater than 0.05. Therefore, at 5\% level of signifiance, we failed to reject $H_0$. We found insufficient evidence of excessive heatwave frequency relative to the fitted historical models.
+
+However, we see that there's currently a severe overestimate of the average heatwave count compared to the observed heatwave counts in Regina. This will be discussed more in the challenges subsection in conclusions.
+
+\section{Conclusion}
+\subsection{Limitations}
+Since we require regularly spaced intervals, we had to remove Feburary 29 from all leap years from our datasets. The removal of Feburary 29 should not affect the outcome too much as heatwaves are more present during the summer season from June to August, but it may still cause some very small discrepancies which we do not quantify.
+
+\subsection{Challenges}
+One of our challenges is that although the minimum and maximum temperature series are simulated and modeled jointly with the VAR model, there is no restrictions during simulation to ensure that the simulated maximum temperature at a time step will not be below the simulated minimum temperature, and vice versa. This issue did occur in our simulations.
+
+Another issue to note is that in our simulation results for Regina data, our simulations produced an average of 42 heatwaves total from 2000-2025, meanwhile the observed count from that period was only 3. We investigated this discprepancy further and noticed that this issue might stem from the fact that the Regina's VAR model residual have seasonal variances which differ by months. Figure \ref{fig:regina-monthly-residuals} shows that the standard deviations of Regina's fitted residuals vary across months, with greater variability in winter than in summer. Using one innovation distribution throughout the year may therefore misrepresent summer variability and contribute to the heatwave-count discrepancy.
+```
+
+```{r regina-monthly-residuals, echo=FALSE, fig.width=6, fig.height=3.2, fig.align='center', fig.pos='H', fig.cap="Monthly standard deviations of Regina VAR residuals from the 1970--1999 fitting period."}
+regina_residual_sd <- data.frame(
+  Month = rep(seq_len(12), 2),
+  Temperature = rep(c("Minimum", "Maximum"), each = 12),
+  SD = c(monthly_sd[, "min"], monthly_sd[, "max"])
+)
+ggplot(regina_residual_sd,
+       aes(Month, SD, color = Temperature, linetype = Temperature, shape = Temperature)) +
+  geom_line(linewidth = 0.5) +
+  geom_point(size = 1.7) +
+  scale_x_continuous(breaks = seq_len(12), labels = month.abb) +
+  scale_y_continuous(limits = c(0, NA)) +
+  scale_color_manual(values = c(Minimum = "#32738A", Maximum = "#AA514B")) +
+  scale_linetype_manual(values = c(Minimum = "solid", Maximum = "dashed")) +
+  scale_shape_manual(values = c(Minimum = 16, Maximum = 17)) +
+  labs(x = "Month", y = "Residual standard deviation (degrees C)",
+       color = NULL, linetype = NULL, shape = NULL) +
+  theme_minimal(base_size = 8) +
+  theme(legend.position = "bottom")
+```
+
+```{=latex}
+\subsection{Future Work}
+To address the simulated maximum/minimum discrepancy, we plan to investigate modeling daily minimum temperature and a positive temperature range (which could be enforced through a log transformation) instead of purely minimum/maximum temperature to ensure physically consistent simulated temperature pairs. Furthermore, we plan to use a different distribution of residuals based on different months for our simulations in order to address the issue of overestimation of Regina heatwaves.
+
 
 ```
 ```{=latex}
 \newpage
 \section{References}
 
-British Columbia Coroners Service. (2022). Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021. Government of British Columbia. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel.pdf}
+British Columbia Coroners Service. (2022). \textit{Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021}. Government of British Columbia. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf}
 
-CBC News. (2026a, July 14). Temperatures reach 36 C with Toronto Area under Yellow heat warning for 2nd day | CBC News. CBCnews. \url{https://www.cbc.ca/news/canada/toronto/heat-warning-greater-toronto-area-9.7267600}
+Cannon, A. J., Di Luca, A., Kirchmeier-Young, M., Malinina, E., Sills, D., \& White, R. H. (2026). Changes in extremes. In \textit{Canada's changing climate report 2026} (Chapter 8). Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/science-technology/changing-climate-report-2026/cccr-chapter-8-en.html}
 
-CBC News. (2026b, September 3). “almost a month’s worth of Rain” in a day: Toronto’s thunderstorm aftermath includes rescues, outages | CBC News. CBCnews. \url{https://www.cbc.ca/news/canada/toronto/gta-storm-cleanup-9.7330581}
+City of Vancouver. (n.d.). \textit{Our city: Vancouver}. \url{https://vancouver.ca/news-calendar/our-city.aspx}
 
-City of Toronto. (2026, January 25). City of Toronto activates second major snow event response plan of the year, declaring major snowstorm condition and significant weather event. \url{https://www.toronto.ca/news/city-of-toronto-activates-second-major-snow-event-response-plan-of-the-year-declaring-major-snowstorm-condition-and-significant-weather-event/}
+Environment and Climate Change Canada. (2019, January 10). \textit{Canada's top 10 weather stories of 2018}. Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2018.html}
 
-Environment and Climate Change Canada. (2019a, May 21). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/environment-climate-change/services/seasonal-weather-hazards/cold-season-weather-hazards.html}
+Environment and Climate Change Canada. (2025, February 27). \textit{Extreme heat events}. Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
 
-Environment and Climate Change Canada. (2019b, December 19). Definitions of climate indices. \url{https://climate-scenarios.canada.ca/?page=climate-indices-definition}
+Environment and Climate Change Canada. (2026, October 29). \textit{Temperature change in Canada}. Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/temperature-change.html}
 
-Environment and Climate Change Canada. (2023, June 12). Weather tools: interesting facts. \url{https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/frequently-asked-questions.html}
+Giguere, J., Otto, F. E. L., Tannenbaum, A., Vahlberg, M., Arrighi, J., Dahl, K., Kimutai, J., Philip, S., Raju, E., Singh, R., \& Veitch, A. (2025). \textit{Climate change and the escalation of global extreme heat: Assessing and addressing the risks}. Climate Central, Red Cross Red Crescent Climate Centre, World Weather Attribution. \url{https://assets.ctfassets.net/cxgxgstp8r5d/4xsn9TLNNtmuTOTzNr2Txl/43dfdaed84074d4e4f481eefff0fbbff/Report__Climate_Change_and_the_Escalation_of_Global_Extreme_Heat__Heat_Action_Day_2025_.pdf}
 
-Environment and Climate Change Canada. (2025a, February 27). Extreme heat events. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
+Immigration, Refugees and Citizenship Canada. (2012, July 1). \textit{Discover Canada - Canada's regions}. Government of Canada. \url{https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html}
 
-Environment and Climate Change Canada. (2025b, June 20). Historical climate indices based on adjusted and homogenized daily temperature and precipitation data. \url{https://climate-scenarios.canada.ca/?page=climate-indices-notes}
+Jones, A. (2026, April 24). \textit{Ontario hospitals announce job cuts as nearly three-quarters try to climb out of financial holes}. CBC News. \url{https://www.cbc.ca/news/canada/toronto/ontario-hospitals-job-cuts-9.7177023}
 
-Environment and Climate Change Canada. (2026, July 7). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/environment-climate-change/services/seasonal-weather-hazards/warm-season-weather-hazards.html}
+Lindsey, R., \& Dahlman, L. (2025, May 29). \textit{Climate change: Global temperature}. NOAA Climate.gov. \url{https://www.climate.gov/news-features/understanding-climate/climate-change-global-temperature}
 
-Health Canada. (2025, December 4). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/health-canada/services/publications/healthy-living/heat-related-morbidity-mortality.html}
+Liu, Y., Roberts, M. C., \& Sioshansi, R. (2018). A vector autoregression weather model for electricity supply and demand modeling. \textit{Journal of Modern Power Systems and Clean Energy, 6}, 763-776. \url{https://link.springer.com/article/10.1007/s40565-017-0365-1}
 
-World Health Organization. (2023, October 12). Climate change. \url{https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health}
+Mendes, E., \& Kasonga, M. (2026, July 7). \textit{Week-long heat wave led to dozens of emergency room visits, Toronto Public Health says}. CBC News. \url{https://www.cbc.ca/news/canada/toronto/toronto-er-visits-heat-wave-9.7260925}
+
+University of Regina. (n.d.). \textit{Our climate and environment}. \url{https://www.uregina.ca/ur-international/student-services/climate-environment.html}
+
+University of Toronto. (n.d.). \textit{Toronto culture \& climate}. \url{https://pgme.utoronto.ca/toronto-culture-climate}
+
+World Health Organization. (2026, July 31). \textit{Heat and health}. \url{https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health}
 ```
 ```{=latex}
 \newpage
 \section{AI Disclosure}
 Grammarly was used to check the spelling and sentence structure of the written part of our assignment. 
-Claude was used to combine code from different sections in file into one file, as well as to create the summary statistics tabels for the data analysis section.
+Claude was used to combine code from different sections in file into one file, as well as to create the summary statistics tables for the data analysis section.
 ```
 ```{=latex}
 \newpage
@@ -1551,7 +1720,7 @@ future_dates_365 <- function(last_date, H) {
 
   head(dates, H)
 }
-
+```
 
 # Simulation Function
 simulate_city_var <- function(
@@ -1941,7 +2110,7 @@ diagnose_city_var(van_pred_model)
 
 ```{r}
 # Number of steps to predict ahead
-n=365
+n=365*5
 
 # Forecast n observations of min and max temperatures for a specific city
 city_predict <- function(model,n){
@@ -2139,6 +2308,71 @@ colnames(pred_eval) <- c("Toronto Min",
                          )
 rownames(pred_eval) <- c("RMSE","MAE","Obs. in PI (%)")
 pred_eval
+```
+
+```{r}
+RMSE_steps <- function(pred,city_ts,type){
+  if(type != "min" && type != "max"){
+    warning("Invalid temperature parameter, must be \"min\" or \"max\"")
+    stop()
+  }
+  
+  sq_errors <- c()
+  city_ts_w <- window(city_ts, start=start(pred$min_ts),end=end(pred$min_ts))
+  for(i in seq(1:length(pred$min_ts))){
+    if(type=="min"){
+      sq_errors <- append(sq_errors,((city_ts_w[i]-pred$min_ts[i])^2))
+    }
+    if(type=="max"){
+      sq_errors <- append(sq_errors,((city_ts_w[i]-pred$max_ts[i])^2))
+    }
+  }
+  sqrt(cumsum(sq_errors)/seq_along(sq_errors))
+}
+
+
+par(mfrow=c(2,3))
+plot(RMSE_steps(tor_pred,tor_min_ts,"min"),
+     type="l",
+     ylim=c(0,10),
+     main = "Toronto Min Temp. Pred. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
+
+plot(RMSE_steps(reg_pred,reg_min_ts,"min"),
+     type="l",
+     ylim=c(0,10),
+     main = "Regina Min Temp. Predic. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
+
+plot(RMSE_steps(van_pred,van_min_ts,"min"),
+     type="l",
+     ylim=c(0,10),
+     main = "Vancouver Min Temp. Pred. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
+
+plot(RMSE_steps(tor_pred,tor_max_ts,"max"),
+     type="l",
+     ylim=c(0,10),
+     main = "Toronto Max Temp. Pred. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
+
+plot(RMSE_steps(reg_pred,reg_max_ts,"max"),
+     type="l",
+     ylim=c(0,10),
+     main = "Regina Max Temp. Pred. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
+
+plot(RMSE_steps(van_pred,van_max_ts,"max"),
+     type="l",
+     ylim=c(0,10),
+     main = "Vancouver Max Temp. Pred. RMSE",
+     xlab = "Number of steps ahead",
+     ylab = "RMSE")
 ```
 
 

@@ -3,3 +3,8 @@
 .DS_Store
 *.tex
 First-Draft.rmd
+First-Draft_cache/latex/__packages
+First-Draft_cache/latex/load-code_9140daf63bf1b6310d1c0c2bc626508e.RData
+First-Draft_cache/latex/load-code_9140daf63bf1b6310d1c0c2bc626508e.rdb
+First-Draft_cache/latex/load-code_9140daf63bf1b6310d1c0c2bc626508e.rdx
+First-Draft.log
