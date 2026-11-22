@@ -66,20 +66,13 @@ library(tsDyn)
 ```{=latex}
 \section{Introduction}
 
-Over the past year, extreme heat has been a noticeable issue in Toronto. In late June, the city experienced a week-long heat wave, with temperatures reaching 36°C and high humidity making the conditions even more severe. Sadly, this also lead to an increase in heat-related emergency room visits, and is particularely concerning in the face of the staffing and financial pressures that Ontario hospitals haev been facing. 
-(\url{https://www.cbc.ca/news/canada/toronto/toronto-er-visits-heat-wave-9.7260925})
-(\url{https://www.cbc.ca/news/canada/toronto/ontario-hospitals-job-cuts-9.7177023})
+Over the past year, extreme heat has been a noticeable issue in Toronto. In late June, the city experienced a week-long heat wave, with temperatures reaching 36°C and high humidity making the conditions even more severe. Sadly, this also lead to an increase in heat-related emergency room visits (Mendes \& Kasonga, 2026), and is particularely concerning in the face of the staffing and financial pressures that Ontario hospitals have been facing (Jones, 2026).
 
-Unfortunately, these conditions are not unique to Toronto. As global temperatures continue to rise due to climate change, extreme heat events are becoming more frequent and intense around the world. Rising average temperatures also mean that temperatures which were historically considered extreme are becoming more common. As a result, it is becoming increasingly important to understand how these changes may affect different regions.
-(\url{https://assets.ctfassets.net/cxgxgstp8r5d/4xsn9TLNNtmuTOTzNr2Txl/43dfdaed84074d4e4f481eefff0fbbff/Report__Climate_Change_and_the_Escalation_of_Global_Extreme_Heat__Heat_Action_Day_2025_.pdf})
+Unfortunately, these conditions are not unique to Toronto. As global temperatures continue to rise due to climate change, extreme heat events are becoming more frequent and intense around the world. Rising average temperatures also mean that temperatures which were historically considered extreme are becoming more common (Giguere et al., 2025). As a result, it is becoming increasingly important to understand how these changes may affect different regions.
 
-Given these trends, we wanted to investigate how heatwave patterns differ across Canada and whether the most extreme heat conditions are becoming more severe than what would be expected based on historical patterns. To do so, we examined temperature patterns in three Canadian cities: Toronto, Vancouver, and Regina. We chose these cities to compare different regions in Canada, namely Central Canada, the West Coast, and a Prarie Province. 
-(\url{https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html})
-They also experience different climate conditions, which allow us to compare how heatwaves behave across different regions.
-(\url{https://vancouver.ca/news-calendar/our-city.aspx})(\url{https://pgme.utoronto.ca/toronto-culture-climate})
-We defined heatwaves as at least three consecutive days in which both the daily minimum and maximum temperatures exceed specified thresholds.
-(\url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html#annex-b})
-Based on this, our paper focuses on these three research questions:
+Given these trends, we wanted to investigate how heatwave patterns differ across Canada and whether the most extreme heat conditions are becoming more severe than what would be expected based on historical patterns. To do so, we examined temperature patterns in three Canadian cities: Toronto, Vancouver, and Regina. We chose these cities to compare different regions in Canada, namely Central Canada, the West Coast, and a Prarie Province (Immigration, Refugees and Citizenship Canada, 2012). They also experience different climate conditions, which allow us to compare how heatwaves behave across different regions.
+
+We defined heatwaves as at least three consecutive days in which both the daily minimum and maximum temperatures exceed specified thresholds (Cannon et al., 2026). Based on this, our paper focuses on these three research questions:
 \begin{enumerate}
   \item How do heatwave patterns differ among Toronto, Vancouver, and Regina?
   \item How accurately can time series models forecast future minimum and maximum temperatures, which are used to identify heatwaves?
@@ -88,30 +81,19 @@ Based on this, our paper focuses on these three research questions:
 ```
 
 ```{=latex}
-\section{Background}
+\subsection{Background}
 
-Global warming is occurring at a rate about 0.2°C per decade [1], and Canada's average temeperature has increased by 2.3°C since 1948, with the rate twice as fast as the global average [2].
+Global warming is occurring at a rate about 0.2°C per decade (Lindsey \& Dahlman, 2025), and Canada's average temperature has increased by 2.3°C since 1948, with the rate twice as fast as the global average (Environment and Climate Change Canada, 2026).
 
-Beside rising temperatures, extreme heat events have also become more frequent in Canada. Between 1948 and 2023, 60% of the 681 weather stations across Canada showed an increasing trend in the annual number of days of extreme heat events, while 19% showed a decreasing trend. In terms of intensity, among the 538 weather stations with sufficient observations, 55% reported an increase in daytime heat intensity, and 65% reported an increase in nighttime heat intensity. However, not all trends observed at each station were significant, suggesting that changes in extreme heat conditions are not consistent across Canada [3].
+Beside rising temperatures, extreme heat events have also become more frequent in Canada. Between 1948 and 2023, 60% of the 681 weather stations across Canada showed an increasing trend in the annual number of days of extreme heat events, while 19% showed a decreasing trend. In terms of intensity, among the 538 weather stations with sufficient observations, 55% reported an increase in daytime heat intensity, and 65% reported an increase in nighttime heat intensity. However, not all trends observed at each station were significant, suggesting that changes in extreme heat conditions are not consistent across Canada (Environment and Climate Change Canada, 2025).
 
-There were historical extreme heat events that have demonstrated how severe these can be. For instance, the heat dome in British Columbia from June 25 to July 1, 2021. During this period, 619 people died due to extreme heat, and one of the Health Service Delivery Areas with the highest heat-related mortality rate was Vancouver [4]. In Regina, its temperature reached 41.3°C on August 11, 2018, breaking its historical record for August temperatures [5]. The effects of heatwaves can be very dangerous for human health and society. They may result in heat exhaustion and heatstroke that can bring about health issues. Moreover, heatwaves can damage essential services like electricity and transport, and lower productivity [6].
+There were historical extreme heat events that have demonstrated how severe these can be. For instance, the heat dome in British Columbia from June 25 to July 1, 2021. During this period, 619 people died due to extreme heat, and one of the Health Service Delivery Areas with the highest heat-related mortality rate was Vancouver (British Columbia Coroners Service, 2022). In Regina, its temperature reached 41.3°C on August 11, 2018, breaking its historical record for August temperatures (Environment and Climate Change Canada, 2019). The effects of heatwaves can be very dangerous for human health and society. They may result in heat exhaustion and heatstroke that can bring about health issues. Moreover, heatwaves can damage essential services like electricity and transport, and lower productivity (World Health Organization, 2026).
 
-Moreover, the three cities selected for this project vary in their climate conditions. "Toronto has a semi-continental climate, with warm, humid summers and cold winters," moderated by its proximity to Lake Ontario [7]. Regina has a continental climate characterized by warm, dry summers and very cold winters [8]. Conversely, Vancouver has a mild oceanic climate influenced by its coastal location, resulting in relatively warmer temperatures throughout the year [9]. These differences in climate characteristics may have an impact on heatwave patterns across the three cities, providing us with motivation to analyze and compare them.
-
-
-1. \url{https://www.climate.gov/news-features/understanding-climate/climate-change-global-temperature}
-2. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/temperature-change.html}
-(thresholds) 3. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
-4. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf}
-5. \url{https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2018.html}
-6. \url{https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health}
-7. \url{https://pgme.utoronto.ca/toronto-culture-climate}
-8. \url{https://www.uregina.ca/ur-international/student-services/climate-environment.html}
-9. \url{https://vancouver.ca/news-calendar/our-city.aspx}
+Moreover, the three cities selected for this project vary in their climate conditions. "Toronto has a semi-continental climate, with warm, humid summers and cold winters," moderated by its proximity to Lake Ontario (University of Toronto, n.d.). Regina has a continental climate characterized by warm, dry summers and very cold winters (University of Regina, n.d.). Conversely, Vancouver has a mild oceanic climate influenced by its coastal location, resulting in relatively warmer temperatures throughout the year (City of Vancouver, n.d.). These differences in climate characteristics may have an impact on heatwave patterns across the three cities, providing us with motivation to analyze and compare them.
 ```
 
 ```{=latex}
-Data Preparation
+\section{Data Preparation}
 
 Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected six weather stations for three Canadian cities, Toronto, Regina, and Vancouver. \\
 Stations covering period January 1, 1970 -- June 13, 2013: \\
@@ -126,7 +108,7 @@ For each city, the two stations are located in approximately the same geographic
 
 Before our analysis, we made some adjustments to the data for consistency. For each leap year, we replaced the temperatures recorded on February 28 with the average temperatures of February 28 and February 29, and then removed February 29. This ensured that every year contained 365 observations. Missing temperature values were filled using linear interpolation, which estimates missing values based on nearest available values before and after each missing observation.
 
-Using R, heatwave events were identified based on the regional extreme heat temperature thresholds established by Environment and Climate Change Canada [3]. A heatwave was defined as a period of at least three consecutive days during which both the maximum and minimum temperatures met or exceeded their respective regional thresholds (See Table~\ref{tab:thresholds}). Each qualifying period was counted as one heatwave event.
+Using R, heatwave events were identified based on the regional extreme heat temperature thresholds established by Environment and Climate Change Canada (2025). A heatwave was defined as a period of at least three consecutive days during which both the maximum and minimum temperatures met or exceeded their respective regional thresholds (See Table~\ref{tab:thresholds}). Each qualifying period was counted as one heatwave event.
 
 \begin{center}
 \begingroup
@@ -170,6 +152,7 @@ Number of heatwaves & Monthly and annual & Events & Derived using R \\
 \endgroup
 \end{center}
 ```
+
 ```{=latex}
 \section{Data Exploration}
 
@@ -525,29 +508,33 @@ So, this suggests that there is not one concrete pattern for all three cities fo
 \newpage
 \section{References}
 
-British Columbia Coroners Service. (2022). Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021. Government of British Columbia. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel.pdf}
+British Columbia Coroners Service. (2022, June 7). \textit{Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021}. Government of British Columbia. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf}
 
-CBC News. (2026a, July 14). Temperatures reach 36 C with Toronto Area under Yellow heat warning for 2nd day | CBC News. CBCnews. \url{https://www.cbc.ca/news/canada/toronto/heat-warning-greater-toronto-area-9.7267600}
+Cannon, A. J., Di Luca, A., Kirchmeier-Young, M., Malinina, E., Sills, D., \& White, R. H. (2026). Changes in extremes. In \textit{Canada's changing climate report 2026} (Chapter 8). Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/science-technology/changing-climate-report-2026/cccr-chapter-8-en.html}
 
-CBC News. (2026b, September 3). “almost a month’s worth of Rain” in a day: Toronto’s thunderstorm aftermath includes rescues, outages | CBC News. CBCnews. \url{https://www.cbc.ca/news/canada/toronto/gta-storm-cleanup-9.7330581}
+City of Vancouver. (n.d.). \textit{Our city: Vancouver}. \url{https://vancouver.ca/news-calendar/our-city.aspx}
 
-City of Toronto. (2026, January 25). City of Toronto activates second major snow event response plan of the year, declaring major snowstorm condition and significant weather event. \url{https://www.toronto.ca/news/city-of-toronto-activates-second-major-snow-event-response-plan-of-the-year-declaring-major-snowstorm-condition-and-significant-weather-event/}
+Environment and Climate Change Canada. (2019, January 10). \textit{Canada's top 10 weather stories of 2018}. Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2018.html}
 
-Environment and Climate Change Canada. (2019a, May 21). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/environment-climate-change/services/seasonal-weather-hazards/cold-season-weather-hazards.html}
+Environment and Climate Change Canada. (2025, February 27). \textit{Extreme heat events}. Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
 
-Environment and Climate Change Canada. (2019b, December 19). Definitions of climate indices. \url{https://climate-scenarios.canada.ca/?page=climate-indices-definition}
+Environment and Climate Change Canada. (2026, October 29). \textit{Temperature change in Canada}. Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/temperature-change.html}
 
-Environment and Climate Change Canada. (2023, June 12). Weather tools: interesting facts. \url{https://www.canada.ca/en/environment-climate-change/services/weather-general-tools-resources/frequently-asked-questions.html}
+Giguere, J., Otto, F. E. L., Tannenbaum, A., Vahlberg, M., Arrighi, J., Dahl, K., Kimutai, J., Philip, S., Raju, E., Singh, R., \& Veitch, A. (2025). \textit{Climate change and the escalation of global extreme heat: Assessing and addressing the risks}. Climate Central, Red Cross Red Crescent Climate Centre, World Weather Attribution. \url{https://assets.ctfassets.net/cxgxgstp8r5d/4xsn9TLNNtmuTOTzNr2Txl/43dfdaed84074d4e4f481eefff0fbbff/Report__Climate_Change_and_the_Escalation_of_Global_Extreme_Heat__Heat_Action_Day_2025_.pdf}
 
-Environment and Climate Change Canada. (2025a, February 27). Extreme heat events. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
+Immigration, Refugees and Citizenship Canada. (2012, July 1). \textit{Discover Canada - Canada's regions}. Government of Canada. \url{https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html}
 
-Environment and Climate Change Canada. (2025b, June 20). Historical climate indices based on adjusted and homogenized daily temperature and precipitation data. \url{https://climate-scenarios.canada.ca/?page=climate-indices-notes}
+Jones, A. (2026, April 24). \textit{Ontario hospitals announce job cuts as nearly three-quarters try to climb out of financial holes}. CBC News. \url{https://www.cbc.ca/news/canada/toronto/ontario-hospitals-job-cuts-9.7177023}
 
-Environment and Climate Change Canada. (2026, July 7). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/environment-climate-change/services/seasonal-weather-hazards/warm-season-weather-hazards.html}
+Lindsey, R., \& Dahlman, L. (2025, May 29). \textit{Climate change: Global temperature}. NOAA Climate.gov. \url{https://www.climate.gov/news-features/understanding-climate/climate-change-global-temperature}
 
-Health Canada. (2025, December 4). Government of Canada. Canada.ca. \url{https://www.canada.ca/en/health-canada/services/publications/healthy-living/heat-related-morbidity-mortality.html}
+Mendes, E., \& Kasonga, M. (2026, July 7). \textit{Week-long heat wave led to dozens of emergency room visits, Toronto Public Health says}. CBC News. \url{https://www.cbc.ca/news/canada/toronto/toronto-er-visits-heat-wave-9.7260925}
 
-World Health Organization. (2023, October 12). Climate change. \url{https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health}
+University of Regina. (n.d.). \textit{Our climate and environment}. \url{https://www.uregina.ca/ur-international/student-services/climate-environment.html}
+
+University of Toronto. (n.d.). \textit{Toronto culture \& climate}. \url{https://pgme.utoronto.ca/toronto-culture-climate}
+
+World Health Organization. (2026, July 31). \textit{Heat and health}. \url{https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health}
 ```
 ```{=latex}
 \newpage
