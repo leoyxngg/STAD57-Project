@@ -477,27 +477,68 @@ ggplot(qq_data, aes(x = theoretical, y = observed,
 
 
 ```{=latex}
-% Note to self: add an example of a simulated trajectory here later
-
 \section{Temperature Simulations}
 We used the period from 1970 to 1999 to fit our bivariate VAR models for each city, while the remaining observations from 2000 to 2025 were held out for validation against our simulation. For each city, we generated 1,000 simulated temperature paths over the validation period and identified heatwaves using the same temperature thresholds identified in our data preparation section.
 
 Each simulation began with the final $p$ observed temperature pairs from the fitting period, where $p$ is the order of our selected VAR model. Subsequent minimum and maximum temperatures were simulated jointly using the VAR models. At each step, we drew a random bivariate innovation from the fitted residual distribution.
 
+Figure \ref{fig:simulation-example} shows the final observed year used for fitting and the first year of one simulated Toronto trajectory. The vertical line marks the transition from observations to simulation.
+```
+
+```{r simulation-example, echo=FALSE, fig.width=7, fig.height=3.6, fig.align='center', fig.pos='H', fig.cap="Toronto: observed temperatures in 1999 followed by the first simulated year (2000), with February 29 omitted. Horizontal dotted lines mark the minimum (20 degrees C) and maximum (31 degrees C) thresholds."}
+# Match the final observed training year to the no-leap simulation calendar.
+example_history_dates <- tail(
+  remove_leap_day(tor_dat_interp)$DATE[
+    remove_leap_day(tor_dat_interp)$DATE <= as.Date("1999-12-31")
+  ], 365
+)
+example_history <- tail(as.matrix(tor_model$fit$y), 365)
+example_sim <- tor_sim$example_path[seq_len(365), , drop = FALSE]
+example_dates <- c(example_history_dates, tor_sim$future_dates[seq_len(365)])
+example_temp <- rbind(example_history, example_sim)
+example_wide <- data.frame(
+  date = example_dates,
+  Minimum = example_temp[, "min"],
+  Maximum = example_temp[, "max"],
+  period = rep(c("Observed", "Simulated"), each = 365)
+)
+example_long <- tidyr::pivot_longer(
+  example_wide, c(Minimum, Maximum),
+  names_to = "temperature", values_to = "value"
+)
+# Include observed history when identifying a run crossing the boundary.
+example_runs <- rle(example_temp[, "min"] >= 20 & example_temp[, "max"] >= 31)
+example_ends <- cumsum(example_runs$lengths)
+example_starts <- example_ends - example_runs$lengths + 1L
+example_keep <- example_runs$values & example_runs$lengths >= tor_sim$min_days &
+  example_ends > 365
+example_episodes <- data.frame(
+  start = example_dates[pmax(example_starts[example_keep], 366L)],
+  end = example_dates[example_ends[example_keep]] + 1
+)
+ggplot(example_long, aes(date, value)) +
+  geom_rect(data = example_episodes,
+            aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE, fill = "#D69B99", alpha = 0.25) +
+  geom_hline(yintercept = c(20, 31), linetype = "dotted", color = "grey45") +
+  geom_vline(xintercept = as.numeric(as.Date("2000-01-01")),
+             linetype = "longdash", color = "grey35") +
+  annotate("text", x = as.Date("2000-07-01"), y = Inf,
+           label = paste("Simulated heatwaves:", nrow(example_episodes)),
+           vjust = 1.4, size = 2.5) +
+  geom_line(aes(color = temperature, linetype = period), linewidth = 0.35) +
+  scale_color_manual(values = c(Minimum = "#32738A", Maximum = "#AA514B")) +
+  scale_linetype_manual(values = c(Observed = "solid", Simulated = "dashed")) +
+  scale_x_date(date_breaks = "3 months", date_labels = "%b %Y") +
+  labs(x = NULL, y = "Temperature (degrees C)", color = NULL, linetype = NULL) +
+  theme_minimal(base_size = 8) +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+```{=latex}
 For each simulated path, we identified heatwaves using the criteria discussed in the Data Preparation section. We then compared the observed and simulated annual heatwave frequencies, looking at the total number of heatwaves per simulation. In particular, we compared the observed values with the corresponding average simulated heatwave counts, including their 95\% intervals and upper-tail probabilities as the proportion of the simulations with a value at least as large as the observed value.
 
-This is what we used to answer our third research question: whether heatwaves are becoming more extreme than expected compared to historical predictions.
-
-\subsection{Hypothesis Testing}
-We test the following hypothesis:
-
-$$H_0: Heatwave counts from 2000-2025 are what we expect based on prediction from 1970-1999 data.$$
-$$H_1: Heatwave counts from 2000-2025 are more frequent than what we expect based on prediction from 1970-1999 data.$$
-
-
-
-
-\subsection{}
+This is what we used to answer our third research question: whether heatwaves are more frequent than expected under a continuation of the temperature relationships fitted to 1970--1999.
 ```
 
 ```{=latex}
@@ -516,9 +557,92 @@ So, this suggests that there is not one concrete pattern for all three cities fo
 
 \subsection{Temperature Forcasting Evaluation}
 
-\subsection{Comparison of Observed Extremes to Historical Heatwave Expectations}
+\subsection{Comparison of Observed Extremes to Historical Heatwave Simulations}
+Figure \ref{fig:heatwave-comparison} compares annual observed heatwave counts with the simulated average annual heatwave counts.
+```
 
-\section{Conclusions}
+```{r heatwave-comparison, echo=FALSE, fig.width=7, fig.height=5.2, fig.align='center', fig.pos='H', fig.cap="Observed annual heatwave episodes and simulated means for 2000--2025, by city. Shading shows pointwise approximate 95 percent prediction intervals for heatwave counts in each individual years from 1,000 trajectories fitted using 1970--1999 temperatures."}
+simulation_evaluations <- list(Toronto = tor_eval, Regina = reg_eval, Vancouver = van_eval)
+annual_comparison <- dplyr::bind_rows(lapply(names(simulation_evaluations), function(city) {
+  dplyr::mutate(simulation_evaluations[[city]]$comparison, city = city)
+}))
+annual_comparison$city <- factor(annual_comparison$city, levels = names(simulation_evaluations))
+ggplot(annual_comparison, aes(x = year)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#77A6B6", alpha = 0.3) +
+  geom_line(aes(y = mean, color = "Simulated mean", linetype = "Simulated mean")) +
+  geom_line(aes(y = observed, color = "Observed", linetype = "Observed")) +
+  geom_point(aes(y = observed), size = 0.9) +
+  facet_wrap(~city, ncol = 1) +
+  scale_color_manual(values = c(Observed = "#333333", "Simulated mean" = "#32738A")) +
+  scale_linetype_manual(values = c(Observed = "solid", "Simulated mean" = "dashed")) +
+  scale_y_continuous(limits = c(0, NA), breaks = scales::breaks_pretty(n = 4)) +
+  labs(x = "Year", y = "Heatwave episodes", color = NULL, linetype = NULL) +
+  theme_minimal(base_size = 8) + theme(legend.position = "bottom")
+```
+
+```{=latex}
+We test the following hypothesis:
+
+$$H_0: \text{Observed heatwave counts from 2000-2025 are what we would expect from the fitted 1970-1999 model.}$$
+$$H_1: \text{Observed heatwave counts from 2000-2025 are unusually more frequent than what we expect based on prediction from 1970-1999 data.}$$
+
+
+We estimated one-sided simulation-based p-values as the proportion of simulated heatwave totals at least as large as the observed total, conditional on the fitted historical model. For each city, we also summed the annual heatwave counts over 2000–2025 within each of the 1000 simulated trajectories. We then used the 2.5th and 97.5th percentiles of these 1000 totals as the bounds of an approximate 95\% prediction interval for total heatwave count across all 26 years.
+```
+
+```{r heatwave-totals, echo=FALSE, results='asis'}
+heatwave_total_table <- do.call(rbind, lapply(names(simulation_evaluations), function(city) {
+  m <- simulation_evaluations[[city]]$metrics
+  data.frame(City = city, Observed = m$observed_total,
+             `Simulated mean` = m$expected_total,
+             `Approximate 95 percent prediction interval` = sprintf("[%.1f, %.1f]", m$total_interval[1], m$total_interval[2]),
+             `p-value` = m$total_upper_tail, check.names = FALSE)
+}))
+knitr::kable(heatwave_total_table, digits = c(0, 0, 1, 0, 3), row.names = FALSE,
+             booktabs = TRUE, caption = "Total heatwave observed vs simulated episodes during 2000--2025.") |>
+  kableExtra::kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 7)
+```
+
+```{=latex}
+We can see that the p-values for each city on Table \ref{tab:heatwave-totals}, all of which is greater than 0.05. Therefore, at 5\% level of signifiance, we failed to reject $H_0$. We found insufficient evidence of excessive heatwave frequency relative to the fitted historical models.
+
+However, we see that there's currently a severe overestimate of the average heatwave count compared to the observed heatwave counts in Regina. This will be discussed more in the challenges subsection in conclusions.
+
+\section{Conclusion}
+\subsection{Limitations}
+Since we require regularly spaced intervals, we had to remove Feburary 29 from all leap years from our datasets. The removal of Feburary 29 should not affect the outcome too much as heatwaves are more present during the summer season from June to August, but it may still cause some very small discrepancies which we do not quantify.
+
+\subsection{Challenges}
+One of our challenges is that although the minimum and maximum temperature series are simulated and modeled jointly with the VAR model, there is no restrictions during simulation to ensure that the simulated maximum temperature at a time step will not be below the simulated minimum temperature, and vice versa. This issue did occur in our simulations.
+
+Another issue to note is that in our simulation results for Regina data, our simulations produced an average of 42 heatwaves total from 2000-2025, meanwhile the observed count from that period was only 3. We investigated this discprepancy further and noticed that this issue might stem from the fact that the Regina's VAR model residual have seasonal variances which differ by months. Figure \ref{fig:regina-monthly-residuals} shows that the standard deviations of Regina's fitted residuals vary across months, with greater variability in winter than in summer. Using one innovation distribution throughout the year may therefore misrepresent summer variability and contribute to the heatwave-count discrepancy.
+```
+
+```{r regina-monthly-residuals, echo=FALSE, fig.width=6, fig.height=3.2, fig.align='center', fig.pos='H', fig.cap="Monthly standard deviations of Regina VAR residuals from the 1970--1999 fitting period."}
+regina_residual_sd <- data.frame(
+  Month = rep(seq_len(12), 2),
+  Temperature = rep(c("Minimum", "Maximum"), each = 12),
+  SD = c(monthly_sd[, "min"], monthly_sd[, "max"])
+)
+ggplot(regina_residual_sd,
+       aes(Month, SD, color = Temperature, linetype = Temperature, shape = Temperature)) +
+  geom_line(linewidth = 0.5) +
+  geom_point(size = 1.7) +
+  scale_x_continuous(breaks = seq_len(12), labels = month.abb) +
+  scale_y_continuous(limits = c(0, NA)) +
+  scale_color_manual(values = c(Minimum = "#32738A", Maximum = "#AA514B")) +
+  scale_linetype_manual(values = c(Minimum = "solid", Maximum = "dashed")) +
+  scale_shape_manual(values = c(Minimum = 16, Maximum = 17)) +
+  labs(x = "Month", y = "Residual standard deviation (degrees C)",
+       color = NULL, linetype = NULL, shape = NULL) +
+  theme_minimal(base_size = 8) +
+  theme(legend.position = "bottom")
+```
+
+```{=latex}
+\subsection{Future Work}
+To address the simulated maximum/minimum discrepancy, we plan to investigate modeling daily minimum temperature and a positive temperature range (which could be enforced through a log transformation) instead of purely minimum/maximum temperature to ensure physically consistent simulated temperature pairs. Furthermore, we plan to use a different distribution of residuals based on different months for our simulations in order to address the issue of overestimation of Regina heatwaves.
+
 
 ```
 ```{=latex}
