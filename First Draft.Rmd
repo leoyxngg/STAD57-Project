@@ -585,7 +585,7 @@ So, this suggests that there is not one concrete pattern for all three cities fo
 \subsection{Temperature Forecasting Evaluation}
 For our forecasting, we decided to remove the last 5 years of our dataset from 2020-2025. As our data uses a daily frequency, this removes 1825 observations. In a similar fashion to Section (THE SECTION NUMBER FOR MODEL SELECTION), we refit our model using stepwise selection by observing the p-values of the Portmanteau Test on our remaining historical data ranging from 1970-2019. We then forecasted the next 1825 observations with 95% prediction intervals. The diagnostics we used to measure the accuracy of our model are the RMSE and the number of test data points that lie within the prediction interval, which are provided in Figure (FIGURE WITH ALL THE RMSE PLOTS) Table (INSERT TABLE NUMBER WITH OBS IN PI).
 
-Our model struggled to predict the minimum and maximum temperatures for Vancouver, due to the test data containing numerous outliers of extreme low and high temperatures in the winter and summer months. For the minimum temperatures in Vancouver, the prediction interval only contained 93.8% of the points in our validation set. A likely cause of this issue in our model stems from the low temperature variance in Vancouver, due to it being a more coastal region. This makes it much harder to capture the frequency of extreme temperatures. Had we included an additional time series modelling precipitation or humidity, it may have been possible to explain the lower accuracy of our temperature model by investigating for any correlations.
+Our model struggled to predict the minimum and maximum temperatures for Vancouver, due to the test data containing numerous outliers of extreme low and high temperatures in the winter and summer months. For the minimum temperatures in Vancouver, the prediction interval only contained 93.7% of the points in our validation set. A likely cause of this issue in our model stems from the low temperature variance in Vancouver, due to it being a more coastal region. This makes it much harder to capture the frequency of extreme temperatures. Had we included an additional time series modelling precipitation or humidity, it may have been possible to explain the lower accuracy of our temperature model by investigating for any correlations.
 
 The model performed better when forecasting the temperatures for Toronto and Regina. The actual minimum temperatures for Regina contained several outliers as well, but high variance in our model luckily allowed the prediction interval to capture more of these outliers. However, that same high variability meant that predictions for Regina temperatures had the highest RMSE per nth step ahead prediction. This makes it difficult to use maximum temperatures to forecast heatwaves, as they are much less predictable.
 
@@ -2061,8 +2061,8 @@ legend(
   legend = c("Minimum", "Maximum"),
   col = 1:2, pch = 1:2, lty = 1
 )
-# 
-# 
+
+
 # # Prediction Training: 1970–2019
 # tor_pred_train_min <- window(tor_min_ts, end = c(2019, 365))
 # tor_pred_train_max <- window(tor_max_ts, end = c(2019, 365))
@@ -2095,9 +2095,10 @@ legend(
 # diagnose_city_var(reg_pred_model)
 # diagnose_city_var(van_pred_model)
 # 
-# 
+# ```
+# ```{r}
 # # Number of steps to predict ahead
-# n=365*5
+# n=365*6
 # 
 # # Forecast n observations of min and max temperatures for a specific city
 # city_predict <- function(model,n){
@@ -2129,7 +2130,7 @@ legend(
 # 
 # # Helper function for plotting forecasts
 # year_to_index <- function(k){
-#   which(seq(1970,2025,1/365) %in% k)
+#   which(seq(1970,2026,1/365) %in% k)
 # }
 # 
 # 
@@ -2153,10 +2154,10 @@ legend(
 #     ylab = "Temperature (°C)"
 #   )
 #   # legend(
-#   # "topleft", 
-#   # legend = c("Predicted Temperature (°C)", "95% CI"), 
-#   # col = c("blue", "steelblue"), 
-#   # lty = c(2, 2), 
+#   # "topleft",
+#   # legend = c("Predicted Temperature (°C)", "95% CI"),
+#   # col = c("blue", "steelblue"),
+#   # lty = c(2, 2),
 #   # lwd = 2,
 #   # cex = 0.8
 #   # )
@@ -2169,8 +2170,8 @@ legend(
 # plot_city_pred(tor_pred,"Toronto","max",n)
 # plot_city_pred(reg_pred,"Regina","min",n)
 # plot_city_pred(reg_pred,"Regina","max",n)
-# plot_city_pred(reg_pred,"Vancouver","min",n)
-# plot_city_pred(reg_pred,"Vancouver","max",n)
+# plot_city_pred(van_pred,"Vancouver","min",n)
+# plot_city_pred(van_pred,"Vancouver","max",n)
 # 
 # 
 # plot_city_pred_compare <- function(pred,city_ts,city,type){
@@ -2191,17 +2192,17 @@ legend(
 #     polygon(
 #       x = c(time(pred$min_ts), rev(time(pred$min_ts))),
 #       y = c(pred$min_lower, rev(pred$min_upper)),
-#       col = adjustcolor("lightblue", alpha.f = 0.25),
+#       col = adjustcolor("lightblue", alpha.f = 0.5),
 #       border = NA
 #     )
 #     lines(pred$min_ts,col="steelblue",lty=2)
 #     lines(x_actual)
 # 
 #     # legend(
-#     # "topright", 
-#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"), 
-#     # col = c("black", "steelblue"), 
-#     # lty = c(1, 2), 
+#     # "topright",
+#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"),
+#     # col = c("black", "steelblue"),
+#     # lty = c(1, 2),
 #     # lwd = 2,
 #     # cex = 0.8
 #     # )
@@ -2219,17 +2220,17 @@ legend(
 #     polygon(
 #       x = c(time(pred$max_ts), rev(time(pred$max_ts))),
 #       y = c(pred$max_lower, rev(pred$max_upper)),
-#       col = adjustcolor("lightblue", alpha.f = 0.25),
+#       col = adjustcolor("lightblue", alpha.f = 0.5),
 #       border = NA
 #     )
 #     lines(pred$max_ts,col="steelblue",lty=2)
 #     lines(x_actual)
 # 
 #     # legend(
-#     # "topright", 
-#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"), 
-#     # col = c("black", "steelblue"), 
-#     # lty = c(1, 2), 
+#     # "topright",
+#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"),
+#     # col = c("black", "steelblue"),
+#     # lty = c(1, 2),
 #     # lwd = 2,
 #     # cex = 0.8
 #     # )
@@ -2261,7 +2262,7 @@ legend(
 #   # MAPE = cbind(paste0(as.character(MAPE_min),"%"), paste0(as.character(MAPE_max),"%"))
 # 
 #   obs_in_PI_min <- sum((city_min_ts_w > pred$min_lower & city_min_ts_w < pred$min_upper))
-#   obs_in_PI_max <- sum((city_max_ts_w > pred$max_lower & city_min_ts_w < pred$max_upper))
+#   obs_in_PI_max <- sum((city_max_ts_w > pred$max_lower & city_max_ts_w < pred$max_upper))
 #   obs_in_PI <- cbind(obs_in_PI_min, obs_in_PI_max)*100/length(pred$min_ts)
 # 
 #   list(
@@ -2355,7 +2356,7 @@ legend(
 #      main = "Vancouver Max Temp. Pred. RMSE",
 #      xlab = "Number of steps ahead",
 #      ylab = "RMSE")
-# 
+
 # 
 # # Monthly Heatwave Plots and ACF/PACF
 # # (fig.width=8, fig.height=4 in the Rmd)
