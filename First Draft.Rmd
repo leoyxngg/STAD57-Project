@@ -67,18 +67,18 @@ library(tsDyn)
 \section{Introduction}
 
 Over the past year, extreme heat has been a noticeable issue in Toronto. In late June, the city experienced a week-long heat wave, with temperatures reaching 36°C and high humidity making the conditions even more severe. Sadly, this also lead to an increase in heat-related emergency room visits, and is particularely concerning in the face of the staffing and financial pressures that Ontario hospitals haev been facing. 
-(https://www.cbc.ca/news/canada/toronto/toronto-er-visits-heat-wave-9.7260925) 
-(https://www.cbc.ca/news/canada/toronto/ontario-hospitals-job-cuts-9.7177023)
+(\url{https://www.cbc.ca/news/canada/toronto/toronto-er-visits-heat-wave-9.7260925})
+(\url{https://www.cbc.ca/news/canada/toronto/ontario-hospitals-job-cuts-9.7177023})
 
 Unfortunately, these conditions are not unique to Toronto. As global temperatures continue to rise due to climate change, extreme heat events are becoming more frequent and intense around the world. Rising average temperatures also mean that temperatures which were historically considered extreme are becoming more common. As a result, it is becoming increasingly important to understand how these changes may affect different regions.
-(https://assets.ctfassets.net/cxgxgstp8r5d/4xsn9TLNNtmuTOTzNr2Txl/43dfdaed84074d4e4f481eefff0fbbff/Report__Climate_Change_and_the_Escalation_of_Global_Extreme_Heat__Heat_Action_Day_2025_.pdf) 
+(\url{https://assets.ctfassets.net/cxgxgstp8r5d/4xsn9TLNNtmuTOTzNr2Txl/43dfdaed84074d4e4f481eefff0fbbff/Report__Climate_Change_and_the_Escalation_of_Global_Extreme_Heat__Heat_Action_Day_2025_.pdf})
 
 Given these trends, we wanted to investigate how heatwave patterns differ across Canada and whether the most extreme heat conditions are becoming more severe than what would be expected based on historical patterns. To do so, we examined temperature patterns in three Canadian cities: Toronto, Vancouver, and Regina. We chose these cities to compare different regions in Canada, namely Central Canada, the West Coast, and a Prarie Province. 
-(https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html)
+(\url{https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html})
 They also experience different climate conditions, which allow us to compare how heatwaves behave across different regions.
-(https://vancouver.ca/news-calendar/our-city.aspx)(https://pgme.utoronto.ca/toronto-culture-climate)
+(\url{https://vancouver.ca/news-calendar/our-city.aspx})(\url{https://pgme.utoronto.ca/toronto-culture-climate})
 We defined heatwaves as at least three consecutive days in which both the daily minimum and maximum temperatures exceed specified thresholds.
-(https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html#annex-b)
+(\url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html#annex-b})
 Based on this, our paper focuses on these three research questions:
 \begin{enumerate}
   \item How do heatwave patterns differ among Toronto, Vancouver, and Regina?
@@ -99,15 +99,15 @@ There were historical extreme heat events that have demonstrated how severe thes
 Moreover, the three cities selected for this project vary in their climate conditions. "Toronto has a semi-continental climate, with warm, humid summers and cold winters," moderated by its proximity to Lake Ontario [7]. Regina has a continental climate characterized by warm, dry summers and very cold winters [8]. Conversely, Vancouver has a mild oceanic climate influenced by its coastal location, resulting in relatively warmer temperatures throughout the year [9]. These differences in climate characteristics may have an impact on heatwave patterns across the three cities, providing us with motivation to analyze and compare them.
 
 
-1. https://www.climate.gov/news-features/understanding-climate/climate-change-global-temperature
-2. https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/temperature-change.html
-(thresholds) 3. https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html
-4. https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf
-5. https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2018.html
-6. https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health
-7. https://pgme.utoronto.ca/toronto-culture-climate
-8. https://www.uregina.ca/ur-international/student-services/climate-environment.html
-9. https://vancouver.ca/news-calendar/our-city.aspx
+1. \url{https://www.climate.gov/news-features/understanding-climate/climate-change-global-temperature}
+2. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/temperature-change.html}
+(thresholds) 3. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
+4. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf}
+5. \url{https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2018.html}
+6. \url{https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health}
+7. \url{https://pgme.utoronto.ca/toronto-culture-climate}
+8. \url{https://www.uregina.ca/ur-international/student-services/climate-environment.html}
+9. \url{https://vancouver.ca/news-calendar/our-city.aspx}
 ```
 
 ```{=latex}
@@ -329,7 +329,7 @@ ggplot(corr_long, aes(x, y, fill = r)) +
 
 ```{=latex}
 \section{Methodology}
-Our model consists of three parts, we fit a (iii) Vector Autoregressive (VAR) model directly to the daily temperatures, with the (i) linear trend and (ii) Fourier seasonal terms included as regressors in the same model, similar to (https://www.cmu.edu/ceic/people/rsioshan/docs/weather_var.pdf). We initially tried to fit an ARMA model, as well as a TBATS model, but quickly realised that it would be very difficult for us to simulate these models, as the two temperature time series for each city need to be modelled together. This is due to the correlations between the minimum and maximum temperatures. 
+Our model consists of three parts, we fit a (iii) Vector Autoregressive (VAR) model directly to the daily temperatures, with the (i) linear trend and (ii) Fourier seasonal terms included as regressors in the same model, similar to (\url{https://www.cmu.edu/ceic/people/rsioshan/docs/weather_var.pdf}). We initially tried to fit an ARMA model, as well as a TBATS model, but quickly realised that it would be very difficult for us to simulate these models, as the two temperature time series for each city need to be modelled together. This is due to the correlations between the minimum and maximum temperatures.
 
 \subsection{Trend}
 As shown in our data exploration section, there is a positive linear trend present in all of our time series, which we will show as:
@@ -337,7 +337,7 @@ As shown in our data exploration section, there is a positive linear trend prese
 \text{trend}_t = \beta_0+\beta_1t
 \]
 
-\subsecttion{Seasonality}
+\subsection{Seasonality}
 As we can see in out time series temperature plots, there is a seasonal pattern that repeats every year for each city, namely that temperatures increase in summer and decrease in winter, where the pattern looks similar to sine and cosine waves. Therefore, we choose to model this seasonality using a fourier series, 
 
 \[ \text{seasonality}_t = \sum_{k=1}^K \left[ \alpha_k \sin \left(2\pi k \frac{t}{365}\right) + \beta_k \cos \left(2\pi k \frac{t}{365}\right) \right] \]
@@ -389,7 +389,7 @@ knitr::kable(
 
 ```{=latex}
 \subsection{Residual Distribution}
-The residual QQ plots for all three VAR models showed evidence of heavy-tailed residual distributions. We therefore chose to model the residuals using a multivariate Student-t distribution rather than a Normal distribution. The parameters of the Student-t distribution were estimated using the `fit_mvt()` function from the `fitHeavyTail` package in R. This also lowered our AIC for all three models. 
+The residual QQ plots for all three VAR models showed evidence of heavy-tailed residual distributions. We therefore chose to model the residuals using a multivariate Student-t distribution rather than a Normal distribution. The parameters of the Student-t distribution were estimated using the \texttt{fit\_mvt()} function from the \texttt{fitHeavyTail} package in R. This also lowered our AIC for all three models.
 
 This is how we selected the models for our second research question, which we would then use to forcast future maximum and minimum temperatures.
 
