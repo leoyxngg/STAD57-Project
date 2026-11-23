@@ -1,3 +1,9 @@
+---
+title: "Project Draft Code"
+output: html_document
+---
+
+```{r}
 # Libraries used
 #install.packages("tidyverse")
 library(tidyverse)
@@ -1671,3 +1677,5 @@ pacf(
   main = "PACF: Heatwaves - Vancouver"
 )
 par(mfrow = c(1, 1))
+
+```
