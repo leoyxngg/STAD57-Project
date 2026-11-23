@@ -129,9 +129,11 @@ Before our analysis, we made some adjustments to the data for consistency. For e
 
 Using R, heatwave events were identified based on the regional extreme heat temperature thresholds established by Environment and Climate Change Canada (2025). A heatwave was defined as a period of at least three consecutive days during which both the maximum and minimum temperatures met or exceeded their respective regional thresholds (See Table~\ref{tab:thresholds}). Each qualifying period was counted as one heatwave event.
 
-\begin{center}
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\centering
 \begingroup
-\setlength{\tabcolsep}{6pt}
+\setlength{\tabcolsep}{4pt}
 
 \captionof{table}{Extreme Heat Temperature Thresholds}
 \label{tab:thresholds}
@@ -147,29 +149,28 @@ Regina & $\geq 32^\circ$C & $\geq 16^\circ$C \\
 \end{tabular}
 
 \endgroup
-\end{center}
-
-Table~\ref{tab:variables} summarizes the variables selected for this research.
-
-\begin{center}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
 \begingroup
-\setlength{\tabcolsep}{6pt}
+\setlength{\tabcolsep}{4pt}
 
 \captionof{table}{Summary of Variables}
 \label{tab:variables}
 
-\begin{tabular}{llll}
+\begin{tabular}{lll}
 \hline
-Variable & Frequency & Unit & How obtained \\
+Variable & Frequency & Unit \\
 \hline
-Maximum temperature & Daily & $^\circ$C & Downloaded CSV \\
-Minimum temperature & Daily & $^\circ$C & Downloaded CSV \\
-Number of heatwaves & Monthly and annual & Events & Derived using R \\
+Maximum temperature & Daily & $^\circ$C \\
+Minimum temperature & Daily & $^\circ$C \\
+Number of heatwaves & Monthly and annual & Events \\
 \hline
 \end{tabular}
 
 \endgroup
-\end{center}
+\end{minipage}
 ```
 ```{=latex}
 \section{Data Exploration}
