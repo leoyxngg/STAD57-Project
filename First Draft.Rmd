@@ -97,20 +97,31 @@ Moreover, the three cities selected for this project vary in their climate condi
 ```{=latex}
 \section{Data Preparation}
 
-Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected six weather stations for three Canadian cities, Toronto, Regina, and Vancouver. \\
-Stations covering period January 1, 1970 -- June 13, 2013: 
-\begin{itemize}[noitemsep, topsep=0pt]
-\item TORONTO LESTER B. PEARSON INT'L A 
-\item REGINA INT'L A 
+Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected six weather stations for three Canadian cities, Toronto, Regina, and Vancouver: \\
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\small
+\textbf{Stations covering period January 1, 1970 -- June 13, 2013}
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\topsep}{0pt}
+\item TORONTO LESTER B. PEARSON INT'L A
+\item REGINA INT'L A
 \item VANCOUVER INT'L A
 \end{itemize}
-
-Stations covering period June 14, 2013 -- December 31, 2025: 
-\begin{itemize}[noitemsep, topsep=0pt]
-\item TORONTO LESTER B. PEARSON INTL A 
+\end{minipage}
+\hspace{0.5em}
+\begin{minipage}[t]{0.48\textwidth}
+\small
+\textbf{Stations covering period June 14, 2013 -- December 31, 2025}
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\topsep}{0pt}
+\item TORONTO LESTER B. PEARSON INTL A
 \item REGINA RCS
 \item VANCOUVER INTL A
 \end{itemize}
+\end{minipage}
 
 For each city, the two stations are located in approximately the same geographic area shown on the map from ClimateData.ca. Their records were combined to construct a daily dataset covering 56 years.
 
@@ -126,13 +137,13 @@ Using R, heatwave events were identified based on the regional extreme heat temp
 \label{tab:thresholds}
 
 \begin{tabular}{lll}
-\noalign{\hrule height 1pt}
-\textbf{City} & \textbf{Maximum temperature} & \textbf{Minimum temperature} \\
+\hline
+City & Maximum temperature & Minimum temperature \\
 \hline
 Toronto & $\geq 31^\circ$C & $\geq 20^\circ$C \\
 Vancouver & $\geq 29^\circ$C & $\geq 16^\circ$C \\
 Regina & $\geq 32^\circ$C & $\geq 16^\circ$C \\
-\noalign{\hrule height 1pt}
+\hline
 \end{tabular}
 
 \endgroup
@@ -148,13 +159,13 @@ Table~\ref{tab:variables} summarizes the variables selected for this research.
 \label{tab:variables}
 
 \begin{tabular}{llll}
-\noalign{\hrule height 1pt}
-\textbf{Variable} & \textbf{Frequency} & \textbf{Unit} & \textbf{How obtained} \\
+\hline
+Variable & Frequency & Unit & How obtained \\
 \hline
 Maximum temperature & Daily & $^\circ$C & Downloaded CSV \\
 Minimum temperature & Daily & $^\circ$C & Downloaded CSV \\
 Number of heatwaves & Monthly and annual & Events & Derived using R \\
-\noalign{\hrule height 1pt}
+\hline
 \end{tabular}
 
 \endgroup
