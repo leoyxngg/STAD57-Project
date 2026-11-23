@@ -725,7 +725,9 @@ ggplot(regina_residual_sd,
 
 ```{=latex}
 \subsection{Future Work}
-To address the simulated maximum/minimum discrepancy, we plan to investigate modeling daily minimum temperature and a positive temperature range (which could be enforced through a log transformation) instead of purely minimum/maximum temperature to ensure physically consistent simulated temperature pairs. Furthermore, we plan to use a different distribution of residuals based on different months for our simulations in order to address the issue of overestimation of Regina heatwaves.
+To address the simulated maximum/minimum discrepancy, we plan to investigate modeling daily minimum temperature and a positive temperature range (which could be enforced through a log transformation) instead of purely minimum/maximum temperature to ensure physically consistent simulated temperature pairs. Furthermore, we plan to use a different distribution of residuals based on different months for our simulations in order to address the issue of overestimation of Regina heatwaves. 
+
+In addition, we will also consider modeling the minimum temperature and maximum temperature as 2 inividual SARIMA models, and compare their forecasting capabilities against the VAR model. This comparison will help us evaluate whether incorporating depenencies between minimum and maximum temperatures through a VAR model provides improvements in forecasting accuracy.
 
 
 ```
