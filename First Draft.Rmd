@@ -93,7 +93,7 @@ Besides rising temperatures, extreme heat events have also become more frequent 
 
 There were historical extreme heat events that have demonstrated how severe these can be. For instance, the heat dome that occured in British Columbia from June 25 to July 1, 2021. During this period, 619 people died due to extreme heat, and one of the Health Service Delivery Areas with the highest heat-related mortality rate was Vancouver (British Columbia Coroners Service, 2022). In Regina, its temperature reached 41.3°C on August 11, 2018, breaking its historical record for August temperatures (Environment and Climate Change Canada, 2019). The effects of heatwaves can be very dangerous for human health and society. They may result in heat exhaustion and heatstroke that can bring about health issues. Moreover, heatwaves can damage essential services like electricity and transport, and lower productivity (World Health Organization, 2026).
 
-Moreover, the three cities selected for this project vary in their climate conditions. "Toronto has a semi-continental climate, with warm, humid summers and cold winters," moderated by its proximity to Lake Ontario (University of Toronto, n.d.). Regina has a continental climate characterized by warm, dry summers and very cold winters (University of Regina, n.d.). Conversely, Vancouver has a mild oceanic climate influenced by its coastal location, resulting in relatively warmer temperatures throughout the year (City of Vancouver, n.d.). These differences in climate characteristics may have an impact on heatwave patterns across the three cities, providing us with motivation to analyze and compare them.
+Moreover, the three cities selected for this project vary in their climate conditions. ``Toronto has a semi-continental climate, with warm, humid summers and cold winters,'' moderated by its proximity to Lake Ontario (University of Toronto, n.d.). Regina has a continental climate characterized by warm, dry summers and very cold winters (University of Regina, n.d.). Conversely, Vancouver has a mild oceanic climate influenced by its coastal location, resulting in relatively warmer temperatures throughout the year (City of Vancouver, n.d.). These differences in climate characteristics may have an impact on heatwave patterns across the three cities, providing us with motivation to analyze and compare them.
 ```
 
 ```{=latex}
@@ -351,7 +351,7 @@ where $Y_t = (\text{min}_t,\ \text{max}_t)^\top$, the vectors $\beta_0, \beta_1,
 The order $p$ for our VAR model was initially selected using the AIC and then refined based on the residual diagnostics. For example, for the Regina VAR model, the AIC suggested an order of $p=6$. However, the asymptotic portmanteau test indicated significant remaining  autocorrelation in the residuals $(p-val=0.0134)$. We therefore increased the order to $p=9$, at which point we failed to reject the null hypothesis of no residual autocorrelation $(p-val=0.0609)$. We therefore selected $p=9$ for our final model. The same approach was used to fit our forcasting models for the longer period.
 ```
 
-```{r order-diag-calc, include=FALSE}
+```{r order-diag-calc, include=FALSE, cache=TRUE}
 get_pt <- function(model, label, lags.pt = 30) {
   pt <- vars::serial.test(model$fit, lags.pt = lags.pt, type = "PT.asymptotic")
   data.frame(
@@ -609,9 +609,50 @@ As discussed in the Data Exploration section, heatwave frequencies differ betwee
 So, this suggests that there is not one concrete pattern for all three cities for heatwaves, rather that extreme heat events vary in different regions.
 
 \subsection{Temperature Forecasting Evaluation}
-For our forecasting, we decided to hold out the last six years of our dataset from 2020-2025. Like in Section 6, we refit our VAR models on the remaining data from 1970--2019, selecting the order by AIC and then increasing it until the Portmanteau test no longer showed significant residual autocorrelation. We then forecasted the next 2,190 days with 95% prediction intervals. To measure accuracy, we used the RMSE, the MAE, and the percentage of test observations that fell inside the prediction interval, reported in Table \@ref(tab:forecast-table). Figure \@ref(fig:rmse-steps) shows how the cumulative RMSE grows as the forecast horizon increases.
+For our forecasting, we decided to hold out the last six years of our dataset from 2020-2025. Like in Section 6, we refit our VAR models on the remaining data from 1970--2019, selecting the order by AIC and then increasing it until the Portmanteau test no longer showed significant residual autocorrelation. We then forecasted the next 2,190 days with 95\% prediction intervals. To measure accuracy, we used the RMSE, the MAE, and the percentage of test observations that fell inside the prediction interval, reported in Table \@ref(tab:forecast-table). Figure \@ref(fig:rmse-steps) shows how the cumulative RMSE grows as the forecast horizon increases.
 
 
+Figure \ref{fig:toronto-forecast-example} shows Toronto's observed training record from 1970--2019 on the left and forecasts for 2020--2025 on the right. The vertical line marks the forecast origin at the end of 2019. Shading on the forecast side represents the pointwise 95\% normal prediction intervals returned by \texttt{predict()}.
+```
+
+```{r toronto-forecast-example, echo=FALSE, fig.width=5.5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Toronto observed daily minimum and maximum temperatures, 1970--2019, followed by forecasts for 2020--2025 and pointwise 95 percent normal prediction intervals."}
+toronto_history_dates <- future_dates_365("1969-12-31", 50 * 365)
+toronto_forecast_days <- 6 * 365
+toronto_example_dates <- future_dates_365("2019-12-31", toronto_forecast_days)
+toronto_forecast_example <- dplyr::bind_rows(lapply(c("min", "max"), function(variable) {
+  forecast <- tor_pred$pred$fcst[[variable]][seq_len(toronto_forecast_days), , drop = FALSE]
+  actual <- if (variable == "min") tor_min_ts else tor_max_ts
+  history <- as.numeric(window(actual, start = c(1970, 1), end = c(2019, 365)))
+  stopifnot(length(history) == length(toronto_history_dates), nrow(forecast) == toronto_forecast_days)
+  data.frame(
+    date = c(toronto_history_dates, toronto_example_dates),
+    temperature = if (variable == "min") "Minimum" else "Maximum",
+    observed = c(history, rep(NA_real_, toronto_forecast_days)),
+    forecast = c(rep(NA_real_, length(history)), forecast[, "fcst"]),
+    lower = c(rep(NA_real_, length(history)), forecast[, "lower"]),
+    upper = c(rep(NA_real_, length(history)), forecast[, "upper"])
+  )
+}))
+toronto_forecast_example$temperature <- factor(
+  toronto_forecast_example$temperature, levels = c("Minimum", "Maximum")
+)
+ggplot(toronto_forecast_example, aes(date)) +
+  geom_ribbon(data = subset(toronto_forecast_example, !is.na(forecast)),
+              aes(ymin = lower, ymax = upper), fill = "#77A6B6", alpha = 0.3) +
+  geom_vline(xintercept = as.Date("2020-01-01"), linetype = "longdash", color = "grey45") +
+  geom_line(data = subset(toronto_forecast_example, !is.na(observed)),
+            aes(y = observed, color = "Observed", linetype = "Observed"), linewidth = 0.35) +
+  geom_line(data = subset(toronto_forecast_example, !is.na(forecast)),
+            aes(y = forecast, color = "Forecast", linetype = "Forecast"), linewidth = 0.55) +
+  facet_wrap(~temperature, ncol = 1) +
+  scale_color_manual(values = c(Observed = "#333333", Forecast = "#32738A")) +
+  scale_linetype_manual(values = c(Observed = "solid", Forecast = "dashed")) +
+  scale_x_date(date_breaks = "5 years", date_labels = "%Y") +
+  labs(x = NULL, y = "Temperature (degrees C)", color = NULL, linetype = NULL) +
+  theme_minimal(base_size = 8) + theme(legend.position = "bottom")
+```
+
+```{=latex}
 Our model struggled most with Vancouver, due to the test data containing numerous outliers of extreme low and high temperatures in the winter and summer months. For the minimum temperatures in Vancouver, the prediction interval only contained 93.7\% of the points in our validation set. A likely cause is the low temperature variance in Vancouver, due to it being a more coastal region. This makes it much harder to capture the frequency of extreme temperatures. Including an additional series such as precipitation or humidity might have helped explain this lower accuracy.
 
 The model performed better when forecasting the temperatures for Toronto and Regina. The actual minimum temperatures for Regina contained several outliers as well, but high variance in our model luckily allowed the prediction interval to capture more of these outliers. However, that same variability meant that predictions for Regina temperatures had the highest RMSE per nth step ahead prediction. This makes it difficult to use Regina's maximum temperatures to forecast heatwaves, as they are much less predictable.
