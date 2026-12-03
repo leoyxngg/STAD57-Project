@@ -6,6 +6,7 @@ output: html_document
 ```{r}
 # Libraries used
 #install.packages("tidyverse")
+#install.packages("remotes")
 library(tidyverse)
 library(dplyr)
 library(zoo)
@@ -16,6 +17,8 @@ library(mvtnorm)
 library(tsDyn)
 library(astsa)
 library(tseries)
+#remotes::install_github("robjhyndman/forecast")
+#packageVersion("forecast")
 
 # Also used via :: (must be installed): fitHeavyTail, knitr, kableExtra
 
@@ -663,7 +666,7 @@ plot(van_min_decomp)
 
 ```
 
-```{r, eval=FALSE}
+```{r}
 # Train/Validation Split and VAR Order Selection
 # Training: 1970-1999
 tor_train_min <- window(tor_min_ts, end = c(1999, 365))
@@ -1003,7 +1006,7 @@ future_dates_365 <- function(last_date, H) {
 
 ```
 
-```{r, eval=FALSE}
+```{r}
 # Simulation Function
 simulate_city_var <- function(
     model,
@@ -1352,7 +1355,7 @@ legend(
 )
 ```
 
-```{r, eval=FALSE}
+```{r}
 
 
 # Prediction Training: 1970–2019
@@ -1695,7 +1698,7 @@ city_k <- function(city_ts){
 
 # auto.arima(tor_min_ts,d=0,xreg=fourier(tor_min_ts,K=3),seasonal=FALSE)
 # auto.arima(tor_max_ts,d=0,xreg=fourier(tor_max_ts,K=3),seasonal=FALSE)
-# auto.arima(reg_min_ts,d=0,xreg=fourier(reg_min_ts,K=5),seasonal=FALSE)
+# auto.arima(reg_min_ts,d=0,xreg=fourier(reg_min_ts,K=4),seasonal=FALSE)
 # auto.arima(reg_max_ts,d=0,xreg=fourier(reg_max_ts,K=4),seasonal=FALSE)
 # auto.arima(van_min_ts,d=0,xreg=fourier(van_min_ts,K=4),seasonal=FALSE)
 # auto.arima(van_max_ts,d=0,xreg=fourier(van_max_ts,K=4),seasonal=FALSE)
@@ -1758,19 +1761,65 @@ diagnose_city_sarima(van_min_sarima_pred_fit,"Vancouver Min. Temp")
 diagnose_city_sarima(van_max_sarima_pred_fit,"Vancouver Max. Temp")
 
 
-city_sarima_fore <- function(model,city_ts,start=1970,end=2026,K=1,h=n){
-  fc <- forecast(model,xreg=fourier(city_ts,K=K,h=h))
-  plot(fc,
+city_sarima_fore <- function(model,city_ts,start=1970,end=2026,K=1,bootstrap=FALSE,h=n){
+  X_future <- fourier(city_ts,K=K,h=h)
+  city_forecast <- forecast(model,xreg=X_future,bootstrap=bootstrap)
+  plot(city_forecast,
        xlim = c(start,end)
        )
+  return(city_forecast)
 }
 
-tor_min_sarima_fore <- city_sarima_fore(tor_min_sarima_pred_fit,tor_pred_train_min,start=2020,end=2020+n,K=3)
-tor_max_sarima_fore <- city_sarima_fore(tor_max_sarima_pred_fit,tor_pred_train_max,start=2020,end=2020+n,K=3)
-reg_min_sarima_fore <- city_sarima_fore(reg_min_sarima_pred_fit,reg_pred_train_min,start=2020,end=2020+n,K=5)
-reg_max_sarima_fore <- city_sarima_fore(reg_max_sarima_pred_fit,reg_pred_train_max,start=2020,end=2020+n,K=4)
-van_min_sarima_fore <- city_sarima_fore(van_min_sarima_pred_fit,van_pred_train_min,start=2020,end=2020+n,K=4)
-van_max_sarima_fore <- city_sarima_fore(van_max_sarima_pred_fit,van_pred_train_max,start=2020,end=2020+n,K=4)
+
+# Forecasting
+tor_min_sarima_fore <- city_sarima_fore(
+  tor_min_sarima_pred_fit,
+  tor_pred_train_min,
+  start=2020,
+  end=2020+n/365,
+  K=3,
+  bootstrap=TRUE
+)
+tor_max_sarima_fore <- city_sarima_fore(
+  tor_max_sarima_pred_fit,
+  tor_pred_train_max,
+  start=2020,
+  end=2020+n/365,
+  K=3,
+  bootstrap=TRUE
+)
+
+reg_min_sarima_fore <- city_sarima_fore(
+  reg_min_sarima_pred_fit,
+  reg_pred_train_min,
+  start=2020,
+  end=2020+n/365,
+  K=5
+)
+reg_max_sarima_fore <- city_sarima_fore(
+  reg_max_sarima_pred_fit,
+  reg_pred_train_max,
+  start=2020,
+  end=2020+n/365,
+  K=4,
+  bootstrap=TRUE
+)
+
+van_min_sarima_fore <- city_sarima_fore(
+  van_min_sarima_pred_fit,
+  van_pred_train_min,
+  start=2020,
+  end=2020+n/365,
+  K=4
+)
+van_max_sarima_fore <- city_sarima_fore(
+  van_max_sarima_pred_fit,
+  van_pred_train_max,
+  start=2020,
+  end=2020+n/365,
+  K=4
+)
+
 
 plot_sarima_pred_compare <- function(pred,city_ts,name,start=0,end=0){
     if(start==0){
@@ -1830,8 +1879,7 @@ plot_sarima_pred_compare(van_min_sarima_fore,van_min_ts,"Vancouver Min. Temp")
 plot_sarima_pred_compare(van_max_sarima_fore,van_max_ts,"Vancouver Max. Temp")
 
 # Example forecast plot where you can take a window
-plot_sarima_pred_compare(tor_min_sarima_fore,tor_min_ts,"Toronto Min. Temp",start=2020,end=2021) 
-tor_min_sarima_pred_fit
+plot_sarima_pred_compare(tor_min_sarima_fore,tor_min_ts,"Toronto Min. Temp",start=2020,end=2021)
 
 pred_sarima_eval <- rbind(evaluate_sarima_pred(tor_min_sarima_fore,tor_min_ts),
       evaluate_sarima_pred(tor_max_sarima_fore,tor_max_ts),
