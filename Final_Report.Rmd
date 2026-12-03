@@ -1,0 +1,2225 @@
+---
+documentclass: extarticle
+fontsize: 8pt
+
+output: 
+  bookdown::pdf_document2:
+    toc: no
+    latex_engine: xelatex
+    keep_tex: true
+    highlight: null
+geometry: "left=2cm,right=2cm,top=1cm,bottom=0.7cm"
+header-includes:
+  - \usepackage{multicol}
+  - \usepackage{xcolor}
+  - \usepackage{enumitem}
+  - \definecolor{azul}{rgb}{0.0, 0.53, 0.74}
+  - \newcommand{\celda}[1]{\begin{minipage}{2.5cm}\vspace{5mm}#1\vspace{5mm}\end{minipage}}
+  - \usepackage{lipsum}
+  - \usepackage{caption}
+  - \captionsetup[table]{font=footnotesize, skip=2pt}
+  - \usepackage{upgreek}
+  - \usepackage{titlesec}
+  - \titlespacing*{\section}{0pt}{0.6em}{0.25em}
+  - \titlespacing*{\subsection}{0pt}{0.4em}{0.2em}
+  - \titlespacing*{\subsubsection}{0pt}{0.3em}{0.15em}
+  - \pagenumbering{gobble}
+  - \usepackage{float}
+  - |
+    \makeatletter
+    \renewcommand\@cite[2]{{#1\if@tempswa, #2\fi}}
+    \makeatother
+---
+```{=latex}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+\vspace*{\fill}
+
+{\fontsize{28}{34}\selectfont\bfseries
+STAD57 Project Draft
+\par}
+
+\vspace{2cm}
+
+{\fontsize{16}{20}\selectfont
+Leo Yang (1008819049)\\[0.6cm]
+Hanna Cosandier (1010133847)\\[0.6cm]
+Meiyu Chen (1010304751)\\[0.6cm]
+Hugo Doan (1010459451)
+\par}
+
+\vspace*{\fill}
+\end{titlepage}
+```
+
+```{r, include=FALSE}
+#Libraries used
+#install.packages("tidyverse")
+library(tidyverse)
+library(dplyr)
+library(zoo)
+library(vars)
+library(forecast)
+library(MASS)
+library(mvtnorm)
+library(tsDyn)
+```
+
+```{=latex}
+\section{Introduction}
+
+Over the past year, extreme heat has been a noticeable issue in Toronto. In late June, the city experienced a week-long heat wave, with temperatures reaching 36°C and high humidity making the conditions even more severe. Sadly, this also led to an increase in heat-related emergency room visits (Mendes \& Kasonga, 2026), and is particularly concerning in the face of the staffing and financial pressures that Ontario hospitals have been facing (Jones, 2026).
+
+Unfortunately, these conditions are not unique to Toronto. As global temperatures continue to rise due to climate change, extreme heat events are becoming more frequent and intense around the world. Rising average temperatures also mean that temperatures which were historically considered extreme are becoming more common (Giguere et al., 2025). As a result, it is becoming increasingly important to understand how these changes may affect different regions.
+
+Given these trends, we wanted to investigate how heatwave patterns differ across Canada and whether the most extreme heat conditions are becoming more severe than what would be expected based on historical patterns. To do so, we examined temperature patterns in three Canadian cities: Toronto, Vancouver, and Regina. We chose these cities to compare different regions in Canada, namely Central Canada, the West Coast, and a Prarie Province (Immigration, Refugees and Citizenship Canada, 2012). They also experience different climate conditions, which allow us to compare how heatwaves behave across different regions.
+
+We defined heatwaves as at least three consecutive days in which both the daily minimum and maximum temperatures exceed specified thresholds (Cannon et al., 2026). Based on this, our paper focuses on these three research questions:
+\begin{enumerate}[nosep]
+  \item How do heatwave patterns differ among Toronto, Vancouver, and Regina?
+  \item How accurately can time series models forecast future minimum and maximum temperatures, which are used to identify heatwaves?
+  \item Are heatwaves becoming more extreme than expected compared to historical predictions? In particular, we focus on whether observed extremes exceed historical expectations (right-tailed comparison).
+\end{enumerate}
+```
+
+```{=latex}
+\section{Background}
+
+Global warming is occurring at a rate about 0.2°C per decade (Lindsey \& Dahlman, 2025), and Canada's average temperature has increased by 2.3°C since 1948, with the rate twice as fast as the global average (Environment and Climate Change Canada, 2026).
+
+Besides rising temperatures, extreme heat events have also become more frequent in Canada. Between 1948 and 2023, 60\% of the 681 weather stations across Canada showed an increasing trend in the annual number of days of extreme heat events, while 19\% showed a decreasing trend. In terms of intensity, among the 538 weather stations with sufficient observations, 55\% reported an increase in daytime heat intensity, and 65\% reported an increase in nighttime heat intensity. However, not all trends observed at each station were significant, suggesting that changes in extreme heat conditions are not consistent across Canada (Environment and Climate Change Canada, 2025).
+
+There were historical extreme heat events that have demonstrated how severe these can be. For instance, the heat dome that occured in British Columbia from June 25 to July 1, 2021. During this period, 619 people died due to extreme heat, and one of the Health Service Delivery Areas with the highest heat-related mortality rate was Vancouver (British Columbia Coroners Service, 2022). In Regina, its temperature reached 41.3°C on August 11, 2018, breaking its historical record for August temperatures (Environment and Climate Change Canada, 2019). The effects of heatwaves can be very dangerous for human health and society. They may result in heat exhaustion and heatstroke that can bring about health issues. Moreover, heatwaves can damage essential services like electricity and transport, and lower productivity (World Health Organization, 2026).
+
+Moreover, the three cities selected for this project vary in their climate conditions. ``Toronto has a semi-continental climate, with warm, humid summers and cold winters,'' moderated by its proximity to Lake Ontario (University of Toronto, n.d.). Regina has a continental climate characterized by warm, dry summers and very cold winters (University of Regina, n.d.). Conversely, Vancouver has a mild oceanic climate influenced by its coastal location, resulting in relatively warmer temperatures throughout the year (City of Vancouver, n.d.). These differences in climate characteristics may have an impact on heatwave patterns across the three cities, providing us with motivation to analyze and compare them.
+```
+
+```{=latex}
+\section{Data Preparation}
+
+Our research uses daily Station Observations data obtained from ClimateData.ca, provided by Environment and Climate Change Canada. We selected six weather stations for three Canadian cities, Toronto, Regina, and Vancouver: \\
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\small
+\textbf{Stations covering period January 1, 1970 -- June 13, 2013}
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\topsep}{0pt}
+\item TORONTO LESTER B. PEARSON INT'L A
+\item REGINA INT'L A
+\item VANCOUVER INT'L A
+\end{itemize}
+\end{minipage}
+\hspace{0.5em}
+\begin{minipage}[t]{0.48\textwidth}
+\small
+\textbf{Stations covering period June 14, 2013 -- December 31, 2025}
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\topsep}{0pt}
+\item TORONTO LESTER B. PEARSON INTL A
+\item REGINA RCS
+\item VANCOUVER INTL A
+\end{itemize}
+\end{minipage}
+
+For each city, the two stations are located in approximately the same geographic area shown on the map from ClimateData.ca. Their records were combined to construct a daily dataset covering 56 years.
+
+Before our analysis, we made some adjustments to the data for consistency. For each leap year, we replaced the temperatures recorded on February 28 with the average temperatures of February 28 and February 29, and then removed February 29. This ensured that every year contained 365 observations. Missing temperature values were filled using linear interpolation, which estimates missing values based on nearest available values before and after each missing observation.
+
+Using R, heatwave events were identified based on the regional extreme heat temperature thresholds established by Environment and Climate Change Canada (2025). A heatwave was defined as a period of at least three consecutive days during which both the maximum and minimum temperatures met or exceeded their respective regional thresholds (See Table~\ref{tab:thresholds}). Each qualifying period was counted as one heatwave event.
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begingroup
+\setlength{\tabcolsep}{4pt}
+
+\captionof{table}{Extreme Heat Temperature Thresholds}
+\label{tab:thresholds}
+
+\begin{tabular}{lll}
+\hline
+City & Maximum temperature & Minimum temperature \\
+\hline
+Toronto & $\geq 31^\circ$C & $\geq 20^\circ$C \\
+Vancouver & $\geq 29^\circ$C & $\geq 16^\circ$C \\
+Regina & $\geq 32^\circ$C & $\geq 16^\circ$C \\
+\hline
+\end{tabular}
+
+\endgroup
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begingroup
+\setlength{\tabcolsep}{4pt}
+
+\captionof{table}{Summary of Variables}
+\label{tab:variables}
+
+\begin{tabular}{lll}
+\hline
+Variable & Frequency & Unit \\
+\hline
+Maximum temperature & Daily & $^\circ$C \\
+Minimum temperature & Daily & $^\circ$C \\
+Number of heatwaves & Monthly and annual & Events \\
+\hline
+\end{tabular}
+
+\endgroup
+\end{minipage}
+```
+```{=latex}
+\section{Data Exploration}
+
+```
+```{r load-code, include=FALSE, cache=TRUE, ref.label="appendix-code"}
+#run code in appendix
+```
+
+```{r explore-prep, include=FALSE}
+cities <- c("Toronto", "Regina", "Vancouver")
+city_cols <- c(Toronto = "#77A6B6", Regina = "#D69B99", Vancouver = "#B3D89C")
+
+ts_max_list <- list(Toronto = tor_max_ts, Regina = reg_max_ts, Vancouver = van_max_ts)
+ts_min_list <- list(Toronto = tor_min_ts, Regina = reg_min_ts, Vancouver = van_min_ts)
+
+hw_yearly <- list(Toronto = heatwave_ts_yearly, Regina = reg_heatwave_ts_yearly, Vancouver = van_heatwave_ts_yearly)
+hw_monthly <- list(Toronto = heatwave_monthly, Regina = reg_heatwave_monthly, Vancouver = van_heatwave_monthly)
+```
+
+```{=latex}
+\subsection{Summary Statistics}
+Table~\ref{tab:daily-summary} summarises the daily minimum and maximum temperatures across all three cities. As we can see, Vancouver is the on average warmest city, which aligns with its climate, as defined in the background. Regina on the other hand is on average the coldest city, as well as the city with the highest variability in temperature. Toronto's temperatures lie in-between the other two cities, likely due to its moderate climate.
+Since heatwaves are rare, we will summarise them by year rather than by month. Table~\ref{tab:hw-decade} shows the average number of heatwaves per year for every 5 years. Here, Toronto has had the most heatwaves on average, and both Toronto and Vancouver have seen an increase in heatwaves in recent decades. Interestingly, Regina has seen a decrease in the 5-year mean of heatwaves, with the city having the most heatwaves between 1970 and 1989. 
+
+```
+
+```{r daily-summary, echo=FALSE}
+daily_summary <- do.call(rbind, lapply(cities, function(ci) {
+  data.frame(
+    City = ci,
+    Variable = c("Minimum", "Maximum"),
+    Mean = c(mean(ts_min_list[[ci]]), mean(ts_max_list[[ci]])),
+    SD   = c(sd(ts_min_list[[ci]]),   sd(ts_max_list[[ci]])),
+    Min  = c(min(ts_min_list[[ci]]),  min(ts_max_list[[ci]])),
+    Max  = c(max(ts_min_list[[ci]]),  max(ts_max_list[[ci]]))
+  )
+}))
+
+knitr::kable(
+  daily_summary, digits = 1, booktabs = TRUE, row.names = FALSE,
+  caption = "Summary statistics of daily minimum and maximum temperatures, 1970-2025."
+) |>
+  kableExtra::kable_styling(latex_options = "hold_position", font_size = 7)
+```
+```{r hw-decade, echo=FALSE}
+period <- c(rep(seq(1970, 2015, by = 5), each = 5), rep(2020, 6))
+
+hw_5yr <- rbind(
+  Toronto   = tapply(heatwave_yearly$heatwave_count,     period, mean),
+  Regina    = tapply(reg_heatwave_yearly$heatwave_count, period, mean),
+  Vancouver = tapply(van_heatwave_yearly$heatwave_count, period, mean)
+)
+
+knitr::kable(
+  hw_5yr, digits = 2, booktabs = TRUE,
+  col.names = c("1970-74", "1975-79", "1980-84", "1985-89", "1990-94", "1995-99",
+                "2000-04", "2005-09", "2010-14", "2015-19", "2020-25"),
+  caption = "Average number of heatwaves."
+) |>
+  kableExtra::kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 7)
+```
+
+```{=latex}
+\subsection{Trends and Seasonality}
+The top row of Figure~\ref{fig:ts-plots} shows daily maximum (taupe) and minimum (blue) temperature over the last five years. All three cities show a repeating annual seasonality, with temperatures being highest in the summer months, and lowest during the winter.
+The middle row shows the number of heatwaves per year since 1970. Here, Toronto's and Vancouver's heatwaves have increased since then. Regina has had less heatwaves after 2000 than before.
+The bottom row shows the linear trend in each city for both time series, which shows that the temperatures for all cities are slowly increasing.
+
+```
+```{r ts-plots, echo=FALSE, fig.width=7, fig.height=4.3, fig.align='center', fig.pos='H', fig.cap="Top: daily maximum (taupe) and minimum (blue) temperatures, 2016-2025. Middle: heatwaves per year, 1970-2025. Bottom: linear trends in daily maximum and minimum temperatures, 1970-2025."}
+op <- par(mfrow = c(3, 3), mar = c(3, 3.2, 2, 0.6),
+          mgp = c(1.8, 0.6, 0), cex = 0.7)
+
+# Top row: last ten years of daily temperatures
+for (city in cities) {
+  mx <- window(ts_max_list[[city]], start = c(2020, 1), end = c(2025, 365))
+  mn <- window(ts_min_list[[city]], start = c(2020, 1), end = c(2025, 365))
+
+  plot(mx, type = "l", col = "#D69B99", ylim = range(mx, mn),
+       xlab = "", ylab = "Temperature (°C)", main = city)
+  lines(mn, col = "#77A6B6")
+
+}
+
+# Middle row: heatwaves per year
+for (city in cities) {
+  x <- hw_yearly[[city]]
+
+  plot(x, type = "o", pch = 20, cex = 0.6,
+       xlab = "", ylab = "Heatwaves", main = city)
+  abline(v = 2000, col = "#A7A1A8", lty = 3)
+}
+
+# Bottom row: linear trends in daily maximum and minimum temperatures
+for (city in cities) {
+  mx <- ts_max_list[[city]]
+  mn <- ts_min_list[[city]]
+
+  yrs <- time(mx)
+
+  plot(mx, type = "l", col = "#D69B99",
+       ylim = range(mx, mn, na.rm = TRUE),
+       xlab = "Year", ylab = "Temperature (°C)", main = city)
+
+  lines(mn, col = "#77A6B6")
+
+  abline(lm(as.numeric(mx) ~ yrs), col = "#AF4946", lty = 2, lwd = 1.5)
+  abline(lm(as.numeric(mn) ~ yrs), col = "#406A77", lty = 2, lwd = 1.5)
+
+
+}
+
+par(op)
+```
+```{=latex}
+\subsection{Relationships}
+Figure 2 shows correlations between the daily minimum and maximum temperatures after removing the trend and seasonal components using decomposition. Within each city, minimum and maximum are very correlated (ranging from 0.6 to 0.73). Correlations between cities are weaker (ranging from -0.09 to 0.38).
+```
+
+
+```{r corr, echo=FALSE, fig.width=2.7, fig.height=2.3, fig.align='center', fig.pos='H', fig.cap="Correlations between daily minimum and maximum temperatures after removing trend and seasonality."}
+# *_decomp objects come from the appendix code
+corr_mat <- cor(cbind(
+  "Tor min" = tor_min_decomp$random, "Tor max" = tor_max_decomp$random,
+  "Reg min" = reg_min_decomp$random, "Reg max" = reg_max_decomp$random,
+  "Van min" = van_min_decomp$random, "Van max" = van_max_decomp$random
+), use = "complete.obs")
+
+corr_long <- as.data.frame(as.table(corr_mat))
+names(corr_long) <- c("x", "y", "r")
+
+ggplot(corr_long, aes(x, y, fill = r)) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  geom_text(aes(label = sprintf("%.2f", r)), size = 2.5) +
+  scale_fill_gradient2(low = "#77A6B6", mid = "white", high = "#D69B99",
+                       midpoint = 0, limits = c(-1, 1), name = "Correlation") +
+  scale_y_discrete(limits = rev) +
+  coord_fixed() +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 8) +
+  theme(panel.grid = element_blank(),
+        axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+
+```{=latex}
+\section{Methodology}
+We fit city-specific bivariate vector autoregressions (VARs) with a trend and annual Fourier terms, following an approach similar to Liu et al. (2018). The heatwave simulation models minimum temperature and log daily range. The forecasting analysis models daily minimum and maximum temperatures directly.
+
+\subsection{Trend}
+As shown in our data exploration section, there is a positive linear trend present in all of our time series, which we will show as:
+\[
+\text{trend}_t = \beta_0+\beta_1t
+\]
+
+\subsection{Seasonality}
+As we can see in our time series temperature plots, there is a seasonal pattern that repeats every year for each city, namely that temperatures increase in summer and decrease in winter, where the pattern looks similar to sine and cosine waves. Therefore, we choose to model this seasonality using a Fourier series, 
+
+\[ \text{seasonality}_t = \sum_{k=1}^K \left[ \alpha_k \sin \left(2\pi k \frac{t}{365}\right) + \beta_k \cos \left(2\pi k \frac{t}{365}\right) \right] \]
+
+Here $K$ is the order of the Fourier series that we set to 10, and $\alpha_k$ and $\beta_k$ are the coefficients for the sine and cosine parts of the series. 
+
+\subsection{VAR}
+For the 1970--1999 simulation fit, define $z_t=\log(T_{\max,t}-T_{\min,t})$ and $Y_t=(T_{\min,t}, z_t)^\top$. All daily ranges in the training data were positive. With $s_t$ denoting the ten Fourier pairs and $u_t=(t-10950)/365$ denoting years from the training endpoint, the model is
+\[
+Y_t=\beta_0+\beta_1t+\Gamma s_t+u_t\{a\sin(2\pi t/365)+b\cos(2\pi t/365)\}
+       +\sum_{j=1}^{p} A_jY_{t-j}+U_t.
+\]
+The two interactions allow the trend to vary by season. Each $A_j$ is a $2\times2$ lag matrix. After simulating both components we recover $T_{\max,t}=T_{\min,t}+\exp(z_t)$ before applying either heatwave threshold. The separate 1970--2019 forecasting fit uses $(T_{\min,t},T_{\max,t})^\top$, a linear trend and ten Fourier pairs.
+```
+
+
+```{=latex}
+\section{Model Selection}
+\subsection{Order}
+For the simulation, we selected the minimum BIC across orders 1--90 using common training dates. At the selected order we removed the lag coefficient with the smallest absolute $t$-statistic below 2 and refit with \texttt{vars::restrict(method = "manual")}. We repeated this until all retained lag coefficients met the cutoff. The intercept, linear trend, Fourier terms and seasonal trend interactions were retained in both equations. Each equation starts with $2p$ candidate lag coefficients. The restricted fits retain 10 of 12 lag coefficients in Toronto, 9 of 12 in Regina and 7 of 8 in Vancouver. For the separate forecasting analysis, we used AIC and the residual checks to choose the forecast orders.
+```
+
+```{r order-diag-calc, include=FALSE, cache=TRUE}
+get_pt <- function(model, label, lags.pt = 30) {
+  pt <- vars::serial.test(model$fit, lags.pt = lags.pt, type = "PT.asymptotic")
+  data.frame(
+    Model = label,
+    Order = model$fit$p,
+    Portmanteau_p = unname(pt$serial$p.value)
+  )
+}
+
+# Forecasting models (1970-2019), moved here from the "Prediction Training" chunk
+tor_pred_train_min <- window(tor_min_ts, end = c(2019, 365))
+tor_pred_train_max <- window(tor_max_ts, end = c(2019, 365))
+reg_pred_train_min <- window(reg_min_ts, end = c(2019, 365))
+reg_pred_train_max <- window(reg_max_ts, end = c(2019, 365))
+van_pred_train_min <- window(van_min_ts, end = c(2019, 365))
+van_pred_train_max <- window(van_max_ts, end = c(2019, 365))
+# AIC-selected orders (same setup as your earlier VARselect code)
+tor_pred_select <- vars::VARselect(
+  cbind(min = as.numeric(tor_pred_train_min), max = as.numeric(tor_pred_train_max)),
+  lag.max = 90, type = "both",
+  exogen = forecast::fourier(tor_pred_train_max, K = 10)
+)
+reg_pred_select <- vars::VARselect(
+  cbind(min = as.numeric(reg_pred_train_min), max = as.numeric(reg_pred_train_max)),
+  lag.max = 90, type = "both",
+  exogen = forecast::fourier(reg_pred_train_max, K = 10)
+)
+van_pred_select <- vars::VARselect(
+  cbind(min = as.numeric(van_pred_train_min), max = as.numeric(van_pred_train_max)),
+  lag.max = 90, type = "both",
+  exogen = forecast::fourier(van_pred_train_max, K = 10)
+)
+
+tor_p_aic <- unname(tor_pred_select$selection["AIC(n)"])
+reg_p_aic <- unname(reg_pred_select$selection["AIC(n)"])
+van_p_aic <- unname(van_pred_select$selection["AIC(n)"])
+
+# Models at the AIC-selected order
+tor_pred_model_aic <- fit_city_var(tor_pred_train_min, tor_pred_train_max, p = tor_p_aic)
+reg_pred_model_aic <- fit_city_var(reg_pred_train_min, reg_pred_train_max, p = reg_p_aic)
+van_pred_model_aic <- fit_city_var(van_pred_train_min, van_pred_train_max, p = van_p_aic)
+
+# Final models (orders raised after checking residual diagnostics)
+tor_pred_model <- fit_city_var(tor_pred_train_min, tor_pred_train_max, p = 19)
+reg_pred_model <- fit_city_var(reg_pred_train_min, reg_pred_train_max, p = 10)
+van_pred_model <- fit_city_var(van_pred_train_min, van_pred_train_max, p = 13)
+
+fc_order <- rbind(
+  get_pt(tor_pred_model_aic, "Toronto (AIC selected)"),
+  get_pt(tor_pred_model,     "Toronto (re-fitted)"),
+  get_pt(reg_pred_model_aic, "Regina"),
+  get_pt(van_pred_model_aic, "Vancouver (AIC selected)"),
+  get_pt(van_pred_model,     "Vancouver (re-fitted)")
+)
+```
+
+```{r order-tables, echo=FALSE, results='asis'}
+knitr::kable(
+  sim_orders |> dplyr::select(-Serial_p),
+  format = "latex",
+  booktabs = TRUE,
+  row.names = FALSE,
+  col.names = c(
+    "City", 
+    "BIC order", 
+    "Minimum lags kept", 
+    "Log-range lags kept"
+  ),
+  label = "sim-lag-restrictions",
+  caption = "Restricted simulation VARs fitted to 1970--1999. Lag counts are coefficients retained per equation."
+) |>
+  kableExtra::kable_styling(
+    latex_options = "hold_position",
+    font_size = 7
+  )
+knitr::kable(fc_order, format = "latex", digits = c(0, 0, 4), booktabs = TRUE, row.names = FALSE,
+             col.names = c("Model", "Order p", "Portmanteau p-value"), label = "forecast-orders", caption = "Forecasting orders, 1970--2019.") |>
+  kableExtra::kable_styling(latex_options = "hold_position", font_size = 7)
+```
+
+```{=latex}
+\subsection{Residual Distribution}
+For each city we centred the paired training residuals within each calendar month. Each simulated day drew one residual pair with replacement from its own month. Pairing preserves the within-day relationship between the minimum-temperature and log-range shocks, while separate monthly pools allow their variability to change through the year. Figure \ref{fig:simulation-residuals} shows this variation.
+```
+
+```{r simulation-residuals, echo=FALSE, fig.width=7, fig.height=2.4, fig.align='center', fig.pos='H', fig.cap="Monthly residual standard deviations in the restricted simulation VARs, 1970--1999."}
+res_by_month <- bind_rows(lapply(names(sim_results), function(city) {
+  obj <- sim_results[[city]]
+  month <- as.integer(format(tail(obj$training_dates, nrow(obj$residuals)), "%m"))
+  as.data.frame(obj$residuals) |>
+    mutate(month = month) |>
+    group_by(month) |>
+    summarise(`Minimum (degrees C)` = sd(min), `Log daily range` = sd(log_range), .groups = "drop") |>
+    pivot_longer(-month, names_to = "response", values_to = "sd") |>
+    mutate(city = city)
+}))
+ggplot(res_by_month, aes(month, sd, colour = city, linetype = city)) +
+  geom_line() + facet_wrap(~ response, scales = "free_y") +
+  scale_x_continuous(breaks = 1:12, labels = month.abb) +
+  scale_colour_manual(values = city_cols) +
+  labs(x = NULL, y = "Residual SD", colour = NULL, linetype = NULL) +
+  theme_minimal(base_size = 8) + theme(legend.position = "bottom")
+```
+```{=latex}
+\subsection{Research Questions}
+Now, coming back to our research questions; our first research question, on how heatwave patterns differ among Toronto, Vancouver, and Regina, was answered using the heatwave counts and summary statistics in the Data Exploration section. 
+The second research question, on forecasting minimum and maximum temperatures, we used the model outlined above with a training period of 1970 to 2019 and a validation period of 2020 to 2025. We compared the forecasts to the observed temperatures using RMSE, MAE, and the percentage of observations that fell inside the 95\% prediction intervals.
+For the third research question, we fit the minimum/log-range models on 1970--1999 and compared simulated heatwave totals with observations from 2000--2025.
+```
+
+
+```{=latex}
+\section{Temperature Simulations}
+For each city we generated 1,000 paths of 9,490 days covering 2000--2025. Each path started from the final $p$ observed minimum/log-range pairs in 1999. Using seed 42, we generated each path with the coefficients and month-specific residuals of that city's restricted VAR. We reconstructed daily maxima in degrees Celsius and verified that they exceeded the corresponding minima on every simulated day.
+
+Figure \ref{fig:simulation-example} shows the final observed year used for fitting and the first year of one restricted-model Toronto trajectory. The vertical line marks the transition from observations to simulation.
+```
+
+```{r simulation-example, echo=FALSE, fig.width=7, fig.height=2.5, fig.align='center', fig.pos='H', fig.cap="Toronto: observed temperatures in 1999 followed by the first simulated year (2000), with February 29 omitted. Horizontal dotted lines mark the minimum (20 degrees C) and maximum (31 degrees C) thresholds."}
+# Match the final observed training year to the no-leap simulation calendar.
+example_history_dates <- tail(sim_results$Toronto$training_dates, 365)
+example_history <- as.matrix(tail(tor_temp[tor_temp$DATE <= as.Date("1999-12-31"),
+                                          c("MIN_TEMPERATURE", "MAX_TEMPERATURE")], 365))
+colnames(example_history) <- c("min", "max")
+example_sim <- sim_results$Toronto$example[seq_len(365), , drop = FALSE]
+example_dates <- c(example_history_dates, head(sim_results$Toronto$dates, 365))
+example_temp <- rbind(example_history, example_sim)
+example_wide <- data.frame(
+  date = example_dates,
+  Minimum = example_temp[, "min"],
+  Maximum = example_temp[, "max"],
+  period = rep(c("Observed", "Simulated"), each = 365)
+)
+example_long <- tidyr::pivot_longer(
+  example_wide, c(Minimum, Maximum),
+  names_to = "temperature", values_to = "value"
+)
+# Include observed history when identifying a run crossing the boundary.
+example_runs <- rle(example_temp[, "min"] >= 20 & example_temp[, "max"] >= 31)
+example_ends <- cumsum(example_runs$lengths)
+example_starts <- example_ends - example_runs$lengths + 1L
+example_keep <- example_runs$values & example_runs$lengths >= 3L &
+  example_ends > 365
+example_episodes <- data.frame(
+  start = example_dates[pmax(example_starts[example_keep], 366L)],
+  end = example_dates[example_ends[example_keep]] + 1
+)
+ggplot(example_long, aes(date, value)) +
+  geom_rect(data = example_episodes,
+            aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE, fill = "#D69B99", alpha = 0.25) +
+  geom_hline(yintercept = c(20, 31), linetype = "dotted", color = "grey45") +
+  geom_vline(xintercept = as.Date("2000-01-01"),
+             linetype = "longdash", color = "grey35") +
+  geom_line(aes(color = temperature, linetype = period), linewidth = 0.35) +
+  scale_color_manual(values = c(Minimum = "#32738A", Maximum = "#AA514B")) +
+  scale_linetype_manual(values = c(Observed = "solid", Simulated = "dashed")) +
+  scale_x_date(date_breaks = "3 months", date_labels = "%b %Y") +
+  labs(x = NULL, y = "Temperature (degrees C)", color = NULL, linetype = NULL) +
+  theme_minimal(base_size = 8) +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+
+```{=latex}
+For each simulated path, we counted one heatwave for every uninterrupted run of at least three days meeting both city-specific thresholds. We compared the observed and simulated totals over the full 26-year period. In particular, we compared the observed values with the corresponding average simulated heatwave counts, including their one-sided upper 95\% bounds and upper-tail probabilities as the proportion of the simulations with a value at least as large as the observed value.
+
+This is what we used to answer our third research question: whether heatwaves are more frequent than expected under a continuation of the temperature relationships fitted to 1970--1999.
+```
+
+```{=latex}
+\section{Results}
+\subsection{Comparison of Heatwave Patterns Across Cities}
+As discussed in the Data Exploration section, heatwave frequencies differ between the three cities. Toronto has experienced the highest average number of heatwaves over the study period. Furthermore, Toronto and Vancouver have both seen an increase in heatwave frequency since 1970. Regina, on the other hand, has experienced a decrease in recent decades, with the highest five-year averages occurring between 1970 and
+1989.
+So, this suggests that there is not one concrete pattern for all three cities for heatwaves, rather that extreme heat events vary in different regions.
+
+\subsection{Temperature Forecasting Evaluation}
+For our forecasting, we decided to hold out the last six years of our dataset from 2020-2025. We fit our VAR models on the remaining data from 1970--2019, selecting the order by AIC and then increasing it until the Portmanteau test no longer showed significant residual autocorrelation. We then forecasted the next 2,190 days with 95\% prediction intervals. To measure accuracy, we used the RMSE, the MAE, and the percentage of test observations that fell inside the prediction interval, reported in Table \ref{tab:forecast-table}. Figure \ref{fig:rmse-steps} shows how the cumulative RMSE grows as the forecast horizon increases.
+
+
+As an example for our forecasts. Figure \ref{fig:toronto-forecast-example} shows Toronto's observed record from 1970--2019 on the left and forecasts for 2020--2025 on the right. The vertical line marks the forecast origin at the end of 2019. Shading on the forecast side represents the pointwise 95\% normal prediction intervals returned by \texttt{predict()}.
+```
+
+```{r toronto-forecast-example, echo=FALSE, fig.width=5.5, fig.height=3, fig.align='center', fig.pos='H', fig.cap="Toronto observed daily minimum and maximum temperatures, 1970--2019, followed by forecasts for 2020--2025 and pointwise 95 percent normal prediction intervals."}
+toronto_history_dates <- tor_temp$DATE[tor_temp$DATE < as.Date("2020-01-01")]
+toronto_forecast_days <- 6 * 365
+toronto_example_dates <- tor_temp$DATE[tor_temp$DATE >= as.Date("2020-01-01")]
+toronto_forecast_example <- dplyr::bind_rows(lapply(c("min", "max"), function(variable) {
+  forecast <- tor_pred$pred$fcst[[variable]][seq_len(toronto_forecast_days), , drop = FALSE]
+  actual <- if (variable == "min") tor_min_ts else tor_max_ts
+  history <- as.numeric(window(actual, start = c(1970, 1), end = c(2019, 365)))
+  stopifnot(length(history) == length(toronto_history_dates), nrow(forecast) == toronto_forecast_days)
+  data.frame(
+    date = c(toronto_history_dates, toronto_example_dates),
+    temperature = if (variable == "min") "Minimum" else "Maximum",
+    observed = c(history, rep(NA_real_, toronto_forecast_days)),
+    forecast = c(rep(NA_real_, length(history)), forecast[, "fcst"]),
+    lower = c(rep(NA_real_, length(history)), forecast[, "lower"]),
+    upper = c(rep(NA_real_, length(history)), forecast[, "upper"])
+  )
+}))
+toronto_forecast_example$temperature <- factor(
+  toronto_forecast_example$temperature, levels = c("Minimum", "Maximum")
+)
+ggplot(toronto_forecast_example, aes(date)) +
+  geom_ribbon(data = subset(toronto_forecast_example, !is.na(forecast)),
+              aes(ymin = lower, ymax = upper), fill = "#77A6B6", alpha = 0.3) +
+  geom_vline(xintercept = as.Date("2020-01-01"), linetype = "longdash", color = "grey45") +
+  geom_line(data = subset(toronto_forecast_example, !is.na(observed)),
+            aes(y = observed, color = "Observed", linetype = "Observed"), linewidth = 0.35) +
+  geom_line(data = subset(toronto_forecast_example, !is.na(forecast)),
+            aes(y = forecast, color = "Forecast", linetype = "Forecast"), linewidth = 0.55) +
+  facet_wrap(~temperature, ncol = 1) +
+  scale_color_manual(values = c(Observed = "#333333", Forecast = "#32738A")) +
+  scale_linetype_manual(values = c(Observed = "solid", Forecast = "dashed")) +
+  scale_x_date(date_breaks = "5 years", date_labels = "%Y") +
+  labs(x = NULL, y = "Temperature (degrees C)", color = NULL, linetype = NULL) +
+  theme_minimal(base_size = 8) + theme(legend.position = "bottom")
+```
+
+```{=latex}
+Our model struggled most with Vancouver, due to the test data containing numerous outliers of extreme low and high temperatures in the winter and summer months. For the minimum temperatures in Vancouver, the prediction interval only contained 93.7\% of the points in our validation set. A likely cause is the low temperature variance in Vancouver, due to it being a more coastal region. This makes it much harder to capture the frequency of extreme temperatures. Including an additional series such as precipitation or humidity might have helped explain this lower accuracy.
+
+The model performed better when forecasting the temperatures for Toronto and Regina. The actual minimum temperatures for Regina contained several outliers as well, but high variance in our model luckily allowed the prediction interval to capture more of these outliers. However, that same variability meant that predictions for Regina temperatures had the highest RMSE per nth step ahead prediction. This makes it difficult to use Regina's maximum temperatures to forecast heatwaves, as they are much less predictable.
+```
+```{r forecast-table, echo=FALSE}
+fc_eval <- data.frame(
+  City     = rep(c("Toronto", "Regina", "Vancouver"), each = 2),
+  Variable = rep(c("Minimum", "Maximum"), times = 3),
+  RMSE     = c(tor_pred_eval$RMSE, reg_pred_eval$RMSE, van_pred_eval$RMSE),
+  MAE      = c(tor_pred_eval$MAE,  reg_pred_eval$MAE,  van_pred_eval$MAE),
+  `Obs. in 95% PI (%)` = c(tor_pred_eval$obs_in_PI,
+                           reg_pred_eval$obs_in_PI,
+                           van_pred_eval$obs_in_PI),
+  check.names = FALSE
+)
+
+knitr::kable(
+  fc_eval, digits = 2, booktabs = TRUE, row.names = FALSE,
+  caption = "Forecast accuracy on the 2020--2025 validation period."
+) |>
+  kableExtra::kable_styling(latex_options = "hold_position", font_size = 7)
+```
+
+```{r rmse-steps, echo=FALSE, fig.width=7, fig.height=2.4, fig.align='center', fig.pos='H', fig.cap="Cumulative RMSE of the forecasts by number of steps ahead, for minimum (left) and maximum (right) temperature."}
+preds <- list(Toronto = tor_pred, Regina = reg_pred, Vancouver = van_pred)
+mins  <- list(Toronto = tor_min_ts, Regina = reg_min_ts, Vancouver = van_min_ts)
+maxs  <- list(Toronto = tor_max_ts, Regina = reg_max_ts, Vancouver = van_max_ts)
+
+rmse_min <- sapply(cities, function(ci) RMSE_steps(preds[[ci]], mins[[ci]], "min"))
+rmse_max <- sapply(cities, function(ci) RMSE_steps(preds[[ci]], maxs[[ci]], "max"))
+yl <- range(rmse_min, rmse_max)
+
+op <- par(mfrow = c(1, 2), mar = c(3.2, 3.2, 2, 0.6), mgp = c(1.8, 0.6, 0), cex = 0.7)
+matplot(rmse_min, type = "l", lty = 1, lwd = 1.5, col = city_cols[cities],
+        ylim = yl, xlab = "Steps ahead", ylab = "RMSE", main = "Minimum temperature")
+matplot(rmse_max, type = "l", lty = 1, lwd = 1.5, col = city_cols[cities],
+        ylim = yl, xlab = "Steps ahead", ylab = "RMSE", main = "Maximum temperature")
+legend("bottomright", legend = cities, col = city_cols[cities], lty = 1, lwd = 1.5, bty = "n")
+par(op)
+```
+
+```{=latex}
+\subsection{Comparison of Observed Extremes to Historical Heatwave Expectations}
+```
+
+
+```{=latex}
+We test the following hypothesis:
+
+$$H_0: \text{Observed heatwave counts from 2000-2025 are what we would expect from the fitted 1970-1999 model.}$$
+$$H_1: \text{Observed heatwave counts from 2000-2025 are unusually more frequent than what we expect based on prediction from 1970-1999 data.}$$
+
+
+We estimated one-sided simulation-based p-values as the proportion of simulated heatwave totals at least as large as the observed total, conditional on the fitted historical model. For each city, we counted runs of at least three consecutive qualifying days over each full trajectory, including the last two training days to handle the boundary.To align with our one-sided alternative hypothesis,  we used the 95th percentile of the 1,000 simulated  heatwave totals as the upper prediction bound for the total heatwave count across the 26-year period.
+```
+
+```{r heatwave-totals, echo=FALSE, results='asis'}
+knitr::kable(
+  sim_totals,
+  digits = c(0, 0, 1, 0, 3),
+  row.names = FALSE,
+  booktabs = TRUE,
+  col.names = c(
+    "City",
+    "Observed",
+    "Simulated mean",
+    "95 percent upper bound",
+    "Upper-tail p"
+  ),
+  caption = "Observed and simulated heatwave episodes over 2000--2025 under the restricted VARs."
+) |>
+  kableExtra::kable_styling(
+    latex_options = "hold_position",
+    font_size = 7
+  )
+```
+
+```{=latex}
+Table \ref{tab:heatwave-totals} compares the observed 26-year totals with the restricted VAR simulations. We can see that both Regina and Vanocuver has a p-value above 0.05 and its observed heatwaves inside the prediction bouunds, while we only have a p-value of 0.021 for Toronto and its observed heatwaves count is greater than the 95\% prediction upper bound. Therefore, we reject $H_0$ for Toronto and failed to reject $H_0$ for Regina and Vancouver at 5\% level of significance. We found evidence of excessive heatwave frequency relative to the fitted historical models for Toronto, and found no evidence for Regina and Vancouver.
+
+\section{Conclusion}
+Overall, heatwave pattern differed across the three cities, with Toronto experiencing the most heatwaves. Forecasting accuracy varied across the three cities, with the models generally performing better for Toronto and Regina than for Vancouver. However, Regina's maximum temperatures remained difficult to predict, with the highest RMSE among the three cities.
+
+\subsection{Limitations}
+Since we require regularly spaced intervals, we had to remove February 29 from all leap years from our datasets. The removal of February 29 should not affect the outcome too much as heatwaves are more present during the summer season from June to August, but it may still cause some very small discrepancies which we do not quantify. Additionally, missing station observations were replaced using linear interpolation, which may smooth temperature variability and underestimate extreme temperatures.
+
+\subsection{Challenges}
+Initially, we used daily maximum and daily minimum as our features for the VAR model. During the simulation, some simulated minimum temperatures were higher than the maximum temperatures. We addressed this by engineering our maximum temperature to be instead the logorithm of the difference between the maximum and minimum temperatures.This transformation ensures that reconstructed maximum temperatures always exceed their corresponding minimum temperatures.
+
+In addition, our previous simulation model tends to overpredict in terms of number of heatwaves from the simulation. Upon examining the residuals, we observed substantial variation in residual variance across calendar months. To accommodate this seasonal heteroskedasticity, we implemented a month-specific paired residual bootstrap rather than sampling from a single pooled residual distribution. By doing this, we were able to improve our simulation results, especially for regina, who had 42 predicted heatwaves compared to 3 observed heatwaves from the previous model.
+
+\subsection{Future Work}
+
+
+
+```
+```{=latex}
+\newpage
+\section{References}
+
+British Columbia Coroners Service. (2022). \textit{Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021}. Government of British Columbia. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf}
+
+Cannon, A. J., Di Luca, A., Kirchmeier-Young, M., Malinina, E., Sills, D., \& White, R. H. (2026). Changes in extremes. In \textit{Canada's changing climate report 2026} (Chapter 8). Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/science-technology/changing-climate-report-2026/cccr-chapter-8-en.html}
+
+City of Vancouver. (n.d.). \textit{Our city: Vancouver}. \url{https://vancouver.ca/news-calendar/our-city.aspx}
+
+Environment and Climate Change Canada. (2019, January 10). \textit{Canada's top 10 weather stories of 2018}. Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2018.html}
+
+Environment and Climate Change Canada. (2025, February 27). \textit{Extreme heat events}. Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/extreme-heat-events.html}
+
+Environment and Climate Change Canada. (2026, October 29). \textit{Temperature change in Canada}. Government of Canada. \url{https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/temperature-change.html}
+
+Giguere, J., Otto, F. E. L., Tannenbaum, A., Vahlberg, M., Arrighi, J., Dahl, K., Kimutai, J., Philip, S., Raju, E., Singh, R., \& Veitch, A. (2025). \textit{Climate change and the escalation of global extreme heat: Assessing and addressing the risks}. Climate Central, Red Cross Red Crescent Climate Centre, World Weather Attribution. \url{https://assets.ctfassets.net/cxgxgstp8r5d/4xsn9TLNNtmuTOTzNr2Txl/43dfdaed84074d4e4f481eefff0fbbff/Report__Climate_Change_and_the_Escalation_of_Global_Extreme_Heat__Heat_Action_Day_2025_.pdf}
+
+Immigration, Refugees and Citizenship Canada. (2012, July 1). \textit{Discover Canada - Canada's regions}. Government of Canada. \url{https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html}
+
+Jones, A. (2026, April 24). \textit{Ontario hospitals announce job cuts as nearly three-quarters try to climb out of financial holes}. CBC News. \url{https://www.cbc.ca/news/canada/toronto/ontario-hospitals-job-cuts-9.7177023}
+
+Lindsey, R., \& Dahlman, L. (2025, May 29). \textit{Climate change: Global temperature}. NOAA Climate.gov. \url{https://www.climate.gov/news-features/understanding-climate/climate-change-global-temperature}
+
+Liu, Y., Roberts, M. C., \& Sioshansi, R. (2018). A vector autoregression weather model for electricity supply and demand modeling. \textit{Journal of Modern Power Systems and Clean Energy, 6}, 763-776. \url{https://link.springer.com/article/10.1007/s40565-017-0365-1}
+
+Mendes, E., \& Kasonga, M. (2026, July 7). \textit{Week-long heat wave led to dozens of emergency room visits, Toronto Public Health says}. CBC News. \url{https://www.cbc.ca/news/canada/toronto/toronto-er-visits-heat-wave-9.7260925}
+
+University of Regina. (n.d.). \textit{Our climate and environment}. \url{https://www.uregina.ca/ur-international/student-services/climate-environment.html}
+
+University of Toronto. (n.d.). \textit{Toronto culture \& climate}. \url{https://pgme.utoronto.ca/toronto-culture-climate}
+
+World Health Organization. (2026, July 31). \textit{Heat and health}. \url{https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health}
+```
+```{=latex}
+\newpage
+\section{AI Disclosure}
+Grammarly was used to check the spelling and sentence structure of the written part of our assignment. 
+Claude was used to combine code from different sections in file into one file, as well as to create the knitr and some of the ggplot plots. Codex assisted with implementing and checking the BIC-selected, lag-restricted heatwave simulations and updating the associated text and tables.
+```
+
+```{r appendix-code, include=FALSE, eval=FALSE}
+# Libraries used
+#install.packages("tidyverse")
+library(tidyverse)
+library(dplyr)
+library(zoo)
+library(vars)
+library(forecast)
+library(MASS)
+library(mvtnorm)
+library(tsDyn)
+# Also used via :: (must be installed): fitHeavyTail, knitr, kableExtra
+
+
+# Load Data
+#Loading the Toronto station observations (abbreviated as stn_d)
+tor_dat1=read.csv("Station Observations/climate-daily_1.csv")
+tor_dat2=read.csv("Station Observations/climate-daily_2.csv")
+tor_dat3=read.csv("Station Observations/climate-daily_3.csv")
+tor_dat = rbind(tor_dat1, tor_dat2, tor_dat3)
+# glimpse(tor_dat)
+ahccd_data_tor = read.csv("AHCCD Daily Data/ahccd.csv")
+# glimpse(ahccd_data_tor)
+
+tor_dat_ref1=read.csv("Station Observations/climate-daily_quant_ref.csv")
+tor_dat_ref2=read.csv("Station Observations/climate-daily_quant_ref_2.csv")
+tor_dat_ref = rbind(tor_dat_ref1, tor_dat_ref2)
+
+#Loading the Regina station observations
+reg_dat1=read.csv("Station Observations/regina_climate-daily_1.csv")
+reg_dat2=read.csv("Station Observations/regina_climate-daily_2.csv")
+reg_dat3=read.csv("Station Observations/regina_climate-daily_3.csv")
+reg_dat = rbind(reg_dat1, reg_dat2, reg_dat3)
+# glimpse(reg_dat)
+# head(reg_dat)
+
+#Loading the Vancouver station observations
+van_dat1=read.csv("Station Observations/vancouver_climate-daily_1.csv")
+van_dat2=read.csv("Station Observations/vancouver_climate-daily_2.csv")
+van_dat3=read.csv("Station Observations/vancouver_climate-daily_3.csv")
+van_dat = rbind(van_dat1, van_dat2, van_dat3)
+# glimpse(van_dat)
+
+
+# Data Cleaning
+tor_dat <- tor_dat %>%
+  mutate(
+    DATE = as.Date(
+      paste(LOCAL_YEAR, LOCAL_MONTH, LOCAL_DAY, sep = "-")
+    )
+  ) %>%
+  dplyr::select(
+    DATE,
+    MIN_TEMPERATURE,
+    MAX_TEMPERATURE,
+    TOTAL_RAIN,
+    TOTAL_SNOW
+  )
+head(tor_dat)
+
+reg_dat <- reg_dat %>%
+  mutate(
+    DATE = as.Date(
+      paste(LOCAL_YEAR, LOCAL_MONTH, LOCAL_DAY, sep = "-")
+    )
+  ) %>%
+  dplyr::select(
+    DATE,
+    MIN_TEMPERATURE,
+    MAX_TEMPERATURE,
+    TOTAL_RAIN,
+    TOTAL_SNOW
+  )
+head(reg_dat)
+
+van_dat <- van_dat %>%
+  mutate(
+    DATE = as.Date(
+      paste(LOCAL_YEAR, LOCAL_MONTH, LOCAL_DAY, sep = "-")
+    )
+  ) %>%
+  dplyr::select(
+    DATE,
+    MIN_TEMPERATURE,
+    MAX_TEMPERATURE,
+    TOTAL_RAIN,
+    TOTAL_SNOW
+  )
+head(van_dat)
+
+
+# Check Missing Dates, Duplicates and NAs
+#Toronto data
+all_dates <- data.frame(
+  DATE = seq(
+    from = min(tor_dat$DATE),
+    to = max(tor_dat$DATE),
+    by = "day"
+  )
+)
+
+missing_dates <- all_dates %>%
+  anti_join(tor_dat, by = "DATE")
+
+# Check for missing dates, if any 
+missing_dates
+
+# Check for duplicated dates, if any
+sum(duplicated(tor_dat$DATE))
+
+# Check for missing values in each column
+colSums(is.na(tor_dat))
+
+# Regina data
+reg_all_dates <- data.frame(
+  DATE = seq(
+    from = min(reg_dat$DATE),
+    to = max(reg_dat$DATE),
+    by = "day"
+  )
+)
+
+reg_missing_dates <- reg_all_dates %>%
+  anti_join(reg_dat, by = "DATE")
+
+# Check for missing dates, if any 
+reg_missing_dates
+
+# Check for duplicated dates, if any
+sum(duplicated(reg_dat$DATE))
+
+# Check for missing values in each column
+colSums(is.na(reg_dat))
+
+
+# Vancouver data
+van_all_dates <- data.frame(
+  DATE = seq(
+    from = min(van_dat$DATE),
+    to = max(van_dat$DATE),
+    by = "day"
+  )
+)
+
+van_missing_dates <- van_all_dates %>%
+  anti_join(van_dat, by = "DATE")
+
+# Check for missing dates, if any 
+van_missing_dates
+
+# Check for duplicated dates, if any
+sum(duplicated(van_dat$DATE))
+
+# Check for missing values in each column
+colSums(is.na(van_dat))
+
+
+# Fill Missing Values
+#Toronto Data
+# Check the rows with missing values
+tor_dat %>%
+  filter(if_any(-DATE, is.na)) %>%
+  dplyr::select(DATE, MIN_TEMPERATURE, MAX_TEMPERATURE,
+         TOTAL_RAIN, TOTAL_SNOW)
+
+# Fill in missing values with linear interpolation 
+tor_dat_interp <- tor_dat %>%
+  mutate(
+    across(
+      c(MIN_TEMPERATURE,
+        MAX_TEMPERATURE,
+        TOTAL_RAIN,
+        TOTAL_SNOW),
+      ~ na.approx(.x, maxgap = 7, na.rm = FALSE)
+    )
+  )
+
+colSums(is.na(tor_dat_interp))
+
+# Regina data
+# Check the rows with missing values
+reg_dat %>%
+  filter(if_any(-DATE, is.na)) %>%
+  dplyr::select(DATE, MIN_TEMPERATURE, MAX_TEMPERATURE,
+         TOTAL_RAIN, TOTAL_SNOW)
+
+# Fill in missing values with linear interpolation 
+reg_dat_interp <- reg_dat %>%
+  mutate(
+    across(
+      c(MIN_TEMPERATURE,
+        MAX_TEMPERATURE,
+        TOTAL_RAIN,
+        TOTAL_SNOW),
+      ~ na.approx(.x, maxgap = 14, na.rm = FALSE)
+    )
+  )
+
+colSums(is.na(reg_dat_interp))
+
+
+# Vancouver data
+# Check the rows with missing values
+van_dat %>%
+  filter(if_any(-DATE, is.na)) %>%
+  dplyr::select(DATE, MIN_TEMPERATURE, MAX_TEMPERATURE,
+         TOTAL_RAIN, TOTAL_SNOW)
+
+# Fill in missing values with linear interpolation 
+van_dat_interp <- van_dat %>%
+  mutate(
+    across(
+      c(MIN_TEMPERATURE,
+        MAX_TEMPERATURE,
+        TOTAL_RAIN,
+        TOTAL_SNOW),
+      ~ na.approx(.x, maxgap = 7, na.rm = FALSE)
+    )
+  )
+
+colSums(is.na(van_dat_interp))
+
+
+# Heatwave Identification
+#Toronto Data
+# Identify days that satisfy the heatwave temperature thresholds
+heatwave_data_stn <- tor_dat_interp |>
+  filter(
+    MIN_TEMPERATURE >= 20,
+    MAX_TEMPERATURE >= 31
+  )
+
+# Convert dates to numeric values so consecutive dates differ by 1
+dates_num_stn <- as.numeric(heatwave_data_stn$DATE)
+
+# Add a non-consecutive date at the end so the final run is checked
+dates_num_stn <- append(
+  dates_num_stn,
+  dates_num_stn[length(dates_num_stn)] + 2
+)
+
+# Find heatwaves: at least 3 consecutive qualifying days
+heatwaves_stn <- c()
+j <- 0
+
+for(i in 1:(length(dates_num_stn) - 1)) {
+
+  if(dates_num_stn[i] + 1 == dates_num_stn[i + 1]) {
+
+    j <- j + 1
+
+  } else {
+
+    # j >= 2 means at least 3 consecutive days
+    if(j >= 2) {
+      heatwaves_stn <- append(
+        heatwaves_stn,
+        dates_num_stn[i]
+      )
+    }
+
+    j <- 0
+  }
+}
+
+# Convert detected heatwave dates back to Date
+heatwave_dates_stn <- as.Date(
+  heatwaves_stn,
+  origin = "1970-01-01"
+)
+
+heatwave_yearly <- data.frame(
+  year = as.integer(format(heatwave_dates_stn, "%Y"))
+) |>
+  count(
+    year,
+    name = "heatwave_count"
+  ) |>
+  complete(
+    year = 1970:2025,
+    fill = list(heatwave_count = 0)
+  )
+
+heatwave_ts_yearly <- ts(
+  heatwave_yearly$heatwave_count,
+  start = min(heatwave_yearly$year),
+  frequency = 1
+)
+
+heatwave_monthly <- data.frame(
+  DATE = heatwave_dates_stn
+) |>
+  mutate(
+    year = as.integer(format(DATE, "%Y")),
+    month = as.integer(format(DATE, "%m"))
+  ) |>
+  count(
+    year,
+    month,
+    name = "heatwave_count"
+  ) |>
+  complete(
+    year = 1970:2025,
+    month = 1:12,
+    fill = list(heatwave_count = 0)
+  ) |>
+  arrange(year, month)
+
+
+heatwave_ts_monthly <- ts(
+  heatwave_monthly$heatwave_count,
+  start = c(1970, 1),
+  frequency = 12
+)
+
+# Regina data
+# Identify days that satisfy the heatwave temperature thresholds
+reg_heatwave_data_stn <- reg_dat_interp |>
+  filter(
+    MIN_TEMPERATURE >= 16,
+    MAX_TEMPERATURE >= 32
+  )
+
+# Convert dates to numeric values so consecutive dates differ by 1
+reg_dates_num_stn <- as.numeric(reg_heatwave_data_stn$DATE)
+
+# Add a non-consecutive date at the end so the final run is checked
+reg_dates_num_stn <- append(
+  reg_dates_num_stn,
+  reg_dates_num_stn[length(reg_dates_num_stn)] + 2
+)
+
+# Find heatwaves: at least 3 consecutive qualifying days
+reg_heatwaves_stn <- c()
+j <- 0
+
+for(i in 1:(length(reg_dates_num_stn) - 1)) {
+
+  if(reg_dates_num_stn[i] + 1 == reg_dates_num_stn[i + 1]) {
+
+    j <- j + 1
+
+  } else {
+
+    # j >= 2 means at least 3 consecutive days
+    if(j >= 2) {
+      reg_heatwaves_stn <- append(
+        reg_heatwaves_stn,
+        reg_dates_num_stn[i]
+      )
+    }
+
+    j <- 0
+  }
+}
+
+# Convert detected heatwave dates back to Date
+reg_heatwave_dates_stn <- as.Date(
+  reg_heatwaves_stn,
+  origin = "1970-01-01"
+)
+
+reg_heatwave_yearly <- data.frame(
+  year = as.integer(format(reg_heatwave_dates_stn, "%Y"))
+) |>
+  count(
+    year,
+    name = "heatwave_count"
+  ) |>
+  complete(
+    year = 1970:2025,
+    fill = list(heatwave_count = 0)
+  )
+
+reg_heatwave_ts_yearly <- ts(
+  reg_heatwave_yearly$heatwave_count,
+  start = min(reg_heatwave_yearly$year),
+  frequency = 1
+)
+
+reg_heatwave_monthly <- data.frame(
+  DATE = reg_heatwave_dates_stn
+) |>
+  mutate(
+    year = as.integer(format(DATE, "%Y")),
+    month = as.integer(format(DATE, "%m"))
+  ) |>
+  count(
+    year,
+    month,
+    name = "heatwave_count"
+  ) |>
+  complete(
+    year = 1970:2025,
+    month = 1:12,
+    fill = list(heatwave_count = 0)
+  ) |>
+  arrange(year, month)
+
+
+reg_heatwave_ts_monthly <- ts(
+  reg_heatwave_monthly$heatwave_count,
+  start = c(1970, 1),
+  frequency = 12
+)
+
+
+# Vancouver data
+# Identify days that satisfy the heatwave temperature thresholds
+van_heatwave_data_stn <- van_dat_interp |>
+  filter(
+    MIN_TEMPERATURE >= 16,
+    MAX_TEMPERATURE >= 29
+  )
+
+# Convert dates to numeric values so consecutive dates differ by 1
+van_dates_num_stn <- as.numeric(van_heatwave_data_stn$DATE)
+
+# Add a non-consecutive date at the end so the final run is checked
+van_dates_num_stn <- append(
+  van_dates_num_stn,
+  van_dates_num_stn[length(van_dates_num_stn)] + 2
+)
+
+# Find heatwaves: at least 3 consecutive qualifying days
+van_heatwaves_stn <- c()
+j <- 0
+
+for(i in 1:(length(van_dates_num_stn) - 1)) {
+
+  if(van_dates_num_stn[i] + 1 == van_dates_num_stn[i + 1]) {
+
+    j <- j + 1
+
+  } else {
+
+    # j >= 2 means at least 3 consecutive days
+    if(j >= 2) {
+      van_heatwaves_stn <- append(
+        van_heatwaves_stn,
+        van_dates_num_stn[i]
+      )
+    }
+
+    j <- 0
+  }
+}
+
+# Convert detected heatwave dates back to Date
+van_heatwave_dates_stn <- as.Date(
+  van_heatwaves_stn,
+  origin = "1970-01-01"
+)
+
+van_heatwave_yearly <- data.frame(
+  year = as.integer(format(van_heatwave_dates_stn, "%Y"))
+) |>
+  count(
+    year,
+    name = "heatwave_count"
+  ) |>
+  complete(
+    year = 1970:2025,
+    fill = list(heatwave_count = 0)
+  )
+
+van_heatwave_ts_yearly <- ts(
+  van_heatwave_yearly$heatwave_count,
+  start = min(van_heatwave_yearly$year),
+  frequency = 1
+)
+
+van_heatwave_monthly <- data.frame(
+  DATE = van_heatwave_dates_stn
+) |>
+  mutate(
+    year = as.integer(format(DATE, "%Y")),
+    month = as.integer(format(DATE, "%m"))
+  ) |>
+  count(
+    year,
+    month,
+    name = "heatwave_count"
+  ) |>
+  complete(
+    year = 1970:2025,
+    month = 1:12,
+    fill = list(heatwave_count = 0)
+  ) |>
+  arrange(year, month)
+
+
+van_heatwave_ts_monthly <- ts(
+  van_heatwave_monthly$heatwave_count,
+  start = c(1970, 1),
+  frequency = 12
+)
+
+
+# Summary Statistics
+summary_monthly <- data.frame(
+  Series = c("Toronto Heatwaves", "Regina Heatwaves", "Vancouver Heatwaves"),
+
+  Mean = c(
+    mean(heatwave_ts_monthly),
+    mean(reg_heatwave_ts_monthly),
+    mean(van_heatwave_ts_monthly)
+  ),
+
+  Median = c(
+    median(heatwave_ts_monthly),
+    median(reg_heatwave_ts_monthly),
+    median(van_heatwave_ts_monthly)
+  ),
+
+  SD = c(
+    sd(heatwave_ts_monthly),
+    sd(reg_heatwave_ts_monthly),
+    sd(van_heatwave_ts_monthly)
+  ),
+
+  Min = c(
+    min(heatwave_ts_monthly),
+    min(reg_heatwave_ts_monthly),
+    min(van_heatwave_ts_monthly)
+  ),
+
+  Max = c(
+    max(heatwave_ts_monthly),
+    max(reg_heatwave_ts_monthly),
+    max(van_heatwave_ts_monthly)
+  )
+)
+
+summary_monthly
+
+#extra stats for us for reference for meeting tomorrow:
+# Summary: heatwave counts for selected years
+years_keep <- c(seq(1970, 2010, by = 10), 2020:2024)
+
+counts <- rbind(
+  heatwave_yearly$heatwave_count[match(years_keep, heatwave_yearly$year)],
+  reg_heatwave_yearly$heatwave_count[match(years_keep, reg_heatwave_yearly$year)],
+  van_heatwave_yearly$heatwave_count[match(years_keep, van_heatwave_yearly$year)]
+)
+colnames(counts) <- years_keep
+
+summary_yearly <- data.frame(
+  Series = c("Toronto Heatwaves", "Regina Heatwaves", "Vancouver Heatwaves"),
+  counts
+)
+
+summary_yearly
+
+
+# Remove Leap Days and Build Time Series
+# Replace leap year's Feb 28 value with the average of 28 and 29, then remove Feb 29 to keep time series regularly spaced.
+remove_leap_day <- function(dat) {
+
+  dat <- dat[order(dat$DATE), ]
+
+  # Find all February 29 observations
+  leap_idx <- which(
+    format(dat$DATE, "%m-%d") == "02-29"
+  )
+
+  for (i in leap_idx) {
+
+    # Find February 28 of the same year
+    prev_idx <- which(dat$DATE == dat$DATE[i] - 1)
+
+    # Average February 28 and 29
+    dat$MIN_TEMPERATURE[prev_idx] <- mean(c(
+      dat$MIN_TEMPERATURE[prev_idx],
+      dat$MIN_TEMPERATURE[i]
+    ))
+
+    dat$MAX_TEMPERATURE[prev_idx] <- mean(c(
+      dat$MAX_TEMPERATURE[prev_idx],
+      dat$MAX_TEMPERATURE[i]
+    ))
+  }
+
+  # Remove February 29
+  dat <- dat[-leap_idx, ]
+
+  return(dat)
+}
+
+tor_temp <- remove_leap_day(tor_dat_interp)
+reg_temp <- remove_leap_day(reg_dat_interp)
+van_temp <- remove_leap_day(van_dat_interp)
+
+# Toronto
+tor_min_ts <- ts(tor_temp$MIN_TEMPERATURE,
+                 start = c(1970, 1), frequency = 365)
+tor_max_ts <- ts(tor_temp$MAX_TEMPERATURE,
+                 start = c(1970, 1), frequency = 365)
+
+# Regina
+reg_min_ts <- ts(reg_temp$MIN_TEMPERATURE,
+                 start = c(1970, 1), frequency = 365)
+reg_max_ts <- ts(reg_temp$MAX_TEMPERATURE,
+                 start = c(1970, 1), frequency = 365)
+
+# Vancouver
+van_min_ts <- ts(van_temp$MIN_TEMPERATURE,
+                 start = c(1970, 1), frequency = 365)
+van_max_ts <- ts(van_temp$MAX_TEMPERATURE,
+                 start = c(1970, 1), frequency = 365)
+
+
+# Exploratory Plots
+# TS Plots (fig.width=8, fig.height=4 in the Rmd)
+par(mfrow=c(2,3))
+plot(tor_max_ts, xlim = c(1970, 1973))
+plot(reg_max_ts, xlim = c(1970, 1973))
+plot(van_max_ts, xlim = c(1970, 1973))
+plot(tor_min_ts, xlim = c(1970, 1973))
+plot(reg_min_ts, xlim = c(1970, 1973))
+plot(van_min_ts, xlim = c(1970, 1973))
+par(mfrow=c(1,1))
+
+#ACF and PACF plots
+par(mfrow=c(2,3))
+acf(tor_max_ts, lag.max=730)
+acf(reg_max_ts, lag.max=730)
+acf(van_max_ts, lag.max=730)
+acf(tor_min_ts, lag.max=730)
+acf(reg_min_ts, lag.max=730)
+acf(van_min_ts, lag.max=730)
+pacf(tor_max_ts, lag.max=100)
+pacf(reg_max_ts, lag.max=100)
+pacf(van_max_ts, lag.max=100)
+pacf(tor_min_ts, lag.max=100)
+pacf(reg_min_ts, lag.max=100)
+pacf(van_min_ts, lag.max=100)
+par(mfrow=c(1,1))
+
+tor_max_decomp = decompose(tor_max_ts)
+reg_max_decomp = decompose(reg_max_ts)
+van_max_decomp = decompose(van_max_ts)
+
+tor_min_decomp = decompose(tor_min_ts)
+reg_min_decomp = decompose(reg_min_ts)
+van_min_decomp = decompose(van_min_ts)
+
+plot(tor_max_decomp)
+plot(reg_max_decomp)
+plot(van_max_decomp)
+
+plot(tor_min_decomp)
+plot(reg_min_decomp)
+plot(van_min_decomp)
+
+
+# Direct minimum/maximum VAR used for forecasting
+# Model Fitting and Diagnostics Functions
+# Model fitting and selection function
+fit_city_var <- function(min_ts, max_ts, p, K = 10) {
+  # Combine minimum and maximum temperatures
+  temp <- cbind(
+    min = as.numeric(min_ts),
+    max = as.numeric(max_ts)
+  )
+
+  stopifnot(
+    length(min_ts) == length(max_ts),
+    all(is.finite(temp)),
+    p >= 1
+  )
+
+  # Fourier seasonality
+  X <- forecast::fourier(max_ts, K = K)
+
+  # Fit bivariate VAR
+  fit <- vars::VAR(
+    temp,
+    p = p,
+    type = "both",
+    exogen = X
+  )
+
+  # predict.varest evaluates the stored exogen argument after this helper returns.
+  fit$call$exogen <- X
+
+  # Bivariate residuals
+  res <- as.matrix(resid(fit))
+
+  # Multivariate Gaussian
+  mu_gauss <- colMeans(res)
+  centered <- sweep(res, 2, mu_gauss, "-")
+  Sigma_gauss <- crossprod(centered) / nrow(res)
+  ll_gauss <- sum(mvtnorm::dmvnorm(
+    res,
+    mean = mu_gauss,
+    sigma = Sigma_gauss,
+    log = TRUE
+  ))
+
+  # Multivariate Student-t
+  t_fit <- fitHeavyTail::fit_mvt(
+    res,
+    nu = "iterative",
+    nu_iterative_method = "ECME",
+    max_iter = 1000
+  )
+
+  if (!isTRUE(t_fit$converged)) {
+    warning("Student-t fitting did not converge.")
+  }
+
+  ll_t <- sum(mvtnorm::dmvt(
+    res,
+    delta = t_fit$mu,
+    sigma = t_fit$scatter,
+    df = t_fit$nu,
+    log = TRUE
+  ))
+
+  # Compare distributions
+  AIC_values <- c(
+    Gaussian = -2 * ll_gauss + 2 * 5,
+    Student_t = -2 * ll_t + 2 * 6
+  )
+  best_distribution <- names(which.min(AIC_values))
+
+  # Return everything in one object
+  list(
+    fit = fit,
+    min_ts = min_ts,
+    max_ts = max_ts,
+    K = K,
+    residuals = res,
+    gaussian = list(
+      mu = mu_gauss,
+      Sigma = Sigma_gauss,
+      logLik = ll_gauss
+    ),
+    student_t = t_fit,
+    AIC = AIC_values,
+    best_distribution = best_distribution
+  )
+}
+
+
+# Simulation models for the 1970–1999 reference period
+restrict_sim_lags <- function(full, cutoff = 2) {
+  B <- vars::Bcoef(full)
+  lag_names <- colnames(B)[seq_len(full$K * full$p)]
+  keep <- matrix(1L, nrow(B), ncol(B), dimnames = dimnames(B))
+  fit <- full
+  repeat {
+    # Drop the weakest remaining lag, refitting before the next decision.
+    scores <- lapply(fit$varresult, function(eq) {
+      t_stat <- coef(summary(eq))[, "t value"]
+      abs(t_stat[intersect(lag_names, names(t_stat))])
+    })
+    weakest <- vapply(scores, function(x) if (length(x)) min(x) else Inf, numeric(1))
+    if (min(weakest) >= cutoff) break
+    equation <- which.min(weakest)
+    term <- names(which.min(scores[[equation]]))
+    keep[equation, term] <- 0L
+    fit <- vars::restrict(full, method = "manual", resmat = keep)
+  }
+  stopifnot(all(vars::Bcoef(fit)[keep == 0L] == 0))
+  list(fit = fit, kept = rowSums(keep[, lag_names, drop = FALSE]))
+}
+
+simulate_heatwaves <- function(fit, train, test, future_terms, min_cut, max_cut, paths = 1000L) {
+  B <- vars::Bcoef(fit)
+  lags <- seq_len(fit$K * fit$p)
+  # VAR.sim expects intercept, trend, lag coefficients, then seasonal regressors.
+  seasonal_names <- make.names(colnames(future_terms))
+  stopifnot(identical(colnames(B)[-lags], c("const", "trend", seasonal_names)),
+            max(vars::roots(fit)) < 1)
+  sim_coef <- B[, c("const", "trend", colnames(B)[lags], seasonal_names), drop = FALSE]
+  residual_pairs <- as.matrix(residuals(fit))
+  month <- as.integer(format(tail(train$DATE, nrow(residual_pairs)), "%m"))
+  pools <- split(seq_len(nrow(residual_pairs)), month)
+  month_days <- split(seq_len(nrow(test)), as.integer(format(test$DATE, "%m")))
+  for (idx in pools) residual_pairs[idx, ] <- scale(residual_pairs[idx, ], center = TRUE, scale = FALSE)
+  history <- tail(fit$y, fit$p)
+  previous_hot <- tail(train$MIN_TEMPERATURE >= min_cut & train$MAX_TEMPERATURE >= max_cut, 2)
+  episodes <- function(low, high) {
+    runs <- rle(c(previous_hot, low >= min_cut & high >= max_cut))
+    sum(runs$values & runs$lengths >= 3L)
+  }
+  totals <- integer(paths)
+  set.seed(42)
+  for (i in seq_len(paths)) {
+    draw <- integer(nrow(test))
+    for (m in seq_along(pools)) {
+      idx <- month_days[[m]]
+      draw[idx] <- sample(pools[[m]], length(idx), replace = TRUE)
+    }
+    state <- tsDyn::VAR.sim(
+      B = sim_coef, n = nrow(test), lag = fit$p, include = "both",
+      starting = history, innov = residual_pairs[draw, , drop = FALSE],
+      exogen = future_terms, trendStart = nrow(train) + 1L
+    )
+    low <- state[, 1]
+    high <- low + exp(state[, 2])
+    stopifnot(all(is.finite(high)), all(high > low))
+    totals[i] <- episodes(low, high)
+    if (i == 1L) example <- cbind(min = low, max = high)
+  }
+  observed <- episodes(test$MIN_TEMPERATURE, test$MAX_TEMPERATURE)
+upper_bound <- quantile(totals, 0.95, names = FALSE, type = 1)
+
+list(example = example, summary = data.frame(
+  Observed = observed,
+  Mean = mean(totals),
+  Upper_bound = upper_bound,
+  Upper_tail = mean(totals >= observed)
+))
+}
+
+run_restricted_simulation <- function(temperatures, min_cut, max_cut) {
+  training <- temperatures$DATE < as.Date("2000-01-01")
+  train <- temperatures[training, ]
+  test <- temperatures[!training, ]
+  daily_range <- train$MAX_TEMPERATURE - train$MIN_TEMPERATURE
+  stopifnot(nrow(train) == 30L * 365L, nrow(test) == 26L * 365L, all(daily_range > 0))
+  response <- cbind(min = train$MIN_TEMPERATURE, log_range = log(daily_range))
+  annual <- ts(response[, "min"], start = 1970, frequency = 365)
+  seasonal_terms <- function(fourier, years_from_1999) {
+    cbind(fourier, trend_sin = years_from_1999 * fourier[, 1], trend_cos = years_from_1999 * fourier[, 2])
+  }
+  X <- seasonal_terms(forecast::fourier(annual, K = 10), (seq_len(nrow(train)) - nrow(train)) / 365)
+  future <- seasonal_terms(forecast::fourier(annual, K = 10, h = nrow(test)), seq_len(nrow(test)) / 365)
+  selection <- vars::VARselect(response, lag.max = 90, type = "both", exogen = X)
+  p <- unname(selection$selection["SC(n)"])
+  full <- vars::VAR(response, p = p, type = "both", exogen = X)
+  reduced <- restrict_sim_lags(full)
+  sim <- simulate_heatwaves(reduced$fit, train, test, future, min_cut, max_cut)
+  pt <- vars::serial.test(reduced$fit, lags.pt = 30, type = "PT.asymptotic")$serial$p.value
+  orders <- data.frame(Order = p, Min_lags = reduced$kept[["min"]],
+                       Range_lags = reduced$kept[["log_range"]],
+                       Serial_p = format.pval(pt, digits = 2, eps = 1e-10))
+  list(orders = orders, totals = sim$summary, example = sim$example,
+       residuals = as.matrix(residuals(reduced$fit)), training_dates = train$DATE, dates = test$DATE)
+}
+
+sim_results <- list(Toronto = run_restricted_simulation(tor_temp, 20, 31),
+                    Regina = run_restricted_simulation(reg_temp, 16, 32),
+                    Vancouver = run_restricted_simulation(van_temp, 16, 29))
+sim_orders <- dplyr::bind_rows(lapply(sim_results, function(x) x$orders), .id = "City")
+sim_totals <- dplyr::bind_rows(lapply(sim_results, function(x) x$totals), .id = "City")
+
+# Prediction Training: 1970–2019
+tor_pred_train_min <- window(tor_min_ts, end = c(2019, 365))
+tor_pred_train_max <- window(tor_max_ts, end = c(2019, 365))
+reg_pred_train_min <- window(reg_min_ts, end = c(2019, 365))
+reg_pred_train_max <- window(reg_max_ts, end = c(2019, 365))
+van_pred_train_min <- window(van_min_ts, end = c(2019, 365))
+van_pred_train_max <- window(van_max_ts, end = c(2019, 365))
+# 
+# # Prediction Validation: 2020–2025
+# tor_pred_val_min <- window(tor_min_ts, start = c(2020, 1))
+# tor_pred_val_max <- window(tor_max_ts, start = c(2020, 1))
+# reg_pred_val_min <- window(reg_min_ts, start = c(2020, 1))
+# reg_pred_val_max <- window(reg_max_ts, start = c(2020, 1))
+# van_pred_val_min <- window(van_min_ts, start = c(2020, 1))
+# van_pred_val_max <- window(van_max_ts, start = c(2020, 1))
+# 
+tor_pred_model <- fit_city_var(
+  tor_pred_train_min, tor_pred_train_max, p = 19
+)
+
+reg_pred_model <- fit_city_var(
+  reg_pred_train_min, reg_pred_train_max, p = 10
+)
+
+van_pred_model <- fit_city_var(
+  van_pred_train_min, van_pred_train_max, p = 13
+)
+# 
+# diagnose_city_var(tor_pred_model)
+# diagnose_city_var(reg_pred_model)
+# diagnose_city_var(van_pred_model)
+# 
+
+# Number of steps to predict ahead
+n=365*6
+
+# Forecast n observations of min and max temperatures for a specific city
+city_predict <- function(model,n){
+  X_future <- forecast::fourier(
+    model$max_ts,
+    K = model$K,
+    h = n
+  )
+  colnames(X_future) <- gsub("-",".",colnames(X_future))
+
+  pred <- predict(model$fit,n.ahead=n,dumvar=X_future)
+
+  list(
+    pred = pred,
+    min_ts = ts(pred$fcst$min[, "fcst"],start=2020,frequency=365),
+    max_ts = ts(pred$fcst$max[, "fcst"],start=2020,frequency=365),
+    min_lower = ts(pred$fcst$min[, "lower"],start=2020,frequency=365),
+    max_lower = ts(pred$fcst$max[, "lower"],start=2020,frequency=365),
+    min_upper = ts(pred$fcst$min[, "upper"],start=2020,frequency=365),
+    max_upper = ts(pred$fcst$max[, "upper"],start=2020,frequency=365)
+  )
+}
+
+# Forecast using fitted models
+tor_pred <- city_predict(tor_pred_model,n)
+reg_pred <- city_predict(reg_pred_model,n)
+van_pred <- city_predict(van_pred_model,n)
+
+# 
+# # Helper function for plotting forecasts
+# year_to_index <- function(k){
+#   which(seq(1970,2026,1/365) %in% k)
+# }
+# 
+# 
+# plot_city_pred <- function(pred,city,type,n){
+#   if(type != "min" && type != "max"){
+#     warning("Invalid temperature parameter, must be \"min\" or \"max\"")
+#     stop()
+#   }
+# 
+#   type_2 = "Minimum"
+#   if(type == "max"){
+#     type_2 = "Maximum"
+#   }
+#   plot(
+#     pred$pred,
+#     names=type,
+#     main = paste(city, type_2, "Temperature Forecast"),
+#     xlim = year_to_index(c(2019+((365-n)/365),2020+(n/365))),
+#     ylim = c(-40,40),
+#     xlab = "Number of Observations",
+#     ylab = "Temperature (°C)"
+#   )
+#   # legend(
+#   # "topleft",
+#   # legend = c("Predicted Temperature (°C)", "95% CI"),
+#   # col = c("blue", "steelblue"),
+#   # lty = c(2, 2),
+#   # lwd = 2,
+#   # cex = 0.8
+#   # )
+# }
+# 
+# # Plot forecasts with 95% prediction intervals
+# 
+# par(mfrow=c(2,3))
+# plot_city_pred(tor_pred,"Toronto","min",n)
+# plot_city_pred(tor_pred,"Toronto","max",n)
+# plot_city_pred(reg_pred,"Regina","min",n)
+# plot_city_pred(reg_pred,"Regina","max",n)
+# plot_city_pred(van_pred,"Vancouver","min",n)
+# plot_city_pred(van_pred,"Vancouver","max",n)
+# 
+# 
+# plot_city_pred_compare <- function(pred,city_ts,city,type){
+#   if(type != "min" && type != "max"){
+#     warning("Invalid temperature parameter, must be \"min\" or \"max\"")
+#     stop()
+#   }
+# 
+#   if(type == "min"){
+#     x_actual = window(city_ts,start=start(pred$min_ts),end=end(pred$min_ts))
+#     plot(
+#       x_actual,
+#       ylim = range(c(pred$min_lower-10, pred$min_upper+10)),
+#       main = paste(city, "Minimum Temp"),
+#       xlab = "Year",
+#       ylab = "Temperature (°C)"
+#       )
+#     polygon(
+#       x = c(time(pred$min_ts), rev(time(pred$min_ts))),
+#       y = c(pred$min_lower, rev(pred$min_upper)),
+#       col = adjustcolor("lightblue", alpha.f = 0.5),
+#       border = NA
+#     )
+#     lines(pred$min_ts,col="steelblue",lty=2)
+#     lines(x_actual)
+# 
+#     # legend(
+#     # "topright",
+#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"),
+#     # col = c("black", "steelblue"),
+#     # lty = c(1, 2),
+#     # lwd = 2,
+#     # cex = 0.8
+#     # )
+#   }
+# 
+#   if(type == "max"){
+#     x_actual = window(city_ts,start=start(pred$max_ts),end=end(pred$max_ts))
+#     plot(
+#       x_actual,
+#       ylim = range(c(pred$max_lower-10, pred$max_upper+10)),
+#       main = paste(city, "Maximum Temp"),
+#       xlab = "Year",
+#       ylab = "Temperature (°C)"
+#       )
+#     polygon(
+#       x = c(time(pred$max_ts), rev(time(pred$max_ts))),
+#       y = c(pred$max_lower, rev(pred$max_upper)),
+#       col = adjustcolor("lightblue", alpha.f = 0.5),
+#       border = NA
+#     )
+#     lines(pred$max_ts,col="steelblue",lty=2)
+#     lines(x_actual)
+# 
+#     # legend(
+#     # "topright",
+#     # legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"),
+#     # col = c("black", "steelblue"),
+#     # lty = c(1, 2),
+#     # lwd = 2,
+#     # cex = 0.8
+#     # )
+#   }
+# }
+# par(mfrow=c(2,3))
+# plot_city_pred_compare(tor_pred,tor_min_ts,"Toronto","min")
+# plot_city_pred_compare(tor_pred,tor_max_ts,"Toronto","max")
+# plot_city_pred_compare(reg_pred,reg_min_ts,"Regina","min")
+# plot_city_pred_compare(reg_pred,reg_max_ts,"Regina","max")
+# plot_city_pred_compare(van_pred,van_min_ts,"Vancouver","min")
+# plot_city_pred_compare(van_pred,van_max_ts,"Vancouver","max")
+# 
+# 
+# Gets MSE and RMSE of prediction
+evaluate_city_pred <- function(pred,city_min_ts,city_max_ts){
+  city_min_ts_w <- window(city_min_ts, start=start(pred$min_ts),end=end(pred$min_ts))
+  city_max_ts_w <- window(city_max_ts, start=start(pred$max_ts),end=end(pred$max_ts))
+
+  RMSE_min <- sqrt(mean((city_min_ts_w-pred$min_ts)^2))
+  RMSE_max <-  sqrt(mean((city_max_ts_w-pred$max_ts)^2))
+  RMSE <- cbind(RMSE_min,RMSE_max)
+
+  MAE_min <- mean(abs(city_min_ts_w-pred$min_ts))
+  MAE_max <- mean(abs(city_max_ts_w-pred$max_ts))
+  MAE <- cbind(MAE_min, MAE_max)
+  # MAPE_min = round(mean(abs((city_min_ts_w-pred$min_ts)/city_min_ts_w))*100,3)
+  # MAPE_max = round(mean(abs((city_max_ts_w-pred$max_ts)/city_max_ts_w))*100,3)
+  # MAPE = cbind(paste0(as.character(MAPE_min),"%"), paste0(as.character(MAPE_max),"%"))
+
+  obs_in_PI_min <- sum((city_min_ts_w > pred$min_lower & city_min_ts_w < pred$min_upper))
+  obs_in_PI_max <- sum((city_max_ts_w > pred$max_lower & city_max_ts_w < pred$max_upper))
+  obs_in_PI <- cbind(obs_in_PI_min, obs_in_PI_max)*100/length(pred$min_ts)
+
+  list(
+    RMSE = round(RMSE,3),
+    MAE = round(MAE,3),
+    obs_in_PI = obs_in_PI
+    # MAPE = MAPE
+  )
+}
+
+tor_pred_eval <- evaluate_city_pred(tor_pred,tor_min_ts,tor_max_ts)
+reg_pred_eval <- evaluate_city_pred(reg_pred,reg_min_ts,reg_max_ts)
+van_pred_eval <- evaluate_city_pred(van_pred,van_min_ts,van_max_ts)
+
+# # Prediction accuracy metrics
+# pred_eval <- rbind(cbind(tor_pred_eval$RMSE,reg_pred_eval$RMSE,van_pred_eval$RMSE),
+#                    cbind(tor_pred_eval$MAE,reg_pred_eval$MAE,van_pred_eval$MAE),
+#                    cbind(tor_pred_eval$obs_in_PI,reg_pred_eval$obs_in_PI,van_pred_eval$obs_in_PI))
+#                    # cbind(tor_pred_eval$MAPE,reg_pred_eval$MAPE,van_pred_eval$MAPE)
+# 
+# colnames(pred_eval) <- c("Toronto Min",
+#                          "Toronto Max",
+#                          "Regina Min",
+#                          "Regina Max",
+#                          "Vancouver Min",
+#                          "Vancouver Max"
+#                          )
+# rownames(pred_eval) <- c("RMSE","MAE","Obs. in PI (%)")
+# pred_eval
+# 
+# 
+RMSE_steps <- function(pred,city_ts,type){
+  if(type != "min" && type != "max"){
+    warning("Invalid temperature parameter, must be \"min\" or \"max\"")
+    stop()
+  }
+
+  sq_errors <- c()
+  city_ts_w <- window(city_ts, start=start(pred$min_ts),end=end(pred$min_ts))
+  for(i in seq(1:length(pred$min_ts))){
+    if(type=="min"){
+      sq_errors <- append(sq_errors,((city_ts_w[i]-pred$min_ts[i])^2))
+    }
+    if(type=="max"){
+      sq_errors <- append(sq_errors,((city_ts_w[i]-pred$max_ts[i])^2))
+    }
+  }
+  sqrt(cumsum(sq_errors)/seq_along(sq_errors))
+}
+# 
+# 
+# par(mfrow=c(2,3))
+# plot(RMSE_steps(tor_pred,tor_min_ts,"min"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Toronto Min Temp. Pred. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# plot(RMSE_steps(reg_pred,reg_min_ts,"min"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Regina Min Temp. Predic. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# plot(RMSE_steps(van_pred,van_min_ts,"min"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Vancouver Min Temp. Pred. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# plot(RMSE_steps(tor_pred,tor_max_ts,"max"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Toronto Max Temp. Pred. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# plot(RMSE_steps(reg_pred,reg_max_ts,"max"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Regina Max Temp. Pred. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+# 
+# plot(RMSE_steps(van_pred,van_max_ts,"max"),
+#      type="l",
+#      ylim=c(0,10),
+#      main = "Vancouver Max Temp. Pred. RMSE",
+#      xlab = "Number of steps ahead",
+#      ylab = "RMSE")
+
+# 
+# # Monthly Heatwave Plots and ACF/PACF
+# # (fig.width=8, fig.height=4 in the Rmd)
+# par(mfrow=c(1,3))
+# plot(heatwave_ts_monthly)
+# plot(reg_heatwave_ts_monthly)
+# plot(van_heatwave_ts_monthly)
+# par(mfrow=c(1,1))
+# 
+# # ACF and PACF of monthly heatwave counts, up to 48 months of lag
+# # (fig.width=6, fig.height=4 in the Rmd)
+# par(mfrow = c(2, 3))
+# acf(
+#   heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heatwaves - Toronto"
+# )
+# 
+# acf(
+#   reg_heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heatwaves - Regina"
+# )
+# 
+# acf(
+#   van_heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heatwaves - Vancouver"
+# )
+# 
+# pacf(
+#   heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heatwaves - Toronto"
+# )
+# 
+# pacf(
+#   reg_heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heatwaves - Regina"
+# )
+# 
+# pacf(
+#   van_heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heatwaves - Vancouver"
+# )
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Old Code (not updated for new cities)
+# if (FALSE) {
+# 
+# # Correlation matrix
+# data_combined <- cbind(
+#   Heatwave = heatwave_ts_monthly,
+#   Rain = rain_ts_monthly,
+#   Snow = snow_ts_monthly
+# )
+# 
+# corr <- round(cor(data_combined), 3)
+# 
+# corr_df <- data.frame(
+#   Series = rownames(corr),
+#   corr,
+#   row.names = NULL
+# )
+# 
+# 
+# # Create the two tables
+# table1 <- knitr::kable(
+#   summary_monthly,
+#   format = "latex",
+#   booktabs = TRUE,
+#   digits = 3
+# ) |>
+#   kableExtra::add_header_above(
+#     c("Summary statistics" = 6),
+#     bold = TRUE
+#   )
+# 
+# 
+# table2 <- knitr::kable(
+#   corr_df,
+#   format = "latex",
+#   booktabs = TRUE,
+#   digits = 3
+# ) |>
+#   kableExtra::add_header_above(
+#     c("Cross-series correlations" = 4),
+#     bold = TRUE
+#   )
+# 
+# 
+# # Display side by side (these cat() calls were for results='asis' in Rmd)
+# cat("\\begin{table}[!ht]\n")
+# cat("\\centering\n")
+# cat("\\caption{Summary statistics and cross-series correlations.}\n")
+# 
+# cat("\\begin{minipage}[t]{0.44\\textwidth}\n")
+# cat("\\centering\n")
+# cat(table1)
+# cat("\n\\end{minipage}\n")
+# 
+# cat("\\hspace{0.06\\textwidth}\n")
+# 
+# cat("\\begin{minipage}[t]{0.44\\textwidth}\n")
+# cat("\\centering\n")
+# cat(table2)
+# cat("\n\\end{minipage}\n")
+# 
+# cat("\\end{table}\n")
+# 
+# 
+# # Yearly ACF/PACF (chunk: yearly-acf-pacf)
+# par(mfrow = c(2, 3))
+# 
+# acf(
+#   heatwave_ts_yearly,
+#   main = "ACF: Heatwaves"
+# )
+# 
+# 
+# acf(
+#   rain_ts_yearly,
+#   main = "ACF: Heavy Rain"
+# )
+# 
+# acf(
+#   snow_ts_yearly,
+#   main = "ACF: Heavy Snow"
+# )
+# 
+# pacf(
+#   heatwave_ts_yearly,
+#   main = "PACF: Heatwaves"
+# )
+# 
+# pacf(
+#   rain_ts_yearly,
+#   main = "PACF: Heavy Rain"
+# )
+# 
+# pacf(
+#   snow_ts_yearly,
+#   main = "PACF: Heavy Snow"
+# )
+# 
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Monthly ACF/PACF - old version (chunk: monthly-acf-pacf)
+# par(mfrow = c(2, 3))
+# acf(
+#   heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heatwaves"
+# )
+# 
+# acf(
+#   rain_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heavy Rain"
+# )
+# 
+# acf(
+#   snow_ts_monthly,
+#   lag.max = 48,
+#   main = "ACF: Heavy Snow"
+# )
+# 
+# pacf(
+#   heatwave_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heatwaves"
+# )
+# 
+# pacf(
+#   rain_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heavy Rain"
+# )
+# 
+# pacf(
+#   snow_ts_monthly,
+#   lag.max = 48,
+#   main = "PACF: Heavy Snow"
+# )
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Decompositions
+# heatwave_decomp <- decompose(
+#   heatwave_ts_monthly,
+#   type = "additive"
+# )
+# 
+# plot(heatwave_decomp)
+# 
+# rain_decomp <- decompose(
+#   rain_ts_monthly,
+#   type = "additive"
+# )
+# 
+# plot(rain_decomp)
+# 
+# snow_decomp <- decompose(
+#   snow_ts_monthly,
+#   type = "additive"
+# )
+# plot(snow_decomp)
+# 
+# 
+# # Trend plots (fig.width=7, fig.height=2.7 in the Rmd)
+# par(mfrow = c(1, 3))
+# 
+# plot(
+#   heatwave_decomp$trend,
+#   type = "l",
+#   lwd = 2,
+#   xlab = "Year",
+#   ylab = "Trend",
+#   main = "Heatwave Trend"
+# )
+# 
+# plot(
+#   rain_decomp$trend,
+#   type = "l",
+#   lwd = 2,
+#   xlab = "Year",
+#   ylab = "Trend",
+#   main = "Heavy Rain Trend"
+# )
+# 
+# plot(
+#   snow_decomp$trend,
+#   type = "l",
+#   lwd = 2,
+#   xlab = "Year",
+#   ylab = "Trend",
+#   main = "Heavy Snow Trend"
+# )
+# 
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Monthly time series plots (fig.width=6, fig.height=6 in the Rmd)
+# par(mfrow = c(3, 1))
+# 
+# plot(
+#   window(heatwave_ts_monthly, start = c(1990, 1)),
+#   type = "l",
+#   main = "Monthly Heatwave Frequency",
+#   xlab = "Year",
+#   ylab = "Heatwaves"
+# )
+# 
+# plot(
+#   window(rain_ts_monthly, start = c(1990, 1)),
+#   type = "l",
+#   main = "Monthly Heavy Rainfall Days",
+#   xlab = "Year",
+#   ylab = "Days"
+# )
+# 
+# plot(
+#   window(snow_ts_monthly, start = c(1990, 1)),
+#   type = "l",
+#   main = "Monthly Heavy Snowfall Days",
+#   xlab = "Year",
+#   ylab = "Days"
+# )
+# 
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Yearly time series plots (fig.width=5, fig.height=3 in the Rmd)
+# par(mfrow = c(1, 3))
+# 
+# # Heatwaves
+# plot(
+#   heatwave_ts_yearly,
+#   type = "o",
+#   pch = 20,
+#   xlab = "Year",
+#   ylab = "Number of Heatwaves",
+#   main = "Annual Heatwave Frequency"
+# )
+# 
+# 
+# # Heavy rainfall
+# plot(
+#   rain_ts_yearly,
+#   type = "o",
+#   pch = 20,
+#   xlab = "Year",
+#   ylab = "Heavy Rainfall Days",
+#   main = "Annual Heavy Rainfall Days"
+# )
+# 
+# 
+# 
+# # Heavy snowfall
+# plot(
+#   snow_ts_yearly,
+#   type = "o",
+#   pch = 20,
+#   xlab = "Year",
+#   ylab = "Heavy Snowfall Days",
+#   main = "Annual Heavy Snowfall Days"
+# )
+# 
+# # Reset plotting layout
+# par(mfrow = c(1, 1))
+# 
+# 
+# # Seasonality plots (fig.width=5, fig.height=3 in the Rmd)
+# rain_seasonality <- rain_decomp$seasonal[1:12]
+# heatwave_seasonality <- heatwave_decomp$seasonal[1:12]
+# snow_seasonality <- snow_decomp$seasonal[1:12]
+# 
+# par(
+#   mfrow = c(1, 3),
+#   mar = c(5, 4, 3, 1)
+# )
+# 
+# # Seasonal effect is how much a particular month tends to be above or below the underlying trend
+# plot(
+#   1:12,
+#   rain_seasonality,
+#   type = "o",
+#   xaxt = "n",
+#   xlab = "Month",
+#   ylab = "Seasonal Effect",
+#   main = "Heavy Rain"
+# )
+# 
+# axis(
+#   1,
+#   at = 1:12,
+#   labels = month.abb
+# )
+# 
+# plot(
+#   1:12,
+#   heatwave_seasonality,
+#   type = "o",
+#   xaxt = "n",
+#   xlab = "Month",
+#   ylab = "Seasonal Effect",
+#   main = "Heatwaves Frequency"
+# )
+# axis(1, at = 1:12, labels = month.abb)
+# 
+# plot(
+#   1:12,
+#   snow_seasonality,
+#   type = "o",
+#   xaxt = "n",
+#   xlab = "Month",
+#   ylab = "Seasonal Effect",
+#   main = "Heavy Snowfall"
+# )
+# axis(1, at = 1:12, labels = month.abb)
+# par(mfrow = c(1, 1))
+# 
+# }  # end if (FALSE)
+```
