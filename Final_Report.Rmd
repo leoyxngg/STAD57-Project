@@ -65,6 +65,8 @@ library(forecast)
 library(MASS)
 library(mvtnorm)
 library(tsDyn)
+library(astsa)
+library(tseries)
 ```
 
 ```{=latex}
@@ -1854,6 +1856,266 @@ RMSE_steps <- function(pred,city_ts,type){
 #      main = "Vancouver Max Temp. Pred. RMSE",
 #      xlab = "Number of steps ahead",
 #      ylab = "RMSE")
+
+```
+
+
+```{r}
+# SARIMA Model Selection
+
+# View ACF and PACF of each time series to try and select the orders of SARIMA models
+city_acf <- function(city_ts,lag1=365*10,lag2=365,name){
+  acf2(city_ts,max.lag=lag1)
+  acf2(city_ts,max.lag=lag2)
+}
+
+city_acf(diff(tor_min_ts,365),name="ACF/PACF of Toronto Min. Temp",lag2=60)
+city_acf(diff(tor_max_ts,365),name="ACF/PACF of Toronto Max. Temp")
+city_acf(diff(reg_min_ts,365),name="ACF/PACF of Regina Min. Temp")
+city_acf(diff(reg_max_ts,365),name="ACF/PACF of Regina Min. Temp")
+city_acf(diff(van_min_ts,365),name="ACF/PACF of Vancouver Min. Temp",lag2=60)
+city_acf(diff(van_max_ts,365),name="ACF/PACF of Vancouver Max. Temp")
+
+# Fit SARIMA model
+
+fit_city_sarima <- function(city_ts,p=0,q=0,P=0,Q=0,d=0,D=0,K=1){
+  X_sarima <- fourier(city_ts,K=K)
+  city_fit <- Arima(city_ts,
+                    order = c(p,d,q),
+                    seasonal = c(P,D,Q),
+                    xreg=X_sarima,
+                    method="CSS"
+                    )
+  #city_fit <- auto.arima(city_ts,d=0,xreg=X_sarima,seasonal=FALSE)
+  return(city_fit)
+}
+
+city_k <- function(city_ts){
+  k_aic <- c()
+  for(k in seq(1,10)){
+    city_fit <- fit_city_sarima(city_ts,p=1,q=1,K=k)
+    k_aic <- c(k_aic,city_fit$ICs[1])
+  }
+  print(k_aic)
+  return(which(k_aic==min(k_aic)))
+}
+
+# Choose value of K that minimizes AIC
+
+# city_k(tor_min_ts)
+# city_k(tor_max_ts)
+# city_k(reg_min_ts)
+# city_k(reg_max_ts)
+# city_k(van_min_ts)
+# city_k(van_max_ts)
+
+
+# Used to find the final model orders
+
+# auto.arima(tor_min_ts,d=0,xreg=fourier(tor_min_ts,K=3),seasonal=FALSE)
+# auto.arima(tor_max_ts,d=0,xreg=fourier(tor_max_ts,K=3),seasonal=FALSE)
+# auto.arima(reg_min_ts,d=0,xreg=fourier(reg_min_ts,K=4),seasonal=FALSE)
+# auto.arima(reg_max_ts,d=0,xreg=fourier(reg_max_ts,K=4),seasonal=FALSE)
+# auto.arima(van_min_ts,d=0,xreg=fourier(van_min_ts,K=4),seasonal=FALSE)
+# auto.arima(van_max_ts,d=0,xreg=fourier(van_max_ts,K=4),seasonal=FALSE)
+
+
+
+tor_min_sarima <- fit_city_sarima(tor_min_ts,p=3,q=5,K=3)
+tor_max_sarima <- fit_city_sarima(tor_max_ts,p=3,q=2,K=3)
+reg_min_sarima <- fit_city_sarima(reg_min_ts,p=4,q=2,K=5)
+reg_max_sarima <- fit_city_sarima(reg_max_ts,p=4,q=1,K=4)
+van_min_sarima <- fit_city_sarima(van_min_ts,p=3,q=2,K=4)
+van_max_sarima <- fit_city_sarima(van_max_ts,p=4,q=3,K=4)
+
+
+n_lags = 120
+diagnose_city_sarima <- function(model,name){
+  res <- model$residuals
+  fitdf <- sum(model$orders$ar + model$orders$ma)
+  
+  pvals = c()
+  for(h in seq(1,n_lags)){
+    pvals <- c(pvals, Box.test(res, lag=h, fitdf=fitdf)$p.value)
+  }
+  
+  checkresiduals(model)
+  qqnorm(res);qqline(res)
+  plot(pvals,
+       type = "o",
+       xlim = c(fitdf,n_lags),
+       ylim = c(-0.2,1),
+       xlab = "Lag",
+       ylab = "p-value",
+       main = paste("p-values for Ljung-Box statistic for",name)
+      )
+  abline(h=0.05,lty=2,col="blue")
+}
+
+diagnose_city_sarima(tor_min_sarima,"Toronto Min. Temp")
+diagnose_city_sarima(tor_max_sarima,"Toronto Max. Temp")
+diagnose_city_sarima(reg_min_sarima,"Regina Min. Temp")
+diagnose_city_sarima(reg_max_sarima,"Regina Max. Temp")
+diagnose_city_sarima(van_min_sarima,"Vancouver Min. Temp")
+diagnose_city_sarima(van_max_sarima,"Vancouver Max. Temp")
+```
+
+
+```{r}
+tor_min_sarima_pred_fit <- fit_city_sarima(tor_pred_train_min,p=3,q=5,K=3)
+tor_max_sarima_pred_fit <- fit_city_sarima(tor_pred_train_max,p=3,q=2,K=3)
+reg_min_sarima_pred_fit <- fit_city_sarima(reg_pred_train_min,p=4,q=2,K=5)
+reg_max_sarima_pred_fit <- fit_city_sarima(reg_pred_train_max,p=4,q=1,K=4)
+van_min_sarima_pred_fit <- fit_city_sarima(van_pred_train_min,p=3,q=2,K=4)
+van_max_sarima_pred_fit <- fit_city_sarima(van_pred_train_max,p=4,q=3,K=4)
+
+diagnose_city_sarima(tor_min_sarima_pred_fit,"Toronto Min. Temp")
+diagnose_city_sarima(tor_max_sarima_pred_fit,"Toronto Max. Temp")
+diagnose_city_sarima(reg_min_sarima_pred_fit,"Regina Min. Temp")
+diagnose_city_sarima(reg_max_sarima_pred_fit,"Regina Max. Temp")
+diagnose_city_sarima(van_min_sarima_pred_fit,"Vancouver Min. Temp")
+diagnose_city_sarima(van_max_sarima_pred_fit,"Vancouver Max. Temp")
+
+
+city_sarima_fore <- function(model,city_ts,start=1970,end=2026,K=1,bootstrap=FALSE,h=n){
+  X_future <- fourier(city_ts,K=K,h=h)
+  city_forecast <- forecast(model,xreg=X_future,bootstrap=bootstrap)
+  plot(city_forecast,
+       xlim = c(start,end)
+       )
+  return(city_forecast)
+}
+
+
+# Forecasting
+tor_min_sarima_fore <- city_sarima_fore(
+  tor_min_sarima_pred_fit,
+  tor_pred_train_min,
+  start=2020,
+  end=2020+n/365,
+  K=3,
+  bootstrap=TRUE
+)
+tor_max_sarima_fore <- city_sarima_fore(
+  tor_max_sarima_pred_fit,
+  tor_pred_train_max,
+  start=2020,
+  end=2020+n/365,
+  K=3,
+  bootstrap=TRUE
+)
+
+reg_min_sarima_fore <- city_sarima_fore(
+  reg_min_sarima_pred_fit,
+  reg_pred_train_min,
+  start=2020,
+  end=2020+n/365,
+  K=5
+)
+reg_max_sarima_fore <- city_sarima_fore(
+  reg_max_sarima_pred_fit,
+  reg_pred_train_max,
+  start=2020,
+  end=2020+n/365,
+  K=4,
+  bootstrap=TRUE
+)
+
+van_min_sarima_fore <- city_sarima_fore(
+  van_min_sarima_pred_fit,
+  van_pred_train_min,
+  start=2020,
+  end=2020+n/365,
+  K=4
+)
+van_max_sarima_fore <- city_sarima_fore(
+  van_max_sarima_pred_fit,
+  van_pred_train_max,
+  start=2020,
+  end=2020+n/365,
+  K=4
+)
+
+
+plot_sarima_pred_compare <- function(pred,city_ts,name,start=0,end=0){
+    if(start==0){
+      start = start(pred$mean)
+    }
+    if(end==0){
+      end = end(pred$mean)
+    }
+  
+    x_actual = window(city_ts,start=start,end=end)
+    plot(
+      x_actual,
+      ylim = range(c(pred$lower[,2]-10, pred$upper[,2]+10)),
+      main = paste("Forecasts for", name),
+      xlab = "Year",
+      ylab = "Temperature (°C)"
+    )
+    polygon(
+      x = c(time(pred$mean), rev(time(pred$mean))),
+      y = c(pred$lower[,2], rev(pred$upper[,2])),
+      col = adjustcolor("lightblue", alpha.f = 0.5),
+      border = NA
+    )
+    lines(pred$mean,col="steelblue",lty=2,lwd=3)
+    lines(x_actual)
+    
+    legend(
+      "topright",
+      legend = c("Actual Temperature (°C)", "Predicted Temperature (°C)"),
+      col = c("black", "steelblue"),
+      lty = c(1, 2),
+      lwd = 2,
+      cex = 0.8
+    )
+}
+
+
+evaluate_sarima_pred <- function(pred,city_ts){
+  city_ts_w <- window(city_ts, start=start(pred$mean),end=end(pred$mean))
+  
+  RMSE <-  sqrt(mean((city_ts_w-pred$mean)^2))
+  MAE <- mean(abs(city_ts_w-pred$mean))
+  obs_in_PI <- sum((city_ts_w > pred$lower[,2] & city_ts_w < pred$upper[,2]))*100/length(pred$mean)
+  
+  list(
+    RMSE = round(RMSE,3),
+    MAE = round(MAE,3),
+    obs_in_PI = obs_in_PI
+  )
+}
+
+plot_sarima_pred_compare(tor_min_sarima_fore,tor_min_ts,"Toronto Min. Temp") 
+plot_sarima_pred_compare(tor_max_sarima_fore,tor_max_ts,"Toronto Max. Temp")
+plot_sarima_pred_compare(reg_min_sarima_fore,reg_min_ts,"Regina Min. Temp")
+plot_sarima_pred_compare(reg_max_sarima_fore,reg_max_ts,"Regina Max. Temp")
+plot_sarima_pred_compare(van_min_sarima_fore,van_min_ts,"Vancouver Min. Temp")
+plot_sarima_pred_compare(van_max_sarima_fore,van_max_ts,"Vancouver Max. Temp")
+
+# Example forecast plot where you can take a window
+plot_sarima_pred_compare(tor_min_sarima_fore,tor_min_ts,"Toronto Min. Temp",start=2020,end=2021)
+
+pred_sarima_eval <- rbind(evaluate_sarima_pred(tor_min_sarima_fore,tor_min_ts),
+      evaluate_sarima_pred(tor_max_sarima_fore,tor_max_ts),
+      evaluate_sarima_pred(reg_min_sarima_fore,reg_min_ts),
+      evaluate_sarima_pred(reg_max_sarima_fore,reg_max_ts),
+      evaluate_sarima_pred(van_min_sarima_fore,van_min_ts),
+      evaluate_sarima_pred(van_max_sarima_fore,van_max_ts)
+      )
+rownames(pred_sarima_eval) <- c("Toronto Min.",
+                                 "Toronto Min.",
+                                 "Regina Min.",
+                                 "Regina Max.",
+                                 "Vancouver Min.",
+                                 "Vancouver Max.")
+pred_sarima_eval
+```
+
+
+```{r}
+
 
 # 
 # # Monthly Heatwave Plots and ACF/PACF
