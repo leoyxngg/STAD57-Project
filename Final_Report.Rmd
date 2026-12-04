@@ -673,6 +673,34 @@ In addition, our previous simulation model tends to overpredict in terms of numb
 
 
 ```
+
+```{=latex}
+We wanted to investigate a SARIMA model of our univariate time series (minimum and maximum temperatures) to compare its forecasts against our VAR model. Unfortunately, SARIMA proved to be a poor fit for our min/max temperatures due to substantial lack of evidence of residuals being uncorrelated in our Ljung-Box tests. We decided to then try an ARMA model with errors, where we would model the seasonality again using a Fourier series as an exogenous variable, similar to the VAR model. We get that our ARMA errors model is:
+
+\begin{center}
+    $X_t =  trend_t +seasonality_t + \sum\limits^{p}_{i-0}{\phi_{i}X_{t-i}}+\sum\limits^{q}_{i-0}{\theta_{i}X_{t-i}}+W_t$
+\end{center}
+
+where $trend_t$ and $seasonality_t$ can be found in Section 5.1 and 5.2, respectively. $\phi_i$ and $\theta_i$ are the coefficients for the AR and MA models, and $W_t\sim WN(0,\sigma_W^2)$, where $\sigma_W^2$ is estimated from the model residuals.
+
+The value of $K$ for each Fourier regressor for each city model was chosen by iteratively fitting a simple model on each time series and selecting the $K$ which gave the best AIC. Similarly, we selected the order $(p,q)$ automatically, using AIC as our criteria for best selection, and then refined them based on the residual diagnostics. In particular, the recommended ARMA model for the Toronto Minimum Temperatures via AIC exhibited near-zero p-values in the Ljung-Box Test and high autocorrelation spikes in the residuals. Increasing the order of the model and evaluating the residual diagnostics led us to select an ARMA(3,5) with errors. The models for the other cities did not need refining.
+
+(PUT SOME RESIDUAL PLOTS HERE, use diagnose_city_sarima function)
+
+The residual density and QQ plots for the Toronto Minimum, Maximum, and Regina Maximum showed evidence of skewness and slightly heavy tails. To account for this in our forecasts, we used bootstrapping to get the prediction intervals for these three series.
+
+Using the same training and validation data as our VAR model predictions, we refit the model on the training data, which ended up giving us the same model order for each city regardless. The same measurements of accuracy were used; RMSE, MAE, and percentage of observations that fall inside the prediction interval.
+
+(SOME FORECASTS, for example, you can plot the Toronto Minimum forecasts with a start and end window using plot_sarima_pred_compare(tor_min_sarima_fore,tor_min_ts,"Toronto Min. Temp",start=2019,end=2021))
+
+Figure (PUT FIGURE NUMBER HERE): (CITY MIN/MAX) temperatures, (PICK A BETTER START DATE)-2019, followed by forecasts for 2020-(PICK A BETTER END DATE) and pointwise 95 percent (NORMAL/BOOTSTRAPPED) prediction intervals.
+
+(ARMA FORECAST ACCURACY TABLE HERE, variable name is pred_sarima_eval)
+
+Comparing the predictions using our ARMA with errors model with individual time series and our VAR model with multivariate time series, we do see that nearly all ARMA with errors models predicted worse than the VAR model by all measurements of accuracy. The only ARMA with errors model that predicted better than the VAR model was for the Vancouver Minimum Temperatures. This is likely not due to the ARMA errors model being a better fit, but the VAR model being a worst fit, as discussed in the analysis of the VAR model predictions. This indicates that incorporating the dependency of minimum and maximum temperatures in the VAR model allowed it to perform better on predictions than the ARMA errors model that treated the series as independent.
+```
+
+
 ```{=latex}
 \newpage
 \section{References}
@@ -1929,7 +1957,7 @@ van_min_sarima <- fit_city_sarima(van_min_ts,p=3,q=2,K=4)
 van_max_sarima <- fit_city_sarima(van_max_ts,p=4,q=3,K=4)
 
 
-n_lags = 120
+n_lags = 30
 diagnose_city_sarima <- function(model,name){
   res <- model$residuals
   fitdf <- sum(model$orders$ar + model$orders$ma)
@@ -2095,7 +2123,7 @@ plot_sarima_pred_compare(van_min_sarima_fore,van_min_ts,"Vancouver Min. Temp")
 plot_sarima_pred_compare(van_max_sarima_fore,van_max_ts,"Vancouver Max. Temp")
 
 # Example forecast plot where you can take a window
-plot_sarima_pred_compare(tor_min_sarima_fore,tor_min_ts,"Toronto Min. Temp",start=2020,end=2021)
+plot_sarima_pred_compare(tor_min_sarima_fore,tor_min_ts,"Toronto Min. Temp",start=2019,end=2021)
 
 pred_sarima_eval <- rbind(evaluate_sarima_pred(tor_min_sarima_fore,tor_min_ts),
       evaluate_sarima_pred(tor_max_sarima_fore,tor_max_ts),
