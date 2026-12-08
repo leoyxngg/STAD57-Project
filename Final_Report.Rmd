@@ -702,8 +702,46 @@ Comparing the predictions using our ARMA with errors model with individual time 
 
 
 ```{=latex}
+To investigate the differences in heatwave patterns across Toronto, Regina, and Vancouver, Poisson regression was applied to the annual heatwave counts from 1970 to 2025. Following Brandt (2010), we standardized the annual heatwave counts and examined their ACF and PACF plots to look for serial dependence. No persistent or autoregressive patterns were observed. Therefore, Poisson regression was chosen as the starting model.
+
+Three candidate Poisson regression models were fitted. The first model had only city as the explanatory variable, the second model had year as an additional explanatory variable, and the third model included interaction terms between city and year, allowing each city to have its own trend. Toronto was selected as the reference category, and year was centered at 1970 and scaled by 10 to express the changes in heatwave frequency per decade.
+
+Likelihood ratio tests were conducted to select the appropriate model among the three. Including year improved the first model with p-val = 0.0282, while including interaction terms further improved the model with p-val = 0.0295. Thus, the third model was selected, and it shows that the trends in heatwave frequency differ across the three cities.
+
+We also assessed the model for overdispersion and residual autocorrelation. The Pearson dispersion statistic was 0.856, suggesting no substantial overdispersion. Most residual autocorrelations were within the confidence bounds, but there were significant spikes at around lag 15. Overall, the selected Poisson regression model is adequate, with limitations.
+
+The estimated percentage changes in expected annual heatwave frequency per decade, along with their 95\% Wald confidence intervals and p-values, are presented in Table \ref{tab:heatwave-trends}.
+```
+```{r heatwave-trends, echo=FALSE, results='asis'}
+knitr::kable(
+  summary_trend,
+  digits = c(0, 2, 2, 2, 4),
+  row.names = FALSE,
+  booktabs = TRUE,
+  col.names = c(
+    "City",
+    "Percentage change per decade (%)",
+    "95 percent lower bound (%)",
+    "95 percent upper bound (%)",
+    "p-value"
+  ),
+  caption = "Estimated percentage changes in expected annual heatwave frequency per decade."
+) |>
+  kableExtra::kable_styling(
+    latex_options = "hold_position",
+    font_size = 7
+  )
+```
+```{=latex}
+Toronto has shown a statistically significant increasing trend, with its expected annual heatwave frequency increasing by an estimated 40.11\% per decade. Although Regina showed an estimated decreasing trend and Vancouver showed an estimated increasing trend, neither of the trends was statistically significant at the 5\% level of significance.
+```
+
+
+```{=latex}
 \newpage
 \section{References}
+
+Brandt, P. T. (2010, July). \textit{Time series models for event counts, I} [Presentation slides]. University of Texas at Dallas. \url{\textit{Time series models for event counts, I} }
 
 British Columbia Coroners Service. (2022). \textit{Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021}. Government of British Columbia. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf}
 
@@ -2139,6 +2177,142 @@ rownames(pred_sarima_eval) <- c("Toronto Min.",
                                  "Vancouver Min.",
                                  "Vancouver Max.")
 pred_sarima_eval
+```
+
+
+```{r}
+# Heatwave count model
+# Reference: Time Series Models for Event Counts, I (Patrick T. Brandt)
+
+
+# Combine annual heatwave counts
+hw_count <- bind_rows(heatwave_yearly |> mutate(city = "Toronto"),
+                      reg_heatwave_yearly |> mutate(city = "Regina"),
+                      van_heatwave_yearly |> mutate(city = "Vancouver"))
+
+# Set Toronto as the reference category
+hw_count$city <- factor(hw_count$city,
+                        levels = c("Toronto", "Regina", "Vancouver"))
+
+
+# Check serial correlation
+
+# Standardize annual heatwave counts
+tor_hw_std <- scale(heatwave_ts_yearly)
+reg_hw_std <- scale(reg_heatwave_ts_yearly)
+van_hw_std <- scale(van_heatwave_ts_yearly)
+
+# ACF, PACF of the standardized counts
+par(mfrow = c(2, 3))
+
+acf(tor_hw_std, lag.max = 30, main = "Toronto ACF")
+acf(reg_hw_std, lag.max = 30, main = "Regina ACF")
+acf(van_hw_std, lag.max = 30, main = "Vancouver ACF")
+
+pacf(tor_hw_std, lag.max = 30, main = "Toronto PACF")
+pacf(reg_hw_std, lag.max = 30, main = "Regina PACF")
+pacf(van_hw_std, lag.max = 30, main = "Vancouver PACF")
+
+par(mfrow = c(1, 1))
+
+
+# Fit Poisson regression models
+model_city <- glm(heatwave_count ~ city, family = poisson, data = hw_count)
+
+# Let 1970 be the reference year and scale by 10 to express time in decades
+hw_count$year_c <- (hw_count$year - 1970) / 10
+
+model_city_year <- glm(heatwave_count ~ city + year_c, family = poisson,
+                       data = hw_count)
+
+model_city_year_interaction <- glm(heatwave_count ~ city * year_c,
+                                   family = poisson,
+                                   data = hw_count)
+
+# Compare and select model using likelihood ratio test
+anova(model_city, model_city_year, model_city_year_interaction, test = "Chisq")
+
+
+# Select third model
+# Model diagnostics
+
+# Check for overdispersion
+pearson_res <- residuals(model_city_year_interaction, type = "pearson")
+dispersion <- sum(pearson_res^2) / df.residual(model_city_year_interaction)
+dispersion
+
+# Check residual autocorrelation
+hw_count$pearson_res <- pearson_res
+
+tor_res <- hw_count$pearson_res[hw_count$city == "Toronto"]
+reg_res <- hw_count$pearson_res[hw_count$city == "Regina"]
+van_res <- hw_count$pearson_res[hw_count$city == "Vancouver"]
+
+par(mfrow = c(1, 3))
+
+acf(tor_res, lag.max = 30, main = "Toronto Residual ACF")
+acf(reg_res, lag.max = 30, main = "Regina Residual ACF")
+acf(van_res, lag.max = 30, main = "Vancouver Residual ACF")
+
+par(mfrow = c(1, 1))
+
+
+# Construct 95% confidence intervals for trend coefficients
+V <- vcov(model_city_year_interaction)
+
+tor_se <- sqrt(V["year_c", "year_c"])
+reg_se <- sqrt(V["year_c", "year_c"] +
+               V["cityRegina:year_c", "cityRegina:year_c"] +
+               2 * V["year_c", "cityRegina:year_c"])
+van_se <- sqrt(V["year_c", "year_c"] +
+               V["cityVancouver:year_c", "cityVancouver:year_c"] +
+               2 * V["year_c", "cityVancouver:year_c"])
+
+beta <- coef(model_city_year_interaction)
+
+tor_trend <- beta["year_c"]
+reg_trend <- beta["year_c"] + beta["cityRegina:year_c"]
+van_trend <- beta["year_c"] + beta["cityVancouver:year_c"]
+
+tor_ci <- tor_trend + c(-1, 1) * 1.96 * tor_se
+reg_ci <- reg_trend + c(-1, 1) * 1.96 * reg_se
+van_ci <- van_trend + c(-1, 1) * 1.96 * van_se
+
+# Convert to percentage change scale
+tor_change_ci <- 100 * (exp(tor_ci) - 1)
+reg_change_ci <- 100 * (exp(reg_ci) - 1)
+van_change_ci <- 100 * (exp(van_ci) - 1)
+
+
+# Wald test of trends
+tor_z <- tor_trend / tor_se
+reg_z <- reg_trend / reg_se
+van_z <- van_trend / van_se
+
+# Two-sided p-values
+tor_p <- 2 * pnorm(-abs(tor_z))
+reg_p <- 2 * pnorm(-abs(reg_z))
+van_p <- 2 * pnorm(-abs(van_z))
+
+
+# Percentage changes in expected heatwave frequency per decade
+tor_change <- 100 * (exp(tor_trend) - 1)
+reg_change <- 100 * (exp(reg_trend) - 1)
+van_change <- 100 * (exp(van_trend) - 1)
+
+
+# Summary of trends
+summary_trend <- data.frame(City = c("Toronto", "Regina", "Vancouver"),
+                            Percentage_change = c(tor_change, reg_change,
+                                                  van_change),
+                            Lower_bound = c(tor_change_ci[1],
+                                            reg_change_ci[1],
+                                            van_change_ci[1]),
+                            Upper_bound = c(tor_change_ci[2],
+                                            reg_change_ci[2],
+                                            van_change_ci[2]),
+                            p_value = c(tor_p, reg_p, van_p))
+summary_trend
 ```
 
 
