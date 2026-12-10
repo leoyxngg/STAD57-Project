@@ -1,6 +1,6 @@
 ---
 documentclass: extarticle
-fontsize: 8pt
+fontsize: 9pt
 
 output: 
   bookdown::pdf_document2:
@@ -38,7 +38,7 @@ header-includes:
 \vspace*{\fill}
 
 {\fontsize{28}{34}\selectfont\bfseries
-STAD57 Project Draft
+STAD57 Final Project
 \par}
 
 \vspace{2cm}
@@ -67,6 +67,17 @@ library(mvtnorm)
 library(tsDyn)
 library(astsa)
 library(tseries)
+# PLEASE READ BEFORE RUNNING CODE!!!! The forecast package contains a bug in the forecast() function.
+# Attempting to forecast with an exogenous regressor using bootstrapping for the prediction intervals
+# will result in an error.
+# 
+# You must run this command to install the official bugfix:
+# remotes::install_github("robjhyndman/forecast")
+#
+# If this does not work, you may need to install gfortran.
+# 
+# The required version must be "9.0.2.9000" and can be checked using this command:
+packageVersion("forecast")
 ```
 
 ```{=latex}
@@ -105,7 +116,7 @@ Our research uses daily Station Observations data obtained from ClimateData.ca, 
 \noindent
 \begin{minipage}[t]{0.48\textwidth}
 \small
-\textbf{Stations covering period January 1, 1970 -- June 13, 2013}
+{\footnotesize\textbf{Stations covering period January 1, 1970 -- June 13, 2013}}
 \begin{itemize}
 \setlength{\itemsep}{0pt}
 \setlength{\topsep}{0pt}
@@ -117,7 +128,7 @@ Our research uses daily Station Observations data obtained from ClimateData.ca, 
 \hspace{0.5em}
 \begin{minipage}[t]{0.48\textwidth}
 \small
-\textbf{Stations covering period June 14, 2013 -- December 31, 2025}
+{\footnotesize\textbf{Stations covering period June 14, 2013 -- December 31, 2025}}
 \begin{itemize}
 \setlength{\itemsep}{0pt}
 \setlength{\topsep}{0pt}
@@ -147,8 +158,8 @@ Using R, heatwave events were identified based on the regional extreme heat temp
 City & Maximum temperature & Minimum temperature \\
 \hline
 Toronto & $\geq 31^\circ$C & $\geq 20^\circ$C \\
-Vancouver & $\geq 29^\circ$C & $\geq 16^\circ$C \\
 Regina & $\geq 32^\circ$C & $\geq 16^\circ$C \\
+Vancouver & $\geq 29^\circ$C & $\geq 16^\circ$C \\
 \hline
 \end{tabular}
 
@@ -198,8 +209,7 @@ hw_monthly <- list(Toronto = heatwave_monthly, Regina = reg_heatwave_monthly, Va
 ```{=latex}
 \subsection{Summary Statistics}
 Table~\ref{tab:daily-summary} summarises the daily minimum and maximum temperatures across all three cities. As we can see, Vancouver is the on average warmest city, which aligns with its climate, as defined in the background. Regina on the other hand is on average the coldest city, as well as the city with the highest variability in temperature. Toronto's temperatures lie in-between the other two cities, likely due to its moderate climate.
-Since heatwaves are rare, we will summarise them by year rather than by month. Table~\ref{tab:hw-decade} shows the average number of heatwaves per year for every 5 years. Here, Toronto has had the most heatwaves on average, and both Toronto and Vancouver have seen an increase in heatwaves in recent decades. Interestingly, Regina has seen a decrease in the 5-year mean of heatwaves, with the city having the most heatwaves between 1970 and 1989. 
-
+Since heatwaves are rare, we will summarise them by year rather than by month. Table~\ref{tab:hw-decade} shows the average number of heatwaves per year for every 5 years. Here, Toronto has had the most heatwaves on average, and both Toronto and Vancouver have seen an increase in heatwaves in recent decades. Interestingly, Regina has seen a decrease in the 5-year mean of heatwaves, with the city having the most heatwaves between 1970 and 1989.
 ```
 
 ```{r daily-summary, echo=FALSE}
@@ -218,7 +228,7 @@ knitr::kable(
   daily_summary, digits = 1, booktabs = TRUE, row.names = FALSE,
   caption = "Summary statistics of daily minimum and maximum temperatures, 1970-2025."
 ) |>
-  kableExtra::kable_styling(latex_options = "hold_position", font_size = 7)
+  kableExtra::kable_styling(latex_options = "hold_position", font_size = 9)
 ```
 ```{r hw-decade, echo=FALSE}
 period <- c(rep(seq(1970, 2015, by = 5), each = 5), rep(2020, 6))
@@ -235,7 +245,7 @@ knitr::kable(
                 "2000-04", "2005-09", "2010-14", "2015-19", "2020-25"),
   caption = "Average number of heatwaves."
 ) |>
-  kableExtra::kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 7)
+  kableExtra::kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 9)
 ```
 
 ```{=latex}
@@ -245,11 +255,11 @@ The middle row shows the number of heatwaves per year since 1970. Here, Toronto'
 The bottom row shows the linear trend in each city for both time series, which shows that the temperatures for all cities are slowly increasing.
 
 ```
-```{r ts-plots, echo=FALSE, fig.width=7, fig.height=4.3, fig.align='center', fig.pos='H', fig.cap="Top: daily maximum (taupe) and minimum (blue) temperatures, 2016-2025. Middle: heatwaves per year, 1970-2025. Bottom: linear trends in daily maximum and minimum temperatures, 1970-2025."}
-op <- par(mfrow = c(3, 3), mar = c(3, 3.2, 2, 0.6),
+```{r ts-plots-top, echo=FALSE, fig.width=7, fig.height=2.9, fig.align='center'}
+op <- par(mfrow = c(2, 3), mar = c(3, 3.2, 2, 0.6),
           mgp = c(1.8, 0.6, 0), cex = 0.7)
 
-# Top row: last ten years of daily temperatures
+# Top row: last six years of daily temperatures
 for (city in cities) {
   mx <- window(ts_max_list[[city]], start = c(2020, 1), end = c(2025, 365))
   mn <- window(ts_min_list[[city]], start = c(2020, 1), end = c(2025, 365))
@@ -257,7 +267,6 @@ for (city in cities) {
   plot(mx, type = "l", col = "#D69B99", ylim = range(mx, mn),
        xlab = "", ylab = "Temperature (°C)", main = city)
   lines(mn, col = "#77A6B6")
-
 }
 
 # Middle row: heatwaves per year
@@ -268,6 +277,13 @@ for (city in cities) {
        xlab = "", ylab = "Heatwaves", main = city)
   abline(v = 2000, col = "#A7A1A8", lty = 3)
 }
+
+par(op)
+```
+
+```{r ts-plots, echo=FALSE, fig.width=7, fig.height=1.5, fig.align='center', fig.pos='H', fig.cap="Top: daily maximum (taupe) and minimum (blue) temperatures, 2020-2025. Middle: heatwaves per year, 1970-2025. Bottom: linear trends in daily maximum and minimum temperatures, 1970-2025."}
+op <- par(mfrow = c(1, 3), mar = c(3, 3.2, 2, 0.6),
+          mgp = c(1.8, 0.6, 0), cex = 0.7)
 
 # Bottom row: linear trends in daily maximum and minimum temperatures
 for (city in cities) {
@@ -284,8 +300,6 @@ for (city in cities) {
 
   abline(lm(as.numeric(mx) ~ yrs), col = "#AF4946", lty = 2, lwd = 1.5)
   abline(lm(as.numeric(mn) ~ yrs), col = "#406A77", lty = 2, lwd = 1.5)
-
-
 }
 
 par(op)
@@ -345,16 +359,31 @@ Y_t=\beta_0+\beta_1t+\Gamma s_t+u_t\{a\sin(2\pi t/365)+b\cos(2\pi t/365)\}
        +\sum_{j=1}^{p} A_jY_{t-j}+U_t.
 \]
 The two interactions allow the trend to vary by season. Each $A_j$ is a $2\times2$ lag matrix. After simulating both components we recover $T_{\max,t}=T_{\min,t}+\exp(z_t)$ before applying either heatwave threshold. The separate 1970--2019 forecasting fit uses $(T_{\min,t},T_{\max,t})^\top$, a linear trend and ten Fourier pairs.
+
+\subsection{ARMA with Errors}
+We wanted to investigate a SARIMA model of our univariate time series (minimum and maximum temperatures) to compare its forecasts against our VAR model. Unfortunately, SARIMA proved to be a poor fit for our min/max temperatures due to substantial lack of evidence of residuals being uncorrelated in our Ljung-Box tests. We decided to then try an ARMA model with errors, where we would model the seasonality again using a Fourier series as an exogenous variable, similar to the VAR model. We get that our ARMA errors model is:
+\[
+X_t = \mu + seasonality_t + \eta_t, \qquad \eta_t = \sum_{i=1}^{p}\phi_i\eta_{t-i} + \sum_{i=1}^{q}\theta_i W_{t-i} + W_t
+\]
+where $seasonality_t$ can be found in Section 5.2. $\phi_i$ and $\theta_i$ are the coefficients for the AR and MA models, and $W_t\sim WN(0,\sigma_W^2)$, where $\sigma_W^2$ is estimated from the model residuals.
+
+\subsection{Poisson Regression}
+To investigate differences in heatwave frequency, Poisson regression was applied to the annual heatwave counts from 1970 to 2025. Toronto was selected as the reference category, and year was centered at 1970 and scaled by 10 to express changes per decade. Let $N_{c,t}$ denote the annual heatwave count in city $c$ and let $x_t=(t-1970)/10$. The model with city-specific trends is
+\[
+N_{c,t}\sim\mathrm{Poisson}(\lambda_{c,t}), \qquad
+\log(\lambda_{c,t})=\beta_0+\alpha_c+\beta_1x_t+\gamma_c x_t,
+\]
+where $\alpha_c$ and $\gamma_c$ are the city and city-by-year effects, respectively, with both equal to zero for Toronto.
 ```
 
 
 ```{=latex}
 \section{Model Selection}
 \subsection{Order}
-For the simulation, we selected the minimum BIC across orders 1--90 using common training dates. At the selected order we removed the lag coefficient with the smallest absolute $t$-statistic below 2 and refit with \texttt{vars::restrict(method = "manual")}. We repeated this until all retained lag coefficients met the cutoff. The intercept, linear trend, Fourier terms and seasonal trend interactions were retained in both equations. Each equation starts with $2p$ candidate lag coefficients. The restricted fits retain 10 of 12 lag coefficients in Toronto, 9 of 12 in Regina and 7 of 8 in Vancouver. For the separate forecasting analysis, we used AIC and the residual checks to choose the forecast orders.
+For the simulation, we selected the minimum BIC across orders 1--90 using common training dates. At the selected order we removed the lag coefficient with the smallest absolute $t$-statistic below 2 and refit with \texttt{vars::restrict(method = "manual")}. We repeated this until all retained lag coefficients met the cutoff. The intercept, linear trend, Fourier terms and seasonal trend interactions were retained in both equations. Each equation starts with $2p$ candidate lag coefficients. The restricted fits retain 10 of 12 lag coefficients in Toronto, 9 of 12 in Regina and 7 of 8 in Vancouver.
 ```
 
-```{r order-diag-calc, include=FALSE, cache=TRUE}
+```{r sim-order-diag-calc, include=FALSE, cache=TRUE}
 get_pt <- function(model, label, lags.pt = 30) {
   pt <- vars::serial.test(model$fit, lags.pt = lags.pt, type = "PT.asymptotic")
   data.frame(
@@ -411,7 +440,7 @@ fc_order <- rbind(
 )
 ```
 
-```{r order-tables, echo=FALSE, results='asis'}
+```{r forecast-order-tables, echo=FALSE, results='asis'}
 knitr::kable(
   sim_orders |> dplyr::select(-Serial_p),
   format = "latex",
@@ -428,12 +457,30 @@ knitr::kable(
 ) |>
   kableExtra::kable_styling(
     latex_options = "hold_position",
-    font_size = 7
+    font_size = 9
   )
+```
+
+```{=latex}
+For our forecasting, we decided to hold out the last six years of our dataset from 2020-2025. We fit our VAR models on the remaining data from 1970--2019, selecting the order by AIC and then increasing it until the Portmanteau test no longer showed significant residual autocorrelation.
+```
+
+```{r order-tables, echo=FALSE, results='asis'}
 knitr::kable(fc_order, format = "latex", digits = c(0, 0, 4), booktabs = TRUE, row.names = FALSE,
              col.names = c("Model", "Order p", "Portmanteau p-value"), label = "forecast-orders", caption = "Forecasting orders, 1970--2019.") |>
-  kableExtra::kable_styling(latex_options = "hold_position", font_size = 7)
+  kableExtra::kable_styling(latex_options = "hold_position", font_size = 9)
 ```
+
+```{=latex}
+The value of $K$ for each Fourier regressor for each city model was chosen by iteratively fitting a simple model on each time series and selecting the $K$ which gave the best AIC. Similarly, we selected the order $(p,q)$ automatically, using AIC as our criteria for best selection, and then refined them based on the residual diagnostics. In particular, the recommended ARMA model for the Toronto Minimum Temperatures via AIC exhibited near-zero p-values in the Ljung-Box Test and high autocorrelation spikes in the residuals. Increasing the order of the model and evaluating the residual diagnostics led us to select an ARMA(3,5) with errors (Figure \ref{fig:arma-diagnostics}). The models for the other cities did not need refining.
+
+Following Brandt (2010), we examined the ACF and PACF plots of the standardized counts to look for serial dependence. No persistent or autoregressive patterns were observed, so Poisson regression was chosen as the starting model.
+
+Three candidate models were fitted: city only; city and year; and city, year and their interaction, allowing each city to have its own trend.
+
+Likelihood ratio tests showed that including year improved the first model ($p = 0.0282$), while including interaction terms further improved it ($p = 0.0295$). Thus, the third model was selected, indicating that trends in heatwave frequency differ across the three cities.
+```
+
 
 ```{=latex}
 \subsection{Residual Distribution}
@@ -459,10 +506,16 @@ ggplot(res_by_month, aes(month, sd, colour = city, linetype = city)) +
   theme_minimal(base_size = 8) + theme(legend.position = "bottom")
 ```
 ```{=latex}
+The residual density and QQ plots for the Toronto Minimum, Maximum, and Regina Maximum showed evidence of skewness and slightly heavy tails. To account for this in our forecasts, we used bootstrapping to get the prediction intervals for these three series.
+
+The Pearson dispersion statistic was 0.856, suggesting no substantial overdispersion. Most residual autocorrelations were within the confidence bounds, but there were significant spikes at around lag 15. Overall, the model is adequate, with limitations.
+
 \subsection{Research Questions}
 Now, coming back to our research questions; our first research question, on how heatwave patterns differ among Toronto, Vancouver, and Regina, was answered using the heatwave counts and summary statistics in the Data Exploration section. 
 The second research question, on forecasting minimum and maximum temperatures, we used the model outlined above with a training period of 1970 to 2019 and a validation period of 2020 to 2025. We compared the forecasts to the observed temperatures using RMSE, MAE, and the percentage of observations that fell inside the 95\% prediction intervals.
 For the third research question, we fit the minimum/log-range models on 1970--1999 and compared simulated heatwave totals with observations from 2000--2025.
+
+Using the same training and validation data as our VAR model predictions, we refit the ARMA models on the training data, keeping the same model orders. With both approaches, we then forecasted the next 2,190 days with 95\% prediction intervals. To measure accuracy, we used the RMSE, the MAE, and the percentage of test observations that fell inside the prediction interval, reported in Table \ref{tab:forecast-table}.
 ```
 
 
@@ -528,11 +581,9 @@ This is what we used to answer our third research question: whether heatwaves ar
 ```{=latex}
 \section{Results}
 \subsection{Comparison of Heatwave Patterns Across Cities}
-As discussed in the Data Exploration section, heatwave frequencies differ between the three cities, with Toronto experiencing the highest average number of heatwaves over the study period. To investigate these differences, Poisson regression was applied to the annual heatwave counts from 1970 to 2025. Following Brandt (2010), we examined the ACF and PACF plots of the standardized counts to look for serial dependence. No persistent or autoregressive patterns were observed, so Poisson regression was chosen as the starting model.
+As discussed in the Data Exploration section, heatwave frequencies differ between the three cities, with Toronto experiencing the highest average number of heatwaves over the study period.
 
-Three candidate models were fitted: city only; city and year; and city, year and their interaction, allowing each city to have its own trend. Toronto was selected as the reference category, and year was centered at 1970 and scaled by 10 to express changes per decade. Likelihood ratio tests showed that including year improved the first model ($p = 0.0282$), while including interaction terms further improved it ($p = 0.0295$). Thus, the third model was selected, indicating that trends in heatwave frequency differ across the three cities. The Pearson dispersion statistic was 0.856, suggesting no substantial overdispersion. Most residual autocorrelations were within the confidence bounds, but there were significant spikes at around lag 15. Overall, the model is adequate, with limitations.
-
-Table \ref{tab:heatwave-trends} presents the estimated percentage changes per decade. Toronto showed a statistically significant increasing trend, with its expected annual heatwave frequency increasing by an estimated 40.11\% per decade. Regina showed an estimated decrease and Vancouver an estimated increase, but neither trend was statistically significant at the 5\% level. Vancouver's very wide confidence interval indicates that its trend is highly uncertain. So, this suggests that there is not one concrete pattern for all three cities, rather that extreme heat events vary in different regions.
+Table \ref{tab:heatwave-trends} presents the estimated percentage changes per decade calculated from the Poisson regression model described in Section 5.5. Toronto showed a statistically significant increasing trend, with its expected annual heatwave frequency increasing by an estimated 40.11\% per decade. Regina showed an estimated decrease and Vancouver an estimated increase, but neither trend was statistically significant at the 5\% level. Vancouver's very wide confidence interval indicates that its trend is highly uncertain. So, this suggests that there is not one concrete pattern for all three cities, rather that extreme heat events vary in different regions.
 ```
 ```{r heatwave-trends, echo=FALSE, results='asis'}
 knitr::kable(
@@ -551,25 +602,11 @@ knitr::kable(
 ) |>
   kableExtra::kable_styling(
     latex_options = "hold_position",
-    font_size = 7
+    font_size = 9
   )
 ```
 ```{=latex}
 \subsection{Temperature Forecasting Evaluation}
-For our forecasting, we decided to hold out the last six years of our dataset from 2020-2025. We fit our VAR models on the remaining data from 1970--2019, selecting the order by AIC and then increasing it until the Portmanteau test no longer showed significant residual autocorrelation.
-
-We wanted to investigate a SARIMA model of our univariate time series (minimum and maximum temperatures) to compare its forecasts against our VAR model. Unfortunately, SARIMA proved to be a poor fit for our min/max temperatures due to substantial lack of evidence of residuals being uncorrelated in our Ljung-Box tests. We decided to then try an ARMA model with errors, where we would model the seasonality again using a Fourier series as an exogenous variable, similar to the VAR model. We get that our ARMA errors model is:
-\[
-X_t = \mu + seasonality_t + \eta_t, \qquad \eta_t = \sum_{i=1}^{p}\phi_i\eta_{t-i} + \sum_{i=1}^{q}\theta_i W_{t-i} + W_t
-\]
-where $seasonality_t$ can be found in Section 5.2. $\phi_i$ and $\theta_i$ are the coefficients for the AR and MA models, and $W_t\sim WN(0,\sigma_W^2)$, where $\sigma_W^2$ is estimated from the model residuals.
-
-The value of $K$ for each Fourier regressor for each city model was chosen by iteratively fitting a simple model on each time series and selecting the $K$ which gave the best AIC. Similarly, we selected the order $(p,q)$ automatically, using AIC as our criteria for best selection, and then refined them based on the residual diagnostics. In particular, the recommended ARMA model for the Toronto Minimum Temperatures via AIC exhibited near-zero p-values in the Ljung-Box Test and high autocorrelation spikes in the residuals. Increasing the order of the model and evaluating the residual diagnostics led us to select an ARMA(3,5) with errors (Figure \ref{fig:arma-diagnostics}). The models for the other cities did not need refining.
-
-The residual density and QQ plots for the Toronto Minimum, Maximum, and Regina Maximum showed evidence of skewness and slightly heavy tails. To account for this in our forecasts, we used bootstrapping to get the prediction intervals for these three series.
-
-Using the same training and validation data as our VAR model predictions, we refit the ARMA models on the training data, keeping the same model orders. With both approaches, we then forecasted the next 2,190 days with 95\% prediction intervals. To measure accuracy, we used the RMSE, the MAE, and the percentage of test observations that fell inside the prediction interval, reported in Table \ref{tab:forecast-table}.
-
 As an example for our forecasts, Figure \ref{fig:toronto-forecast-example} shows Toronto's observed record in 2019 on the left and forecasts for 2020--2021 on the right. The vertical line marks the forecast origin at the end of 2019. Shading represents the pointwise 95\% normal prediction intervals returned by \texttt{predict()} for the VAR, and dotted lines show the bootstrapped ARMA intervals.
 ```
 
@@ -611,7 +648,7 @@ knitr::kable(cmp, digits = 2, booktabs = TRUE, row.names = FALSE,
              col.names = c("City", "Variable", rep(c("VAR", "ARMA"), 3)),
              caption = "Forecast accuracy on the 2020--2025 validation period.") |>
   kableExtra::add_header_above(c(" " = 2, "RMSE" = 2, "MAE" = 2, "In 95% PI (%)" = 2)) |>
-  kableExtra::kable_styling(latex_options = "hold_position", font_size = 7)
+  kableExtra::kable_styling(latex_options = "hold_position", font_size = 9)
 ```
 
 ```{=latex}
@@ -620,8 +657,6 @@ Comparing the predictions using our ARMA with errors model with individual time 
 In terms of interval coverage, our VAR model struggled most with Vancouver, due to the test data containing numerous outliers of extreme low and high temperatures in the winter and summer months. For the minimum temperatures in Vancouver, the prediction interval only contained 93.7\% of the points in our validation set. A likely cause is the low temperature variance in Vancouver, due to it being a more coastal region. This makes it much harder to capture the frequency of extreme temperatures. Including an additional series such as precipitation or humidity might have helped explain this lower accuracy.
 
 The VAR model performed better when forecasting the temperatures for Toronto and Regina. The actual minimum temperatures for Regina contained several outliers as well, but high variance in our model luckily allowed the prediction interval to capture more of these outliers. However, that same variability meant that predictions for Regina temperatures had the highest RMSE per nth step ahead prediction. This makes it difficult to use Regina's maximum temperatures to forecast heatwaves, as they are much less predictable.
-
-Figure \ref{fig:rmse-steps} in the appendix shows how the cumulative RMSE changes across the forecast steps. It first increases and then decreases, likely because the forecasts start in January. The earlier steps include more winter days, when the errors are larger, and the average decreases as more summer days are added. This is likely due to seasonal changes rather than overfitting.
 ```
 
 ```{=latex}
@@ -656,7 +691,7 @@ knitr::kable(
 ) |>
   kableExtra::kable_styling(
     latex_options = "hold_position",
-    font_size = 7
+    font_size = 9
   )
 ```
 
@@ -664,13 +699,13 @@ knitr::kable(
 Table \ref{tab:heatwave-totals} compares the observed 26-year totals with the restricted VAR simulations. We can see that both Regina and Vanocuver has a p-value above 0.05 and its observed heatwaves inside the prediction bouunds, while we only have a p-value of 0.021 for Toronto and its observed heatwaves count is greater than the 95\% prediction upper bound. Therefore, we reject $H_0$ for Toronto and failed to reject $H_0$ for Regina and Vancouver at 5\% level of significance. We found evidence of excessive heatwave frequency relative to the fitted historical models for Toronto, and found no evidence for Regina and Vancouver.
 
 \section{Conclusion}
-Overall, heatwave pattern differed across the three cities, with Toronto experiencing the most heatwaves. Forecasting accuracy varied across the three cities, with the models generally performing better for Toronto and Regina than for Vancouver. However, Regina's maximum temperatures remained difficult to predict, with the highest RMSE among the three cities.
+Overall, heatwave pattern differed across the three cities, with Toronto experiencing the most heatwaves. Forecasting accuracy varied across the three cities, with the models generally performing better for Toronto and Regina than for Vancouver. Overall, the VAR model provided slightly bettwe forecasting performance than the univariate Fourier regression models with ARMA errors. However, Regina's maximum temperatures remained difficult to predict, with the highest RMSE among the three cities.
 
 \subsection{Limitations}
 Since we require regularly spaced intervals, we had to remove February 29 from all leap years from our datasets. The removal of February 29 should not affect the outcome too much as heatwaves are more present during the summer season from June to August, but it may still cause some very small discrepancies which we do not quantify. Additionally, missing station observations were replaced using linear interpolation, which may smooth temperature variability and underestimate extreme temperatures.
 
 \subsection{Challenges}
-Initially, we used daily maximum and daily minimum as our features for the VAR model. During the simulation, some simulated minimum temperatures were higher than the maximum temperatures. We addressed this by engineering our maximum temperature to be instead the logorithm of the difference between the maximum and minimum temperatures.This transformation ensures that reconstructed maximum temperatures always exceed their corresponding minimum temperatures.
+Initially, we used daily maximum and daily minimum as our features for the VAR model. During the simulation, some simulated minimum temperatures were higher than the maximum temperatures. We addressed this by engineering our maximum temperature to be instead the logarithm of the difference between the maximum and minimum temperatures.This transformation ensures that reconstructed maximum temperatures always exceed their corresponding minimum temperatures.
 
 In addition, our previous simulation model tends to overpredict in terms of number of heatwaves from the simulation. Upon examining the residuals, we observed substantial variation in residual variance across calendar months. To accommodate this seasonal heteroskedasticity, we implemented a month-specific paired residual bootstrap rather than sampling from a single pooled residual distribution. By doing this, we were able to improve our simulation results, especially for regina, who had 42 predicted heatwaves compared to 3 observed heatwaves from the previous model.
 ```
@@ -679,7 +714,7 @@ In addition, our previous simulation model tends to overpredict in terms of numb
 \newpage
 \section*{References}
 
-Brandt, P. T. (2010, July). \textit{Time series models for event counts, I} [Presentation slides]. University of Texas at Dallas. \url{\textit{Time series models for event counts, I} }
+Brandt, P. T. (2010, July). \textit{Time series models for event counts, I} [Presentation slides]. University of Texas at Dallas. \url{https://personal.utdallas.edu/~pxb054000/code/count-examples/ECTS-I-2010.pdf}
 
 British Columbia Coroners Service. (2022). \textit{Extreme heat and human mortality: A review of heat-related deaths in B.C. in summer 2021}. Government of British Columbia. \url{https://www2.gov.bc.ca/assets/gov/birth-adoption-death-marriage-and-divorce/deaths/coroners-service/death-review-panel/extreme_heat_death_review_panel_report.pdf}
 
